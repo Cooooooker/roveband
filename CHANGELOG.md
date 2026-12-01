@@ -6,6 +6,20 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.26 - 2026-12-01 · OTA build 136
+
+### Changed
+- The globe turns like a tuning dial: dragging only looks around while a reticle names the station nearest the
+  middle (a selection haptic and a click as it changes); a throw coasts and stops without tuning. Holding still on
+  the cursor fills a lock ring and tunes it; a tap on its name or a city tunes too.
+
+### Added
+- A dotted signal line from the reticle back to the tuned station; its end (or a chevron at the limb) turns home.
+- Crowded cities fan out under the cursor.
+- Zoom: pinch, double-tap, Control-scroll or a touchpad pinch.
+- Generated tuning sounds (a click per city, static under a dipped station while sweeping, a clunk on lock), with a
+  switch in Settings.
+
 ## 1.1.25 - 2026-12-01 · OTA build 135
 
 ### Changed
