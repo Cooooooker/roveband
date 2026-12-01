@@ -46,8 +46,10 @@ jobs:
             os: macos-15
           - target: ios-simulator
             os: macos-15
+            rust-targets: aarch64-apple-ios-sim
           - target: android
             os: ubuntu-24.04
+            rust-targets: aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
     name: ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -58,6 +60,11 @@ jobs:
         run: |
           for i in 1 2 3; do curl -fsSL https://nsh.dev/install.sh | sh && break; [ "$i" = 3 ] && exit 1; sleep 10; done
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      # The native module is compiled for the device: the runners only carry the host's standard library.
+      - name: Rust targets
+        if: matrix.rust-targets
+        run: rustup target add ${{ matrix.rust-targets }}
 
       - name: Android NDK
         if: matrix.target == 'android'
