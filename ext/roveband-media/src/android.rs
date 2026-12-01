@@ -103,3 +103,52 @@ pub(crate) fn stop() {
         log::warn!("media service stop: {error}");
     }
 }
+
+/// The latest fix Android kept, after asking for approximate location the first time: the network's first (quick,
+/// to a city block), then any other provider's. None when refused or nothing is known; the app falls back to its
+/// network's location then.
+pub(crate) async fn locate() -> Option<crate::Place> {
+    use nsh::permissions::{self, Permission};
+    let answers = permissions::request(&["android.permission.ACCESS_COARSE_LOCATION"]).await.ok()?;
+    if answers.first() != Some(&Permission::Granted) {
+        return None;
+    }
+    nsh::with_env(|env| {
+        let name = env.new_string("location")?;
+        let manager = env
+            .call_method(
+                context(),
+                "getSystemService",
+                "(Ljava/lang/String;)Ljava/lang/Object;",
+                &[JValue::Object(&name)],
+            )?
+            .l()?;
+        for provider in ["network", "fused", "passive"] {
+            let provider = env.new_string(provider)?;
+            let fix = env.call_method(
+                &manager,
+                "getLastKnownLocation",
+                "(Ljava/lang/String;)Landroid/location/Location;",
+                &[JValue::Object(&provider)],
+            );
+            // An unknown provider ("fused" before Android 12) throws.
+            let fix = match fix {
+                Ok(fix) => fix.l()?,
+                Err(_) => {
+                    env.exception_clear()?;
+                    continue;
+                }
+            };
+            if fix.is_null() {
+                continue;
+            }
+            let lat = env.call_method(&fix, "getLatitude", "()D", &[])?.d()?;
+            let lon = env.call_method(&fix, "getLongitude", "()D", &[])?.d()?;
+            let accuracy = env.call_method(&fix, "getAccuracy", "()F", &[])?.f()? as f64;
+            return Ok(Some(crate::Place { lat, lon, accuracy }));
+        }
+        Ok(None)
+    })
+    .ok()
+    .flatten()
+}

@@ -37,6 +37,8 @@ import signal from "./icons/signal.svg";
 import timer from "./icons/timer.svg";
 import tune from "./icons/tune.svg";
 import update from "./icons/update.svg";
+import locate from "./icons/locate.svg";
+import spinner from "./icons/spinner.svg";
 import volumeOff from "./icons/volume-off.svg";
 import volume from "./icons/volume.svg";
 
@@ -78,6 +80,8 @@ const ICONS = {
   timer,
   tune,
   update,
+  locate,
+  spinner,
   volume,
   "volume-off": volumeOff,
 } as const;
@@ -98,8 +102,9 @@ const TONES: Record<IconTone, Parameters<typeof token>[0]> = {
   onAir: "on-air",
 };
 
-export function Icon(props: { name: IconName; size?: IconSize; tone?: IconTone }) {
-  const px = () => SIZES[props.size ?? "md"];
+/** `size` is a step of the scale, or points where an icon sits beside display type (a title's cap height). */
+export function Icon(props: { name: IconName; size?: IconSize | number; tone?: IconTone }) {
+  const px = () => (typeof props.size === "number" ? props.size : SIZES[props.size ?? "md"]);
   return (
     <Image
       src={ICONS[props.name]}

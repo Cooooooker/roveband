@@ -22,7 +22,19 @@ import { titleBar } from "nsh/desktop";
 import { BackHandler } from "nsh/mobile";
 import iconImage from "../../../assets/icon/icon.png";
 import { isSidebarExpanded, toggleSidebar } from "../../store/library";
-import { currentSection, go, isPlayerSheetOpen, sectionTitle, type Section, searchText, setPlayerSheetOpen, setSearchText } from "../../store/nav";
+import {
+  closeStation,
+  currentSection,
+  detailStation,
+  go,
+  isPlayerSheetOpen,
+  sectionTitle,
+  type Section,
+  searchText,
+  setPlayerSheetOpen,
+  setSearchText,
+} from "../../store/nav";
+import { StationDetail } from "../stations/StationDetail";
 import { runningCode } from "../../store/updates";
 import { Button, IconButton } from "../../ui/Button";
 import { SearchField } from "../../ui/Controls";
@@ -263,6 +275,18 @@ export function DesktopShell() {
           </If>
         </View>
       </View>
+      <Sheet
+        open={detailStation() !== null}
+        onOpenChange={(e) => e.open || closeStation()}
+        side="right"
+        accessibilityLabel={t("station.details")}
+        popupClass="w-[400px] border-l border-border bg-background pt-6"
+        backdropClass="bg-scrim"
+      >
+        <Scroll scrollbar={false} class="flex-1">
+          <If when={detailStation()}>{(station) => <StationDetail station={station()} />}</If>
+        </Scroll>
+      </Sheet>
       <Toaster bottomInset={dockShown() ? 84 : 20} />
     </View>
   );
@@ -366,6 +390,23 @@ export function MobileShell() {
       >
         <Scroll scrollbar={false} class="flex-1">
           <PlayerView />
+          <View style={{ height: safeArea().bottom + 12 }} />
+        </Scroll>
+      </Sheet>
+      <Sheet
+        open={detailStation() !== null}
+        onOpenChange={(e) => e.open || closeStation()}
+        side="bottom"
+        grabber
+        grabberClass="mt-2 mb-3 h-1.5 w-10 self-center rounded-full bg-muted-foreground/40"
+        closeOnSwipe
+        accessibilityLabel={t("station.details")}
+        popupClass="rounded-t-[22px] bg-background"
+        popupStyle={{ maxHeight: sheetMaxHeight() }}
+        backdropClass="bg-scrim"
+      >
+        <Scroll scrollbar={false} class="grow-0">
+          <If when={detailStation()}>{(station) => <StationDetail station={station()} />}</If>
           <View style={{ height: safeArea().bottom + 12 }} />
         </Scroll>
       </Sheet>

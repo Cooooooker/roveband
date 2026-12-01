@@ -35,6 +35,17 @@ test("tuning while paused only selects; playing opens the stream and keeps playi
   await app.waitFor("id:live >> text:已暂停");
 });
 
+test("a station in a list opens its details; nothing plays until Play", async () => {
+  const app = await open("./App.tsx", ZH);
+  await app.waitFor("id:globe");
+  await section(app, "世界");
+  await app.press("label:Radio Paradise：详情");
+  await app.waitFor("id:station-detail");
+  expect(app.audio().filter((c) => c.command === "open").length).toBe(0);
+  await app.press("id:detail-play");
+  await app.waitUntil(() => app.audio().some((c) => c.command === "open" && String(c.src).includes("radioparadise")));
+});
+
 test("a station becomes a favorite and is kept on the device", async () => {
   const app = await open("./App.tsx", ZH);
   await app.waitFor("id:globe");

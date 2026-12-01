@@ -1,7 +1,7 @@
 // The platform around the stream (roveband-media, in shells built with it): the playback session so iOS keeps
 // playing in the background, Now Playing on the lock screen and in Control Center with its buttons, and what a radio
 // app does when the system interrupts it. Older shells have no such module: the import fails and nothing changes.
-import { effect, signal, untracked } from "nsh";
+import { effect, platform, signal, untracked } from "nsh";
 import type { MediaModule } from "roveband-media";
 import { placeOf } from "../data/station-text";
 import { tuningBand } from "./band";
@@ -86,6 +86,31 @@ function connect(media: MediaModule) {
   });
 }
 
-import("roveband-media")
-  .then(({ Media }) => connect(Media))
-  .catch(() => console.info("media: this shell has no background audio module"));
+const loading = import("roveband-media")
+  .then(({ Media }) => Media)
+  .catch(() => null);
+loading.then((media) => (media ? connect(media) : console.info("media: this shell has no background audio module")));
+
+/** The device's approximate location, or null: refused, unknown, or a shell built before the module could locate. */
+export async function deviceLocation(): Promise<{ lat: number; lon: number } | null> {
+  const media = await loading;
+  if (typeof media?.locate !== "function") return null;
+  try {
+    const place = await media.locate();
+    return place ? { lat: place.lat, lon: place.lon } : null;
+  } catch (error) {
+    console.warn("media: locate failed:", error);
+    return null;
+  }
+}
+
+/** Whether this shell can quit itself, as iOS shells from 1.1.20 can for an update. */
+export async function canQuit(): Promise<boolean> {
+  const media = await loading;
+  return platform.os === "ios" && typeof media?.quit === "function";
+}
+
+export async function quitApp() {
+  const media = await loading;
+  media?.quit();
+}

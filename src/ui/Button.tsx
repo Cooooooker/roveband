@@ -1,5 +1,5 @@
 // Buttons: text, icon-only and the round play control. Press, hover, focus and glyph motion live here.
-import { Animated, cleanup, createAnimatedValue, createMotion, effect, reduceMotion, Text, View } from "nsh";
+import { Animated, cleanup, createAnimatedValue, createMotion, Easing, effect, reduceMotion, Text, View } from "nsh";
 import { Button as BaseButton, Tooltip } from "nsh/base";
 import { Icon, type IconName, type IconSize, type IconTone } from "./Icon";
 import { duration, easing, isPhone, touch } from "./motion";
@@ -55,9 +55,27 @@ export function Button(props: {
       class={`flex-row items-center justify-center gap-2 rounded-(--radius-sm) px-3.5 disabled:opacity-45 ${SURFACE[variant()]} ${PRESS} ${FOCUS}`}
       style={{ minHeight: height() }}
     >
-      <If when={props.icon}>{(name) => <Icon name={name()} size="sm" tone={TONE[variant()]} />}</If>
+      <If when={props.busy} else={<If when={props.icon}>{(name) => <Icon name={name()} size="sm" tone={TONE[variant()]} />}</If>}>
+        <Spinner tone={TONE[variant()]} />
+      </If>
       <Text class={`${props.size === "sm" ? "text-xs" : "text-sm"} ${LABEL[variant()]}`}>{props.label}</Text>
     </BaseButton>
+  );
+}
+
+/** A busy control's turning arc, natively animated; under reduced motion it holds still. */
+function Spinner(props: { tone: IconTone }) {
+  const turn = createAnimatedValue(0);
+  effect(() => {
+    if (reduceMotion()) return;
+    const loop = Animated.loop(Animated.timing(turn, { toValue: 1, duration: 900, easing: Easing.linear }));
+    loop.start();
+    cleanup(() => loop.stop());
+  });
+  return (
+    <View style={{ transform: [{ rotate: turn.mul(360) }] }}>
+      <Icon name="spinner" size="sm" tone={props.tone} />
+    </View>
   );
 }
 

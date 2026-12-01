@@ -1,7 +1,8 @@
 //! Roveband's background audio, imported from `roveband-media`. NSH's `AudioPlayer` plays the stream; this module
 //! gives it what a radio app needs around it on the platform: the playback audio session (so iOS keeps playing in
 //! the background), interruptions (a call, Siri) and unplugged headphones as events, and the lock screen's and
-//! Control Center's Now Playing with their remote commands. Elsewhere its calls do nothing.
+//! Control Center's Now Playing with their remote commands. It also finds the device's approximate location (iOS and
+//! Android) and lets iOS quit from the background once an update is ready. Elsewhere its calls do nothing.
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -47,6 +48,15 @@ pub struct NowPlaying {
     pub artist: Option<String>,
     /// Whether it plays (the play / pause button follows it).
     pub playing: bool,
+}
+
+/// Where the device is, to about a kilometre.
+#[derive(Debug, Clone, Default, PartialEq, JsObject)]
+pub struct Place {
+    pub lat: f64,
+    pub lon: f64,
+    /// The radius of uncertainty, in metres.
+    pub accuracy: f64,
 }
 
 static LISTENERS: Mutex<Vec<(u64, MediaTopic, mpsc::UnboundedSender<MediaEvent>)>> = Mutex::new(Vec::new());
@@ -96,6 +106,33 @@ impl Media {
         }
         #[cfg(target_os = "android")]
         android::stop();
+    }
+
+    /// The device's approximate location, asking for the permission the first time. Null when it is refused, location
+    /// is off, no fix is known, or the platform gives none here (macOS, which the app locates by its network instead).
+    pub async fn locate() -> Option<Place> {
+        #[cfg(target_os = "ios")]
+        {
+            let answer = match run_on_main_thread(apple::locate).await {
+                Ok(answer) => answer,
+                Err(error) => {
+                    log::warn!("media locate: {error}");
+                    return None;
+                }
+            };
+            return answer.await.ok().flatten();
+        }
+        #[cfg(target_os = "android")]
+        return android::locate().await;
+        #[allow(unreachable_code)]
+        None
+    }
+
+    /// Quits the app. iOS has no other way to run a downloaded package, and the app calls it only from the
+    /// background with nothing playing, where iOS ends apps anyway; elsewhere it does nothing.
+    pub fn quit() {
+        #[cfg(target_os = "ios")]
+        std::process::exit(0);
     }
 
     /// Listens to `topic`. Returns a function that stops listening.

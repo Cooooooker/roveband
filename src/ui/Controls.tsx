@@ -143,22 +143,33 @@ export function Segmented(props: { value: string; items: Choice[]; onChange: (va
 }
 
 /** A row of filter chips that scrolls sideways; one is chosen. */
+/**
+ * Filter pills in a row that scrolls past the page's margins to the screen's edges, so the next pill shows it can
+ * slide; the first lines up with the page. The selected pill is filled with the accent, the rest sit on a quiet
+ * tint without outlines.
+ */
 export function Chips(props: { value: string; items: Choice[]; onChange: (value: string) => void; label: string }) {
   return (
-    <Scroll horizontal scrollbar={false} class="grow-0">
-      <ToggleGroup class="flex-row gap-1.5 py-1">
+    <Scroll horizontal scrollbar={false} class={`grow-0 ${isPhone ? "-mx-4" : "-mx-7"}`} contentClass={isPhone ? "px-4" : "px-7"}>
+      <ToggleGroup class="flex-row gap-2 py-0.5">
         <Each of={props.items} key={(i) => i.value}>
-          {(item) => (
-            <Toggle
-              pressed={props.value === item().value}
-              accessibilityLabel={item().title}
-              onChange={() => props.onChange(item().value)}
-              class={`items-center justify-center rounded-full border px-3.5 transition-colors duration-150 hover:bg-hover active:bg-press ${FOCUS} ${props.value === item().value ? "border-primary" : "border-border"}`}
-              style={{ minHeight: isPhone ? touch : 30 }}
-            >
-              <Text class={`text-xs ${props.value === item().value ? "font-semibold text-primary" : "text-muted-foreground"}`}>{item().title}</Text>
-            </Toggle>
-          )}
+          {(item) => {
+            const on = () => props.value === item().value;
+            return (
+              <Toggle
+                pressed={on()}
+                accessibilityLabel={item().title}
+                onChange={() => props.onChange(item().value)}
+                hitSlop={isPhone ? { top: 5, bottom: 5 } : undefined}
+                class={`items-center justify-center rounded-full px-4 transition-colors duration-150 ${FOCUS} ${
+                  on() ? "bg-primary" : "bg-raised-2 hover:bg-hover active:bg-press"
+                }`}
+                style={{ height: isPhone ? 34 : 30 }}
+              >
+                <Text class={`text-sm ${on() ? "font-semibold text-primary-foreground" : "font-medium text-foreground"}`}>{item().title}</Text>
+              </Toggle>
+            );
+          }}
         </Each>
       </ToggleGroup>
     </Scroll>

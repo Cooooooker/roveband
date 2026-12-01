@@ -3,6 +3,7 @@
 import { cleanup, effect, signal, Text, View } from "nsh";
 import { t } from "nsh/i18n";
 import { aboutOf, placeOf } from "../../data/station-text";
+import type { Station } from "../../data/stations";
 import { tuningBand } from "../../store/band";
 import { currentVolume, setVolume } from "../../store/library";
 import {
@@ -106,14 +107,14 @@ function SleepTimerControl() {
   );
 }
 
-/** The station's own words and facts, at the foot of the player. */
-function AboutStation() {
-  const s = () => currentStation();
+/** A station's own words and facts: at the foot of the player, and in a station's details. */
+export function AboutStation(props: { station: Station }) {
+  const s = () => props.station;
   const facts = () =>
     [
       { title: t("player.place"), value: placeOf(s()) },
       { title: t("player.genre"), value: s().genre },
-      { title: t("player.quality"), value: quality() },
+      { title: t("player.quality"), value: quality(s()) },
     ].filter((f) => f.value);
   return (
     <View class="gap-3" testID="about-station">
@@ -130,10 +131,9 @@ function AboutStation() {
   );
 }
 
-/** What the stream says about itself: codec, bit rate, sample rate, channels. */
-function quality(): string {
-  const f = streamFormat();
-  const s = currentStation();
+/** What the stream says about itself (when it is the one playing): codec, bit rate, sample rate, channels. */
+function quality(s: Station): string {
+  const f = currentStation().id === s.id ? streamFormat() : null;
   const parts: string[] = [];
   const codec = f ? f.codec.toUpperCase() : s.codec;
   // The analyzer reports bits per second; the directory, kilobits.
@@ -175,7 +175,7 @@ export function PlayerView() {
         <Spectrum height={isPhone ? 56 : 48} testID="spectrum" />
         <View class="flex-row items-center justify-between gap-3">
           <StatusMark />
-          <Text class="line-clamp-1 shrink font-mono text-xs text-muted-foreground">{quality()}</Text>
+          <Text class="line-clamp-1 shrink font-mono text-xs text-muted-foreground">{quality(s())}</Text>
         </View>
         <PlaybackError />
       </View>
@@ -201,7 +201,7 @@ export function PlayerView() {
         )}
       </If>
 
-      <AboutStation />
+      <AboutStation station={s()} />
     </View>
   );
 }

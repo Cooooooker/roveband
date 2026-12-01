@@ -208,3 +208,139 @@ fn register_commands() {
         }
     }
 }
+
+#[cfg(target_os = "ios")]
+pub(crate) use location::locate;
+
+/// iOS's location, for the station nearest to the listener: a reduced-accuracy fix through `CLLocationManager`,
+/// after the system's prompt the first time. All on the main thread, where the manager calls its delegate.
+#[cfg(target_os = "ios")]
+mod location {
+    use std::cell::RefCell;
+    use std::sync::Mutex;
+
+    use objc2::rc::Retained;
+    use objc2::runtime::{AnyClass, AnyObject, NSObject, NSObjectProtocol};
+    use objc2::{Encode, Encoding, MainThreadMarker, MainThreadOnly, define_class, msg_send};
+    use tokio::sync::oneshot;
+
+    use crate::Place;
+
+    #[link(name = "CoreLocation", kind = "framework")]
+    unsafe extern "C" {}
+
+    /// `CLLocationCoordinate2D`.
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct Coordinate {
+        latitude: f64,
+        longitude: f64,
+    }
+
+    // SAFETY: `CLLocationCoordinate2D` is two doubles, latitude then longitude.
+    unsafe impl Encode for Coordinate {
+        const ENCODING: Encoding = Encoding::Struct("CLLocationCoordinate2D", &[f64::ENCODING, f64::ENCODING]);
+    }
+
+    /// `CLAuthorizationStatus`.
+    const NOT_DETERMINED: i32 = 0;
+    const RESTRICTED: i32 = 1;
+    const DENIED: i32 = 2;
+    /// `kCLLocationAccuracyKilometer`: a city is all the app needs, and it keeps the prompt's precise switch off.
+    const KILOMETER: f64 = 1000.0;
+
+    static WAITING: Mutex<Vec<oneshot::Sender<Option<Place>>>> = Mutex::new(Vec::new());
+
+    thread_local! {
+        static MANAGER: RefCell<Option<(Retained<AnyObject>, Retained<Delegate>)>> = const { RefCell::new(None) };
+    }
+
+    fn finish(place: Option<Place>) {
+        for waiter in WAITING.lock().unwrap_or_else(|e| e.into_inner()).drain(..) {
+            let _ = waiter.send(place.clone());
+        }
+    }
+
+    define_class!(
+        // SAFETY: NSObject has no subclassing requirements, and `Delegate` implements no `Drop`.
+        #[unsafe(super(NSObject))]
+        #[thread_kind = MainThreadOnly]
+        #[name = "RovebandLocationDelegate"]
+        struct Delegate;
+
+        unsafe impl NSObjectProtocol for Delegate {}
+
+        impl Delegate {
+            #[unsafe(method(locationManager:didUpdateLocations:))]
+            fn did_update(&self, _manager: &AnyObject, locations: &AnyObject) {
+                // SAFETY: the manager hands a non-empty NSArray of CLLocation.
+                let place = unsafe {
+                    let last: Option<Retained<AnyObject>> = msg_send![locations, lastObject];
+                    last.map(|fix| {
+                        let at: Coordinate = msg_send![&fix, coordinate];
+                        let accuracy: f64 = msg_send![&fix, horizontalAccuracy];
+                        Place { lat: at.latitude, lon: at.longitude, accuracy }
+                    })
+                };
+                finish(place);
+            }
+
+            #[unsafe(method(locationManager:didFailWithError:))]
+            fn did_fail(&self, _manager: &AnyObject, _error: &AnyObject) {
+                finish(None);
+            }
+
+            #[unsafe(method(locationManagerDidChangeAuthorization:))]
+            fn did_change(&self, manager: &AnyObject) {
+                follow(manager);
+            }
+        }
+    );
+
+    /// Moves a waiting request on: asks for the permission, gives up when refused, or asks for one fix.
+    fn follow(manager: &AnyObject) {
+        if WAITING.lock().unwrap_or_else(|e| e.into_inner()).is_empty() {
+            return;
+        }
+        // SAFETY: CLLocationManager's documented API (iOS 14+).
+        unsafe {
+            let status: i32 = msg_send![manager, authorizationStatus];
+            match status {
+                NOT_DETERMINED => {
+                    let _: () = msg_send![manager, requestWhenInUseAuthorization];
+                }
+                RESTRICTED | DENIED => finish(None),
+                _ => {
+                    let _: () = msg_send![manager, requestLocation];
+                }
+            }
+        }
+    }
+
+    /// Starts a request; the receiver gets the place, or None.
+    pub(crate) fn locate() -> oneshot::Receiver<Option<Place>> {
+        let (waiter, answer) = oneshot::channel();
+        WAITING.lock().unwrap_or_else(|e| e.into_inner()).push(waiter);
+        let (Some(mtm), Some(class)) = (MainThreadMarker::new(), AnyClass::get(c"CLLocationManager")) else {
+            finish(None);
+            return answer;
+        };
+        MANAGER.with(|slot| {
+            let mut slot = slot.borrow_mut();
+            let (manager, _) = slot.get_or_insert_with(|| {
+                let delegate = Delegate::alloc(mtm).set_ivars(());
+                // SAFETY: CLLocationManager's and NSObject's documented API; the manager keeps a weak delegate,
+                // which lives beside it here.
+                unsafe {
+                    let delegate: Retained<Delegate> = msg_send![super(delegate), init];
+                    let manager: Retained<AnyObject> = msg_send![class, new];
+                    let _: () = msg_send![&manager, setDesiredAccuracy: KILOMETER];
+                    let _: () = msg_send![&manager, setDelegate: &*delegate];
+                    (manager, delegate)
+                }
+            });
+            follow(manager);
+        });
+        answer
+    }
+}

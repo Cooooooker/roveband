@@ -2,7 +2,7 @@
 import { platform, Text, View } from "nsh";
 import { t } from "nsh/i18n";
 import { BackHandler } from "nsh/mobile";
-import { installHint, installUpdate, restartIntoUpdate, restartsInPlace, updateState } from "../../store/updates";
+import { appliesOnNextOpen, installHint, installUpdate, restartIntoUpdate, restartsInPlace, updateState } from "../../store/updates";
 import { Button } from "../../ui/Button";
 
 /** Leaving the app for a package already downloaded, where the platform allows it (iOS does not). */
@@ -13,7 +13,13 @@ export const applyAction = (): { label: string; run: () => void } | null => {
 };
 
 export const applyHint = () =>
-  restartsInPlace() ? t("update.hintRestart") : platform.os === "android" ? t("update.hintClose") : t("update.hintColdStart");
+  restartsInPlace()
+    ? t("update.hintRestart")
+    : platform.os === "android"
+      ? t("update.hintClose")
+      : appliesOnNextOpen()
+        ? t("update.hintNextOpen")
+        : t("update.hintColdStart");
 
 export function UpdateBar() {
   const copy = () => {

@@ -3,6 +3,7 @@ import { platform, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import type { Station } from "../../data/stations";
 import { isFavorite, toggleFavorite } from "../../store/library";
+import { openStation } from "../../store/nav";
 import { currentStation, isPlaying, playStation } from "../../store/player";
 import { IconButton } from "../../ui/Button";
 import { isPhone, touch } from "../../ui/motion";
@@ -27,8 +28,8 @@ export function StationRow(props: { station: Station; note?: string; last?: bool
     >
       <StationArt station={props.station} size={thumb} />
       <BaseButton
-        onPress={() => playStation(props.station)}
-        accessibilityLabel={t(playingHere() ? "station.pauseName" : "station.listenTo", { name: props.station.name })}
+        onPress={() => openStation(props.station)}
+        accessibilityLabel={t("station.detailsOf", { name: props.station.name })}
         class="flex-1 justify-center rounded-(--radius-sm) py-1 pr-1 transition-opacity duration-150 active:opacity-70 focus-visible:ring-2 focus-visible:ring-ring"
         style={{ minHeight: touch }}
       >

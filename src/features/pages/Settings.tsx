@@ -6,6 +6,7 @@ import {
   checkForUpdates,
   installHint,
   installUpdate,
+  lastCheckedAt,
   runningCode,
   shell,
   takesPackages,
@@ -18,6 +19,7 @@ import { Caption, Group, Mono, NavRow, ProgressBar, Row } from "../../ui/Surface
 import { LanguageSheet } from "./LanguageSheet";
 import { useInsets } from "../shell/insets";
 import { applyAction, applyHint } from "../shell/UpdateReady";
+import { useMinute } from "../../store/weather";
 import { t } from "nsh/i18n";
 import { currentLanguage, type Language, languageChoices, languageLabel, setLanguage } from "../../store/language";
 
@@ -37,6 +39,18 @@ function notesOf(version: string, signed?: string | null): string | undefined {
 const PLATFORM_NAMES: Record<string, string> = { ios: "iOS", android: "Android", macos: "macOS", windows: "Windows", linux: "Linux", web: "Web" };
 
 function UpdateCard() {
+  const minute = useMinute();
+  /** How long ago the feed last answered, in the coarsest unit that fits. */
+  const checkedAgo = () => {
+    const at = lastCheckedAt();
+    const kind = updateState().kind;
+    if (!at || kind === "checking" || kind === "downloading") return null;
+    const minutes = Math.max(0, Math.floor((minute() - at) / 60000));
+    if (minutes < 1) return t("update.checkedJustNow");
+    if (minutes < 60) return t("update.checkedMinutes", { count: minutes });
+    const hours = Math.floor(minutes / 60);
+    return hours < 24 ? t("update.checkedHours", { count: hours }) : t("update.checkedDays", { count: Math.floor(hours / 24) });
+  };
   const code = () => runningCode();
   const version = () => code()?.version ?? appInfo().version ?? "1.0.0";
   const copy = () => {
@@ -102,6 +116,13 @@ function UpdateCard() {
     <View class="gap-1.5 rounded-(--radius-lg) border border-border bg-raised p-4" testID="update-card">
       <Text class="text-base font-semibold text-foreground">{copy().title}</Text>
       <Text class={`text-sm leading-relaxed ${updateState().kind === "error" ? "text-destructive" : "text-muted-foreground"}`}>{copy().body}</Text>
+      <If when={checkedAgo()}>
+        {(text) => (
+          <Text class="text-xs text-muted-foreground" testID="update-checked">
+            {text()}
+          </Text>
+        )}
+      </If>
       {(() => {
         const s = updateState();
         return s.kind === "downloading" ? <ProgressBar value={s.progress} label={t("update.progress")} /> : null;

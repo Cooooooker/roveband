@@ -24,9 +24,14 @@ ndk-context = "0.1"
 # iOS keeps playing with the screen locked or the app in the background only with the audio background mode.
 [package.metadata.nsh.ios.infoPlist]
 UIBackgroundModes = ["audio"]
+NSLocationWhenInUseUsageDescription = "Roveband uses your approximate location to tune the station nearest to you. 漫频用你的大致位置，为你调到离你最近的电台。"
 
 # Android keeps playing in the background from a foreground media service, whose notification carries the controls.
 [package.metadata.nsh.android]
-permissions = ["android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"]
+permissions = [
+  "android.permission.FOREGROUND_SERVICE",
+  "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+  "android.permission.ACCESS_COARSE_LOCATION",
+]
 application = ['<service android:name="com.roveband.media.PlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>']
 libraries = ["android/media-glue.jar"]

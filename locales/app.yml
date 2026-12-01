@@ -283,6 +283,16 @@ shuffle.button:
   zh-Hant: 隨心收聽
   ja: シャッフル
 
+station.details:
+  en: Station details
+  zh: 电台详情
+  zh-Hant: 電台詳情
+  ja: 局の詳細
+station.detailsOf:
+  en: "%{name}: details"
+  zh: "%{name}：详情"
+  zh-Hant: "%{name}：詳情"
+  ja: "%{name}：詳細"
 station.listenTo:
   en: "Listen to %{name}"
   zh: "收听 %{name}"
@@ -566,6 +576,41 @@ update.availableBody:
   zh: "点「更新」下载，完成后应用会关闭，重新打开即是新版本。"
   zh-Hant: "點「更新」下載，完成後應用程式會關閉，重新開啟即是新版本。"
   ja: "「アップデート」をタップすると取得します。準備ができるとアプリが閉じるので、もう一度開くと新しいバージョンになります。"
+tuner.nearest:
+  en: Nearest to you
+  zh: 离你最近
+  zh-Hant: 離你最近
+  ja: あなたの近く
+update.checkedJustNow:
+  en: Checked just now
+  zh: 刚刚检查过
+  zh-Hant: 剛剛檢查過
+  ja: たった今確認しました
+update.checkedMinutes:
+  en: "Checked %{count} min ago"
+  zh: "%{count} 分钟前检查过"
+  zh-Hant: "%{count} 分鐘前檢查過"
+  ja: "%{count} 分前に確認しました"
+update.checkedHours:
+  en: "Checked %{count} h ago"
+  zh: "%{count} 小时前检查过"
+  zh-Hant: "%{count} 小時前檢查過"
+  ja: "%{count} 時間前に確認しました"
+update.checkedDays:
+  en: "Checked %{count} d ago"
+  zh: "%{count} 天前检查过"
+  zh-Hant: "%{count} 天前檢查過"
+  ja: "%{count} 日前に確認しました"
+update.hintNextOpen:
+  en: Downloaded and verified. Roveband switches to it the next time you open it.
+  zh: 已下载并验证。下次打开漫频就是新版本。
+  zh-Hant: 已下載並驗證。下次打開漫頻就是新版本。
+  ja: ダウンロードして検証しました。次に Roveband を開くと新しいバージョンになります。
+update.availableBodyNextOpen:
+  en: Tap Update to get it; Roveband switches to it the next time you open it.
+  zh: 点「更新」下载，下次打开漫频就是新版本。
+  zh-Hant: 點「更新」下載，下次打開漫頻就是新版本。
+  ja: 「アップデート」をタップして取得すると、次に開いたときに新しいバージョンになります。
 update.availableBodyIos:
   en: "Tap Update to get it, then swipe Roveband away and open it again to use the new version."
   zh: "点「更新」下载，完成后从后台划掉漫频，重新打开即是新版本。"

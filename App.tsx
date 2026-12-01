@@ -3,13 +3,19 @@ import { appInfo, effect, mount, platform, setColorScheme } from "nsh";
 import { Window } from "nsh/desktop";
 import { DesktopShell, MobileShell } from "./src/features/shell/Shell";
 import { loadLanguage } from "./src/store/language";
-import { currentAppearance, libraryLoaded, loadLibrary } from "./src/store/library";
+import { currentAppearance, libraryLoaded, loadLibrary, savedStation } from "./src/store/library";
+import { loadPlace, locateOnFirstLaunch } from "./src/store/location";
 import { restoreLastStation } from "./src/store/player";
 import "./src/store/media";
 import { checkForUpdates, takesPackages } from "./src/store/updates";
 
 loadLanguage();
-loadLibrary().then(restoreLastStation);
+loadPlace();
+loadLibrary().then(() => {
+  // Nothing kept yet is a first launch: it opens on the station nearest to the listener.
+  if (savedStation()) restoreLastStation();
+  else locateOnFirstLaunch();
+});
 
 effect(() => {
   if (libraryLoaded()) setColorScheme(currentAppearance());

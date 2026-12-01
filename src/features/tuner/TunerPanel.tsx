@@ -15,6 +15,8 @@ import { placeOf } from "../../data/station-text";
 import { LocalSky } from "../stations/LocalSky";
 import { useWeather } from "../../store/weather";
 import { WeatherSky } from "./WeatherSky";
+import { nearestStation } from "../../store/location";
+import { Icon } from "../../ui/Icon";
 
 export function coordinates(s: Station): string {
   if (!Number.isFinite(s.lat) || !Number.isFinite(s.lon)) return placeOf(s);
@@ -56,10 +58,16 @@ export function TunerPanel(props: { globeSize: number }) {
       <View class={`flex-row items-start justify-between gap-2`}>
         <View class="flex-1">
           <Text class="text-xs font-medium text-muted-foreground">{t("tuner.title")}</Text>
-          <View style={title.style}>
+          <View class="flex-row items-center gap-1.5" style={title.style}>
+            {/* The station nearest to the listener: on air from where they are. */}
+            <If when={nearestStation()?.id === station().id}>
+              <View accessibilityLabel={t("tuner.nearest")} testID="nearest-mark">
+                <Icon name="locate" size={framed ? 36 : 30} tone="primary" />
+              </View>
+            </If>
             <Text
               role="header"
-              class="line-clamp-1 font-medium tracking-tighter text-foreground"
+              class="line-clamp-1 shrink font-medium tracking-tighter text-foreground"
               style={{ fontSize: framed ? 46 : 36, lineHeight: framed ? 52 : 42 }}
             >
               {station().city}
