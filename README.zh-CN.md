@@ -31,9 +31,8 @@
   <img src="docs/screenshots/ios-dark.jpg" width="36%" alt="iPhone 上的发现页">
   <img src="docs/screenshots/ios-flow.gif" width="36%" alt="iPhone 实机：转动地球、播放器、浏览电台、切换外观和检查更新">
 </p>
-<p align="center">
-  <img src="docs/screenshots/macos.jpg" width="88%" alt="macOS 窗口和仪器面板">
-</p>
+
+https://github.com/user-attachments/assets/03873122-59a4-48e9-8f11-ce85eb76b078
 
 ## 目录
 

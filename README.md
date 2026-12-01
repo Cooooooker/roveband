@@ -2,8 +2,6 @@
 
 <img src="assets/icon/icon-macos.png" width="128" height="128" alt="Roveband app icon">
 
-https://github.com/user-attachments/assets/03873122-59a4-48e9-8f11-ce85eb76b078
-
 # Roveband
 
 **Tune into somewhere.** Spin a real globe, land on a city, listen to its radio.
@@ -35,9 +33,8 @@ updates from [roveband-updates](https://github.com/Cooooooker/roveband-updates),
   <img src="docs/screenshots/ios-dark.jpg" width="36%" alt="Discover on iPhone">
   <img src="docs/screenshots/ios-flow.gif" width="36%" alt="On an iPhone: spinning the globe, the player, browsing, switching appearance and checking for updates">
 </p>
-<p align="center">
-  <img src="docs/screenshots/macos.jpg" width="88%" alt="macOS window with the instrument panel">
-</p>
+
+https://github.com/user-attachments/assets/03873122-59a4-48e9-8f11-ce85eb76b078
 
 ## Contents
 
