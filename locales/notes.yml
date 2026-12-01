@@ -113,3 +113,8 @@ notes.1.1.20:
   zh: 首次打开会调到离你最近的电台。点电台可以看详情，世界页可以左右滑动切换国家，调频刻度可以像旋钮一样拖动；滚动时迷你播放条会收成一张转动的唱片。锁屏会显示电台封面，检查更新会告诉你上次检查的时间。
   zh-Hant: 首次打開會調到離你最近的電台。點電台可以看詳情，世界頁可以左右滑動切換國家，調頻刻度可以像旋鈕一樣拖動；捲動時迷你播放條會收成一張轉動的唱片。鎖定畫面會顯示電台封面，檢查更新會告訴你上次檢查的時間。
   ja: 初回起動時はあなたに一番近い局から始まります。局をタップすると詳細を表示、ワールドでは左右にスワイプして国を切り替え、チューニングレールはダイヤルのようにドラッグできます。スクロール中はミニプレーヤーが回るレコードに。ロック画面には局のカバーが表示され、アップデートの確認では前回確認した時刻がわかります。
+notes.1.1.21:
+  en: "Every player now says the same thing about the stream: amber while it waits for sound, green when you're listening, red with the reason and a retry when it fails; the folded record turns only while sound plays. Small buttons on phones are easier to hit. The Mac's Now Playing shows the station's cover, and on Android a downloaded update applies the next time you open Roveband."
+  zh: 所有播放界面对电台状态的说法统一了：等待出声时是琥珀色，正在收听是绿色，失败时变红并给出原因和重试；收起的唱片只在真正出声时才转。手机上的小按钮更容易点中。Mac 的「正在播放」会显示电台封面；Android 下载好的更新会在下次打开漫频时生效。
+  zh-Hant: 所有播放介面對電台狀態的說法統一了：等待出聲時是琥珀色，正在收聽是綠色，失敗時變紅並給出原因和重試；收起的唱片只在真正出聲時才轉。手機上的小按鈕更容易點中。Mac 的「正在播放」會顯示電台封面；Android 下載好的更新會在下次打開漫頻時生效。
+  ja: 再生中の表示がどの画面でも揃いました。音を待つ間は琥珀色、聴いている間は緑、失敗したら赤で理由と再試行を表示します。たたんだレコードは音が出ている間だけ回ります。スマートフォンの小さなボタンが押しやすくなりました。Mac の「再生中」に局のカバーが表示され、Android ではダウンロードしたアップデートが次に開いたときに反映されます。
