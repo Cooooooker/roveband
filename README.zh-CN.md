@@ -27,13 +27,6 @@
 [TestFlight](https://testflight.apple.com/join/fUEkuXrv) 安装。Release 里的安装包从
 [roveband-updates](https://github.com/Cooooooker/roveband-updates) 接收更新，那是一个只放签名文件的公开仓库。
 
-<p align="center">
-  <img src="docs/screenshots/ios-dark.jpg" height="380" alt="iPhone 上的发现页">
-  <img src="docs/screenshots/macos.jpg" height="380" alt="macOS 上的发现页">
-</p>
-
-https://github.com/user-attachments/assets/03873122-59a4-48e9-8f11-ce85eb76b078
-
 ## 目录
 
 - [功能](#功能)

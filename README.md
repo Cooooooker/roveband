@@ -29,13 +29,6 @@ installed once per platform and updated over the air with signed code packages f
 page; iOS installs through [TestFlight](https://testflight.apple.com/join/fUEkuXrv). The released installers take their
 updates from [roveband-updates](https://github.com/Cooooooker/roveband-updates), a public repository of signed files.
 
-<p align="center">
-  <img src="docs/screenshots/ios-dark.jpg" height="380" alt="Discover on iPhone">
-  <img src="docs/screenshots/macos.jpg" height="380" alt="Discover on macOS">
-</p>
-
-https://github.com/user-attachments/assets/03873122-59a4-48e9-8f11-ce85eb76b078
-
 ## Contents
 
 - [Features](#features)
