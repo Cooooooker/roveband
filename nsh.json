@@ -1,8 +1,8 @@
 {
   "name": "Roveband",
   "id": "user.zhipengcheng.roveband",
-  "version": "1.1.17",
-  "build": 127,
+  "version": "1.1.18",
+  "build": 128,
   "icon": {
     "ios": "assets/icon/icon.png",
     "macos": "assets/icon/icon-macos.png",
