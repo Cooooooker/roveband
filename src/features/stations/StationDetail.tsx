@@ -4,10 +4,11 @@ import { Text, View } from "nsh";
 import { t } from "nsh/i18n";
 import { placeOf } from "../../data/station-text";
 import type { Station } from "../../data/stations";
-import { currentStation, isPlaying, playStation } from "../../store/player";
+import { currentStation, isPlaying, playState, playStation } from "../../store/player";
 import { Button } from "../../ui/Button";
 import { isPhone } from "../../ui/motion";
 import { FavoriteButton } from "../player/parts";
+import { PlaybackStatus } from "../player/parts";
 import { AboutStation } from "../player/PlayerView";
 import { LocalSky } from "./LocalSky";
 import { StationArt } from "./StationArt";
@@ -37,11 +38,15 @@ export function StationDetail(props: { station: Station }) {
             variant="primary"
             size="lg"
             onPress={() => playStation(s())}
+            busy={playingHere() && playState() === "waiting"}
             testID="detail-play"
           />
         </View>
         <FavoriteButton station={s()} variant="tinted" extent={isPhone ? 50 : 40} />
       </View>
+      <If when={currentStation().id === s().id && playState() !== "idle"}>
+        <PlaybackStatus />
+      </If>
       <AboutStation station={s()} />
     </View>
   );

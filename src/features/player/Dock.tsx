@@ -1,19 +1,18 @@
 // The mini player at the foot of pages other than the tuner: the station, play, and on the desktop volume. On a phone
-// it folds into a disc while the page scrolls: the station's cover turning like a record while it plays, a ring
-// breathing around it; a tap on the disc opens the player.
+// it folds into a disc while the page scrolls: the station's cover turning like a record only while sound plays, an
+// amber ring pulsing while it waits for sound, a red one when it failed; a tap on the disc opens the player.
 import { Animated, cleanup, createAnimatedValue, Easing, effect, reduceMotion, Text, untracked, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { tuningBand } from "../../store/band";
 import { currentVolume, setVolume } from "../../store/library";
 import { go, setPlayerSheetOpen } from "../../store/nav";
-import { currentStation, isOnAir, isPlaying, togglePlay, tune } from "../../store/player";
+import { currentStation, isOnAir, isPlaying, playState, togglePlay, tune } from "../../store/player";
 import { IconButton, PlayButton } from "../../ui/Button";
 import { Slider } from "../../ui/Controls";
-import { duration, easing, isPhone, touch } from "../../ui/motion";
-import { LiveMark } from "../../ui/Surfaces";
+import { duration, easing, isPhone, motionBeat, recordTurn, touch } from "../../ui/motion";
 import { StationArt } from "../stations/StationArt";
 import { neighbor } from "../tuner/TuningRail";
-import { isConnecting } from "./parts";
+import { isConnecting, StatusMark, statusLabel } from "./parts";
 import { nowPlaying } from "../../store/tap";
 import { t } from "nsh/i18n";
 import { countryOf } from "../../data/station-text";
@@ -42,7 +41,14 @@ export function Dock(props: { folded?: boolean }) {
         style={{ minHeight: touch }}
       >
         <Text class="line-clamp-1 text-sm font-semibold text-foreground">{s().name}</Text>
-        <Text class="line-clamp-1 mt-0.5 text-xs text-muted-foreground">{nowPlaying() ?? `${s().genre} · ${countryOf(s())}`}</Text>
+        <If
+          when={isPhone && (playState() === "waiting" || playState() === "error")}
+          else={<Text class="line-clamp-1 mt-0.5 text-xs text-muted-foreground">{nowPlaying() ?? `${s().genre} · ${countryOf(s())}`}</Text>}
+        >
+          <Text class={`line-clamp-1 mt-0.5 text-xs font-medium ${playState() === "error" ? "text-destructive" : "text-primary"}`} testID="dock-status">
+            {statusLabel()}
+          </Text>
+        </If>
       </BaseButton>
       <If when={!isPhone}>
         <IconButton icon="prev" label={t("player.prevStation")} size="sm" onPress={() => tune(neighbor(tuningBand(), s(), -1))} />
@@ -51,7 +57,7 @@ export function Dock(props: { folded?: boolean }) {
       <If when={!isPhone}>
         <IconButton icon="next" label={t("player.nextStation")} size="sm" onPress={() => tune(neighbor(tuningBand(), s(), 1))} />
         <View class="w-24">
-          <LiveMark onAir={isOnAir()} label={isOnAir() ? t("status.onAir") : isPlaying() ? t("status.connecting") : t("status.paused")} />
+          <StatusMark />
         </View>
         <View style={{ width: 150 }}>
           <Slider value={currentVolume()} onChange={setVolume} label={t("common.volume")} icon="volume" />
@@ -67,37 +73,58 @@ export function Dock(props: { folded?: boolean }) {
   );
 }
 
-/** The folded player: the cover as a record that turns while it plays, with a ring breathing on air. */
+/**
+ * The folded player: the cover as a record that turns only while sound plays and stops where it is on a pause; the
+ * ring around it pulses amber while waiting for sound, rests sage on air, and shows red when it failed.
+ */
 function Disc(props: { onPress: () => void }) {
+  // Each lap of the loop runs 0 to 1; where a pause stopped it moves into `rest`, so the record goes on from there.
   const turn = createAnimatedValue(0);
+  const rest = createAnimatedValue(0);
+  let rested = 0;
   const breath = createAnimatedValue(0);
   effect(() => {
-    if (!isPlaying() || reduceMotion()) return;
-    const loops = [
-      Animated.loop(Animated.timing(turn, { toValue: 1, duration: 12000, easing: Easing.linear })),
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(breath, { toValue: 1, duration: 1100, easing: easing.move }),
-          Animated.timing(breath, { toValue: 0, duration: 1100, easing: easing.move }),
-        ]),
-      ),
-    ];
-    for (const loop of loops) loop.start();
-    cleanup(() => loops.forEach((loop) => loop.stop()));
+    if (!isOnAir() || reduceMotion()) return;
+    const loop = Animated.loop(Animated.timing(turn, { toValue: 1, duration: recordTurn, easing: Easing.linear }));
+    loop.start();
+    cleanup(() => {
+      loop.stop();
+      turn.getValue().then((lap) => {
+        rested = (rested + lap) % 1;
+        rest.set(rested);
+        turn.set(0);
+      });
+    });
   });
+  effect(() => {
+    const waiting = playState() === "waiting";
+    if (!waiting || reduceMotion()) {
+      breath.set(waiting ? 0.7 : 0);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(breath, { toValue: 1, duration: motionBeat.waiting, easing: easing.move }),
+        Animated.timing(breath, { toValue: 0.25, duration: motionBeat.waiting, easing: easing.move }),
+      ]),
+    );
+    loop.start();
+    cleanup(() => loop.stop());
+  });
+  const ring = () => ({ onAir: "border-on-air", waiting: "border-primary", error: "border-destructive", idle: "border-transparent" })[playState()];
   return (
     <BaseButton
       onPress={props.onPress}
-      accessibilityLabel={t("player.open", { name: currentStation().name })}
+      accessibilityLabel={`${t("player.open", { name: currentStation().name })}, ${statusLabel()}`}
       class="items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring"
       style={{ width: RING, height: RING }}
       testID="dock-disc"
     >
       <View
-        class="absolute rounded-full border-2 border-primary"
-        style={{ width: RING, height: RING, opacity: isPlaying() ? breath.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0.9] }) : 0 }}
+        class={`absolute rounded-full border-2 ${ring()}`}
+        style={{ width: RING, height: RING, opacity: playState() === "waiting" ? breath : playState() === "idle" ? 0 : 0.6 }}
       />
-      <View class="overflow-hidden rounded-full" style={{ width: COVER, height: COVER, transform: [{ rotate: turn.mul(360) }] }}>
+      <View class="overflow-hidden rounded-full" style={{ width: COVER, height: COVER, transform: [{ rotate: turn.add(rest).mul(360) }] }}>
         <StationArt station={currentStation()} size={COVER} />
       </View>
     </BaseButton>

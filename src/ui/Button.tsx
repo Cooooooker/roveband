@@ -2,7 +2,7 @@
 import { Animated, cleanup, createAnimatedValue, createMotion, Easing, effect, reduceMotion, Text, View } from "nsh";
 import { Button as BaseButton, Tooltip } from "nsh/base";
 import { Icon, type IconName, type IconSize, type IconTone } from "./Icon";
-import { duration, easing, isPhone, touch } from "./motion";
+import { duration, easing, isPhone, motionBeat, reach, touch } from "./motion";
 import { t } from "nsh/i18n";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "outline" | "instrument";
@@ -111,6 +111,7 @@ export function IconButton(props: {
       testID={props.testID}
       class={`items-center justify-center disabled:opacity-45 ${surface()} ${PRESS_ICON} ${FOCUS}`}
       style={{ width: side(), height: side() }}
+      hitSlop={reach(side())}
       tooltip={
         isPhone ? undefined : (
           <Tooltip
@@ -176,8 +177,8 @@ export function PlayButton(props: {
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(breath, { toValue: 1, duration: 700, easing: easing.move }),
-        Animated.timing(breath, { toValue: 0.25, duration: 700, easing: easing.move }),
+        Animated.timing(breath, { toValue: 1, duration: motionBeat.waiting, easing: easing.move }),
+        Animated.timing(breath, { toValue: 0.25, duration: motionBeat.waiting, easing: easing.move }),
       ]),
     );
     loop.start();
@@ -194,6 +195,7 @@ export function PlayButton(props: {
       testID={props.testID}
       class={`items-center justify-center rounded-full bg-primary hover:bg-primary/90 active:bg-primary/80 ${PRESS_ICON} ${FOCUS}`}
       style={{ width: side(), height: side() }}
+      hitSlop={reach(side())}
     >
       <View
         class="absolute rounded-full border-2 border-primary-foreground"

@@ -2,7 +2,7 @@
 import { effect, type InputRef, reduceMotion, Scroll, type ScrollRef, Text, untracked, View } from "nsh";
 import { Input, Radio, RadioGroup, Select as BaseSelect, Slider as BaseSlider, Toggle, ToggleGroup } from "nsh/base";
 import { Icon, type IconName } from "./Icon";
-import { isPhone, touch } from "./motion";
+import { isPhone, reach, touch } from "./motion";
 import { t } from "nsh/i18n";
 
 const FOCUS = "focus-visible:ring-2 focus-visible:ring-ring";
@@ -29,7 +29,7 @@ export function Slider(props: {
         testID={props.testID}
         onChange={({ value }) => props.onChange((Array.isArray(value) ? value[0] : value) / 100)}
         class="flex-1"
-        trackClass="h-6 justify-center group"
+        trackClass={`${isPhone ? (touch >= 48 ? "h-12" : "h-11") : "h-6"} justify-center group`}
         indicatorClass={`h-1 rounded-full ${instrument() ? "bg-instrument-line" : "bg-border"}`}
         rangeClass="rounded-full bg-primary"
         thumbClass={`size-3.5 rounded-full bg-primary border-2 ${instrument() ? "border-instrument" : "border-background"} transition-transform duration-150 hover:scale-110 active:scale-125 ${FOCUS}`}
@@ -133,7 +133,7 @@ export function Segmented(props: { value: string; items: Choice[]; onChange: (va
               pressed={on()}
               accessibilityLabel={item().title}
               onChange={({ pressed }) => pressed && props.onChange(item().value)}
-              hitSlop={isPhone ? { top: 4, bottom: 4 } : undefined}
+              hitSlop={isPhone ? { top: reach(34), bottom: reach(34) } : undefined}
               class={`min-w-[64px] items-center justify-center rounded-[8px] px-3.5 transition-colors duration-150 ${FOCUS} ${
                 on() ? "bg-segment-thumb shadow-sm" : "hover:bg-hover"
               }`}
@@ -191,7 +191,7 @@ export function Chips(props: { value: string; items: Choice[]; onChange: (value:
                 onLayout={({ bounds }) => {
                   spots.set(item().value, { x: bounds.origin.x, width: bounds.size.width });
                 }}
-                hitSlop={isPhone ? { top: 5, bottom: 5 } : undefined}
+                hitSlop={isPhone ? { top: reach(34), bottom: reach(34) } : undefined}
                 class={`items-center justify-center rounded-full px-4 transition-colors duration-150 ${FOCUS} ${
                   on() ? "bg-primary" : "bg-raised-2 hover:bg-hover active:bg-press"
                 }`}
@@ -237,8 +237,9 @@ export function SearchField(props: { value: string; onChange: (value: string) =>
             props.onChange("");
             input?.focus();
           }}
-          class="items-center justify-center rounded-full hover:bg-hover"
+          class="items-center justify-center rounded-full hover:bg-hover active:bg-press"
           style={{ width: 22, height: 22 }}
+          hitSlop={reach(22)}
         >
           <Icon name="close" size="xs" tone="muted" />
         </View>

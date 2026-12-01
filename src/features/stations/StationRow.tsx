@@ -4,10 +4,12 @@ import { Button as BaseButton } from "nsh/base";
 import type { Station } from "../../data/stations";
 import { isFavorite, toggleFavorite } from "../../store/library";
 import { openStation } from "../../store/nav";
-import { currentStation, isPlaying, playStation } from "../../store/player";
+import { currentStation, isPlaying, playState, playStation } from "../../store/player";
 import { IconButton } from "../../ui/Button";
 import { isPhone, touch } from "../../ui/motion";
+import { LiveMark } from "../../ui/Surfaces";
 import { toast } from "../../ui/Toast";
+import { liveState, statusLabel } from "../player/parts";
 import { StationArt } from "./StationArt";
 import { t } from "nsh/i18n";
 import { placeOf } from "../../data/station-text";
@@ -36,9 +38,15 @@ export function StationRow(props: { station: Station; note?: string; last?: bool
         <Text class={`line-clamp-1 text-sm font-semibold ${isCurrent() ? "text-primary" : "text-foreground"}`}>
           {props.station.name}
         </Text>
-        <Text class="line-clamp-1 mt-0.5 text-xs text-muted-foreground">
-          {props.note ?? placeOf(props.station)}
-        </Text>
+        {/* The current station says what its stream is doing; the others where they are. */}
+        <If
+          when={isCurrent() && playState() !== "idle"}
+          else={<Text class="line-clamp-1 mt-0.5 text-xs text-muted-foreground">{props.note ?? placeOf(props.station)}</Text>}
+        >
+          <View class="mt-0.5">
+            <LiveMark state={liveState()} label={statusLabel()} testID="row-status" />
+          </View>
+        </If>
       </BaseButton>
       <If when={platform.desktop}>
         <Text class="line-clamp-1 text-xs text-muted-foreground">{props.station.genre}</Text>

@@ -2,7 +2,7 @@
 import { Animated, cleanup, createAnimatedValue, effect, reduceMotion, Text, View, type JSX } from "nsh";
 import { Button as BaseButton, Progress } from "nsh/base";
 import { Icon, type IconName } from "./Icon";
-import { easing, isPhone } from "./motion";
+import { easing, isPhone, motionBeat } from "./motion";
 
 /** The small uppercase label over a group: BROWSE BY COUNTRY, APP. */
 export function Caption(props: { children: string }) {
@@ -111,30 +111,38 @@ export function ProgressBar(props: { value: number; label: string }) {
   );
 }
 
-/** The on-air mark: a dot that breathes while a stream plays, still when paused. */
-export function LiveMark(props: { onAir: boolean; label: string; tone?: "default" | "instrument"; testID?: string }) {
+/** A stream's state as a mark shows it: on air, waiting for sound, failed, or off. */
+export type LiveState = "on" | "wait" | "error" | "off";
+
+/**
+ * The on-air mark: a sage dot that breathes slowly while sound plays, an amber one that pulses quicker while it waits
+ * for sound, a still red one when it failed, a still muted one when off.
+ */
+export function LiveMark(props: { state: LiveState; label: string; tone?: "default" | "instrument"; testID?: string }) {
   const glow = createAnimatedValue(1);
   effect(() => {
-    if (!props.onAir || reduceMotion()) {
+    const beat = props.state === "on" ? motionBeat.onAir : props.state === "wait" ? motionBeat.waiting : 0;
+    if (!beat || reduceMotion()) {
       glow.set(1);
       return;
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(glow, { toValue: 0.35, duration: 900, easing: easing.move }),
-        Animated.timing(glow, { toValue: 1, duration: 900, easing: easing.move }),
+        Animated.timing(glow, { toValue: 0.35, duration: beat, easing: easing.move }),
+        Animated.timing(glow, { toValue: 1, duration: beat, easing: easing.move }),
       ]),
     );
     loop.start();
     cleanup(() => loop.stop());
   });
-  const color = () => (props.onAir ? "text-on-air" : props.tone === "instrument" ? "text-instrument-muted" : "text-muted-foreground");
+  const instrument = () => props.tone === "instrument";
+  const dot = () =>
+    ({ on: "bg-on-air", wait: "bg-primary", error: "bg-destructive", off: instrument() ? "bg-instrument-muted" : "bg-muted-foreground" })[props.state];
+  const color = () =>
+    ({ on: "text-on-air", wait: "text-primary", error: "text-destructive", off: instrument() ? "text-instrument-muted" : "text-muted-foreground" })[props.state];
   return (
-    <View class="flex-row items-center gap-1.5" testID={props.testID}>
-      <View
-        class={`size-[7px] rounded-full ${props.onAir ? "bg-on-air" : props.tone === "instrument" ? "bg-instrument-muted" : "bg-muted-foreground"}`}
-        style={{ opacity: glow }}
-      />
+    <View class="flex-row items-center gap-1.5" testID={props.testID} accessibilityLiveRegion="polite">
+      <View class={`size-[7px] rounded-full ${dot()}`} style={{ opacity: glow }} />
       <Text class={`text-xs font-medium ${color()}`}>{props.label}</Text>
     </View>
   );

@@ -4,7 +4,9 @@ import { FIRST_STATION_ID, type Station, STATIONS } from "../data/stations";
 import { currentVolume, recordListen, rememberStation, savedStation } from "./library";
 import { t } from "nsh/i18n";
 
-export type PlaybackStatus = "idle" | "connecting" | "playing" | "buffering" | "error";
+export type PlaybackStatus = "idle" | "connecting" | "reconnecting" | "playing" | "buffering" | "error";
+/** What every player surface shows: waiting (connecting, reconnecting, buffering) is amber, on air sage. */
+export type PlayState = "idle" | "waiting" | "onAir" | "error";
 /** Minutes, or "track": stop when the station's next track starts (needs its now-playing title). */
 export type SleepTimer = 0 | 15 | 30 | 45 | 60 | 90 | "track";
 
@@ -50,9 +52,15 @@ export const playbackError = () => {
   const key = errorText();
   return key ? t(key) : null;
 };
-/** The listener asked to listen: true while connecting, playing, buffering, and after a failure until they pause. */
+/** The listener asked to listen: true while connecting, playing, buffering or reconnecting; a failure ends it. */
 export const isPlaying = () => wantsPlay();
 export const isOnAir = () => status() === "playing";
+export function playState(): PlayState {
+  const s = status();
+  if (s === "playing") return "onAir";
+  if (s === "error") return "error";
+  return wantsPlay() && s !== "idle" ? "waiting" : "idle";
+}
 export const sleepTimerMinutes = () => sleepMinutes();
 export const sleepTimerEndsAt = () => sleepEndsAt();
 
@@ -105,7 +113,7 @@ function dropped(id: number, code?: string) {
     const wait = 1000 * 2 ** reconnects++;
     console.warn(`stream dropped (${code ?? "stall"}): reconnecting in ${wait} ms`);
     stopPlayer();
-    status.set("connecting");
+    status.set("reconnecting");
     const station = current();
     reconnectTimer = setTimeout(() => wantsPlay() && current().id === station.id && start(station, true), wait);
     return;
@@ -113,10 +121,12 @@ function dropped(id: number, code?: string) {
   fail(id, code);
 }
 
+// Nothing plays after a failure, so Play is the retry.
 function fail(id: number, code?: string) {
   if (id !== session) return;
   stopPlayer();
   batch(() => {
+    wantsPlay.set(false);
     status.set("error");
     errorText.set(describe(code));
   });
@@ -129,7 +139,7 @@ function start(station: Station, reconnecting = false) {
   pausedChecks = 0;
   const id = session;
   batch(() => {
-    status.set("connecting");
+    status.set(reconnecting ? "reconnecting" : "connecting");
     errorText.set(null);
   });
   let next: AudioPlayer;
@@ -154,7 +164,7 @@ function start(station: Station, reconnecting = false) {
   next.on("buffer", ({ buffering }) => {
     if (id !== session) return;
     if (buffering) {
-      status.set(status() === "connecting" ? "connecting" : "buffering");
+      if (status() === "playing") status.set("buffering");
       bufferingSince ||= Date.now();
     } else if (next.state === "playing") {
       status.set("playing");
@@ -168,7 +178,7 @@ function start(station: Station, reconnecting = false) {
   // A live stream that ends has dropped: the station hung up.
   next.on("end", () => dropped(id, "network"));
   connectTimer = setTimeout(() => {
-    if (id === session && status() === "connecting") dropped(id, "network");
+    if (id === session && (status() === "connecting" || status() === "reconnecting")) dropped(id, "network");
   }, CONNECT_TIMEOUT_MS);
   next
     .play()

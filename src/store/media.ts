@@ -68,7 +68,7 @@ function connect(media: MediaModule) {
   const played = signal(false);
   effect(() => {
     const wants = isPlaying();
-    const connecting = playbackStatus() === "connecting";
+    const connecting = playbackStatus() === "connecting" || playbackStatus() === "reconnecting";
     untracked(() => {
       if (wants && connecting && !active) {
         active = true;

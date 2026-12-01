@@ -265,7 +265,7 @@ const FOLLOW_MS = 400;
 let follow: ReturnType<typeof setTimeout> | undefined;
 effect(() => {
   const status = playbackStatus();
-  const live = status === "connecting" || status === "playing" || status === "buffering";
+  const live = status === "connecting" || status === "reconnecting" || status === "playing" || status === "buffering";
   const wanted = isPlaying() && live && (lifecycle() === "active" || sleepTimerMinutes() === "track");
   const station = currentStation();
   untracked(() => {

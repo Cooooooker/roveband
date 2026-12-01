@@ -142,6 +142,11 @@ status.buffering:
   zh: 缓冲中
   zh-Hant: 緩衝中
   ja: バッファリング中
+status.reconnecting:
+  en: Reconnecting
+  zh: 正在重连
+  zh-Hant: 正在重新連線
+  ja: 再接続中
 status.failed:
   en: Couldn't play
   zh: 未能播放

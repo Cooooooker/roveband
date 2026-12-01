@@ -2,10 +2,10 @@
 import { Text, View } from "nsh";
 import type { Station } from "../../data/stations";
 import { isFavorite } from "../../store/library";
-import { isOnAir, isPlaying, playbackError, playbackStatus, retry } from "../../store/player";
+import { isPlaying, playbackError, playbackStatus, playState, retry } from "../../store/player";
 import { Button, IconButton } from "../../ui/Button";
 import { isPhone, touch } from "../../ui/motion";
-import { LiveMark } from "../../ui/Surfaces";
+import { LiveMark, type LiveState } from "../../ui/Surfaces";
 import { favoriteWithToast } from "../stations/StationRow";
 import { t } from "nsh/i18n";
 
@@ -13,6 +13,8 @@ function statusLabel(): string {
   switch (playbackStatus()) {
     case "connecting":
       return t("status.connecting");
+    case "reconnecting":
+      return t("status.reconnecting");
     case "buffering":
       return t("status.buffering");
     case "playing":
@@ -24,9 +26,15 @@ function statusLabel(): string {
   }
 }
 
-/** Listening, connecting, buffering, failed or paused. */
+export { statusLabel };
+
+/** The playback state as the marks show it. */
+const LIVE = { onAir: "on", waiting: "wait", error: "error", idle: "off" } as const;
+export const liveState = (): LiveState => LIVE[playState()];
+
+/** Listening, connecting, reconnecting, buffering, failed or paused. */
 export function StatusMark(props: { tone?: "default" | "instrument" }) {
-  return <LiveMark onAir={isOnAir()} label={statusLabel()} tone={props.tone} testID="live" />;
+  return <LiveMark state={liveState()} label={statusLabel()} tone={props.tone} testID="live" />;
 }
 
 /** Why the stream failed, with a retry; nothing while it plays. */
@@ -72,4 +80,4 @@ export function FavoriteButton(props: { station: Station; extent?: number; varia
 
 /** Whether the listener asked to listen (for play buttons). */
 export const wantsListen = () => isPlaying();
-export const isConnecting = () => playbackStatus() === "connecting" || playbackStatus() === "buffering";
+export const isConnecting = () => playState() === "waiting";
