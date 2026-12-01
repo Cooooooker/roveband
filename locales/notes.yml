@@ -138,3 +138,8 @@ notes.1.1.25:
   zh: 搜索和按国家浏览时，不再显示政治宣传类电台；漫频只收录音乐、文化和城市电台。
   zh-Hant: 搜尋和按國家瀏覽時，不再顯示政治宣傳類電台；漫頻只收錄音樂、文化和城市電台。
   ja: 検索と国別の一覧では、政治的な宣伝を目的とする局を表示しなくなりました。Roveband は音楽・文化・街のラジオを届けます。
+notes.1.1.26:
+  en: "The globe turns like a tuning dial: dragging only looks around while a reticle names the station under it; hold still to lock it in, or tap its name. A dotted signal line leads back to what's playing. Crowded cities fan out, and you can pinch or double-tap to zoom. Tuning sounds can be turned off in Settings."
+  zh: 地球像调谐旋钮一样用了：拖动只是四处看看，准星会标出下面的电台；按住不动就锁定它，或者点它的名字。转远了有一条点线连回正在播的电台。扎堆的城市会散开，双指捏合或双击可以放大。调台音效可以在设置里关掉。
+  zh-Hant: 地球像調諧旋鈕一樣用了：拖動只是四處看看，準星會標出下面的電台；按住不動就鎖定它，或者點它的名字。轉遠了有一條點線連回正在播的電台。扎堆的城市會散開，雙指捏合或點兩下可以放大。調台音效可以在設定裡關掉。
+  ja: 地球がチューニングダイヤルのようになりました。ドラッグは見回すだけで、照準がその下の局を示します。止めて押し続けるとロック、名前をタップしても選べます。離れると点線が再生中の局へ続きます。密集した都市は広がって表示され、ピンチやダブルタップで拡大できます。チューニング音は設定でオフにできます。
