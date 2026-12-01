@@ -23,6 +23,9 @@
 它是一个独立的 [NSH](https://nsh.dev) 应用：一套 TypeScript 代码，用各平台自己的原生视图渲染；每个平台安装一次，之后通过
 静态更新源下发的签名代码包在线更新（OTA）。
 
+**下载：** macOS 和 Android 安装包在 [Releases](https://github.com/Cooooooker/roveband/releases/latest) 页面；iOS 通过
+[TestFlight](https://testflight.apple.com/join/fUEkuXrv) 安装。
+
 <p align="center">
   <img src="docs/screenshots/ios-discover.jpg" width="23%" alt="发现：iPhone 上的地球调谐器">
   <img src="docs/screenshots/ios-player.jpg" width="23%" alt="带实时频谱的播放面板">

@@ -25,6 +25,9 @@ account.
 It is a standalone [NSH](https://nsh.dev) app: one TypeScript codebase rendered with each platform's native views,
 installed once per platform and updated over the air with signed code packages from a static update feed.
 
+**Download:** macOS and Android installers are on the [Releases](https://github.com/Cooooooker/roveband/releases/latest)
+page; iOS installs through [TestFlight](https://testflight.apple.com/join/fUEkuXrv).
+
 <p align="center">
   <img src="docs/screenshots/ios-discover.jpg" width="23%" alt="Discover: the globe tuner on iPhone">
   <img src="docs/screenshots/ios-player.jpg" width="23%" alt="Player sheet with live spectrum">
