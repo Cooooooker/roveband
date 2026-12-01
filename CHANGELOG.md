@@ -6,6 +6,16 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.23 - 2026-12-01 · OTA build 133 · iOS installer build 133
+
+### Added
+- The stream as a Live Activity on the lock screen and in the Dynamic Island (iOS 16.2+, installer): the station as a
+  record in its cover colors with the state's ring, its name, place or track, and the state mark. A pause stays 10
+  minutes and a failure one, then it ends; one left by a killed run is cleared at launch.
+
+### Changed
+- Play in a station's details closes them and leaves the station to the mini player.
+
 ## 1.1.22 - 2026-12-01 · OTA build 132
 
 ### Changed
