@@ -28,14 +28,12 @@
 [roveband-updates](https://github.com/Cooooooker/roveband-updates) 接收更新，那是一个只放签名文件的公开仓库。
 
 <p align="center">
-  <img src="docs/screenshots/ios-discover.jpg" width="23%" alt="发现：iPhone 上的地球调谐器">
-  <img src="docs/screenshots/ios-player.jpg" width="23%" alt="带实时频谱的播放面板">
-  <img src="docs/screenshots/ios-world.jpg" width="23%" alt="按国家浏览电台">
-  <img src="docs/screenshots/ios-discover-light.jpg" width="23%" alt="浅色外观">
+  <img src="docs/screenshots/ios-dark.jpg" width="28%" alt="iPhone 上的发现页，深色">
+  <img src="docs/screenshots/ios-light.jpg" width="28%" alt="iPhone 上的发现页，浅色">
+  <img src="docs/screenshots/ios-flow.gif" width="28%" alt="调台、播放器、按国家浏览、切换浅色和 OTA 更新">
 </p>
 <p align="center">
-  <img src="docs/screenshots/macos-discover.jpg" width="71%" alt="macOS 窗口和仪器面板">
-  <img src="docs/screenshots/android-discover.jpg" width="23%" alt="Android">
+  <img src="docs/screenshots/macos.jpg" width="88%" alt="macOS 窗口和仪器面板">
 </p>
 
 ## 目录

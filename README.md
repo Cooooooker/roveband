@@ -13,7 +13,7 @@ English | [简体中文](README.zh-CN.md)
 [![OTA](https://img.shields.io/badge/updates-signed%20OTA-4f7a6c?style=flat-square)](#over-the-air-updates)
 [![CI](https://github.com/Cooooooker/roveband/actions/workflows/ci.yml/badge.svg)](https://github.com/Cooooooker/roveband/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-1a2425?style=flat-square)](LICENSE)
-[![Latest](https://img.shields.io/badge/latest%20OTA-1.1.17-ffb86d?style=flat-square)](CHANGELOG.md)
+[![Latest](https://img.shields.io/badge/latest%20OTA-1.1.18-ffb86d?style=flat-square)](CHANGELOG.md)
 
 </div>
 
@@ -30,14 +30,12 @@ page; iOS installs through [TestFlight](https://testflight.apple.com/join/fUEkuX
 updates from [roveband-updates](https://github.com/Cooooooker/roveband-updates), a public repository of signed files.
 
 <p align="center">
-  <img src="docs/screenshots/ios-discover.jpg" width="23%" alt="Discover: the globe tuner on iPhone">
-  <img src="docs/screenshots/ios-player.jpg" width="23%" alt="Player sheet with live spectrum">
-  <img src="docs/screenshots/ios-world.jpg" width="23%" alt="Stations by country">
-  <img src="docs/screenshots/ios-discover-light.jpg" width="23%" alt="Light appearance">
+  <img src="docs/screenshots/ios-dark.jpg" width="28%" alt="Discover on iPhone, dark">
+  <img src="docs/screenshots/ios-light.jpg" width="28%" alt="Discover on iPhone, light">
+  <img src="docs/screenshots/ios-flow.gif" width="28%" alt="Tuning, the player, browsing by country, switching to light and updating over the air">
 </p>
 <p align="center">
-  <img src="docs/screenshots/macos-discover.jpg" width="71%" alt="macOS window with the instrument panel">
-  <img src="docs/screenshots/android-discover.jpg" width="23%" alt="Android">
+  <img src="docs/screenshots/macos.jpg" width="88%" alt="macOS window with the instrument panel">
 </p>
 
 ## Contents
