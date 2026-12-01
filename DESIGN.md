@@ -66,6 +66,11 @@ smaller control to it.
 Reduced motion: lines land at their end state at once unless noted. Known gaps: the spectrum keeps updating, the
 weather sky's fade and some press transitions are not yet guarded.
 
+Unseen motion rests: every endless loop, the live shaders, the spectrum and the minute clock stop while the app is in
+the background (`unseen()` in `ui/motion.ts`), and the tuner's (city lights, clouds, weather sky) also while the phone's
+player sheet covers the page. Endless loops ask for a capped frame rate (`loopRate`): 30 Hz for breaths and the
+record, 15 Hz for the city lights.
+
 | Screen | Change | Tool and tokens | Verified |
 | --- | --- | --- | --- |
 | All | Press on buttons, rows, tabs | `active:scale-[0.97]` (icons 0.95), transition 150ms, plus press wash | macOS, iOS |
@@ -83,18 +88,18 @@ weather sky's fade and some press transitions are not yet guarded.
 | Discover | Tap a city, or the cursor's name | Tunes it; the globe snaps onto it; the signal line's end turns home; a double-tap elsewhere zooms | headless |
 | World | Swipe between countries | Native paging scroll, a page per country (only the page in view and its neighbors are made); the pills follow and scroll the selected one to the middle (animated `scrollTo`, still under reduced motion) | iOS |
 | Lists | A station row opens its details | Bottom sheet on phones, right-side sheet on the desktop, sliding with the platform's sheet motion; the row's play button plays at once | iOS |
-| Pages (phone) | The mini player rests as a disc; a tap opens the row, which folds again when a page scrolls or the section changes | `LayoutAnimation` (slow, ease-in-out) between the row and a 56-point disc at its right edge; the row and the disc cross-fade on one native value (base); the cover turns like a record only while sound plays (12 s linear loop) and stops where it is on a pause, inside a ring that pulses amber while it waits for sound, rests sage on air and shows red on a failure; instant under reduced motion | iOS |
+| Pages (phone) | The mini player rests as a disc; a tap opens the row, which folds again when a page scrolls or the section changes | `LayoutAnimation` (slow, ease-in-out) between the row and a 56-point disc at its right edge; the row and the disc cross-fade on one native value (base); the cover turns like a record only while sound plays (12 s linear loop, 30 Hz) and stops where it is on a pause, inside a ring that pulses amber while it waits for sound, rests sage on air and shows red on a failure; instant under reduced motion | iOS |
 | Settings | Check for updates | The button's icon turns into a spinning arc (native loop, 900 ms linear; still under reduced motion) for at least 0.7 s | iOS |
-| Discover | City lights | Night-side cities breathe on one native loop (`AnimatedValue`, 9 s linear) read through six phases; large cities steadier, small towns quicker and deeper; still under reduced motion | iOS, macOS |
-| Discover | Clouds and daylight | The light shader turns the clouds with the globe and drifts them east (`nsh.time`, very slow); night and the twilights follow the real sun per pixel; clouds hold still under reduced motion | iOS, macOS |
+| Discover | City lights | Night-side cities breathe on one native loop (`AnimatedValue`, 9 s linear, 15 Hz) read through six phases; large cities steadier, small towns quicker and deeper; still under reduced motion | iOS, macOS |
+| Discover | Clouds and daylight | The light shader turns the clouds with the globe and drifts them east (a uniform stepped once a second: under half a point a step, so the shader draws once a second); night and the twilights follow the real sun per pixel; clouds hold still under reduced motion | iOS, macOS |
 | Discover | Night moves | The night caps and the sun's highlight follow the real sun, redrawn on the minute; no tween (it moves 0.25° a minute) | iOS |
 | Discover | City name changes | Rises 8pt and fades in, `base` | macOS |
 | Discover | Rail moves to the new station | Rail slides by the slot count toward the move, `base`, ease-in-out | macOS |
 | Discover / Player / dock | Play ↔ pause | Old glyph shrinks to 0.4 and fades while the new one grows in, `base` | macOS, iOS |
-| Discover / Player / dock | Connecting / reconnecting / buffering | Ring around the glyph breathes (700ms each way) until sound plays | macOS |
+| Discover / Player / dock | Connecting / reconnecting / buffering | Ring around the glyph breathes (700ms each way, 30 Hz) until sound plays | macOS |
 | Lock screen / Dynamic Island (iOS 16.2+) | Live Activity | The station as a record in its cover colors with a ring in the state color, its name, place or track, and the state mark; it draws only when the app updates it (no motion of its own); a pause stays 10 min, a failure 1 min, then it ends | iOS (package; the renderer draws it) |
-| Every player surface, the current row, details | Stream state | One state for all: amber dot pulsing quicker (700ms) while waiting for sound, sage dot breathing (900ms) on air, still red dot and the reason with Retry on a failure, still muted when paused; the phone dock's second line and the current row say it; still under reduced motion | iOS |
-| All | On air | Live dot breathes (900ms each way); still when paused | macOS, iOS, Android |
+| Every player surface, the current row, details | Stream state | One state for all: amber dot pulsing quicker (700ms) while waiting for sound, sage dot breathing (900ms) on air (both 30 Hz), still red dot and the reason with Retry on a failure, still muted when paused; the phone dock's second line and the current row say it; still under reduced motion | iOS |
+| All | On air | Live dot breathes (900ms each way, 30 Hz); still when paused | macOS, iOS, Android |
 | Player | Live spectrum | 48 hairline bars (2 pt) from the stream itself (MP3: mel bands 40 Hz–12 kHz, each on its own auto-gain mixed with a shared scale; AAC: the level's last seconds moving left), lined up with the playback clock; JS sets targets 30×/s from the peak of the last 45 ms and each bar runs a native 33 ms linear timing to it; rises at once, falls 5.5 heights/s; settles to dots when paused (`slow`, ease-out); reduced motion sets without timing | iOS |
 | Discover | Weather sky | A shader behind the tuner draws the tuned city's weather: three depths of rain leaning with the wind, snow drifting and swaying, clouds drifting, low fog bands, storm flashes, twinkling stars on a clear night, a still warm glow on a clear day (draws once); it fades out toward the page. Another city's weather fades out (`base`, ease-in) and in (2 × `slow`, ease-out). Reduced motion keeps the sky's tone and clouds, no falling rain or snow | iOS |
 | Player | Sleep timer set | The alarm beside the favorite tints primary with its countdown beside it, each second (tabular numbers); choices in a sheet on phones, a popup on desktop | iOS |
