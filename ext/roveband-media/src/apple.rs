@@ -394,3 +394,59 @@ mod location {
         answer
     }
 }
+
+#[cfg(target_os = "ios")]
+unsafe extern "C" {
+    fn roveband_activity_update(json: *const std::ffi::c_char);
+    fn roveband_activity_end(linger: f64);
+}
+
+/// Starts or updates the Live Activity (`swift/RovebandActivityBridge.swift`).
+#[cfg(target_os = "ios")]
+pub(crate) fn show_activity(activity: &crate::LiveActivity) {
+    let mut json = String::from("{");
+    let mut field = |key: &str, value: &str| {
+        if json.len() > 1 {
+            json.push(',');
+        }
+        json.push_str(&format!("\"{key}\":{}", quoted(value)));
+    };
+    field("name", &activity.name);
+    field("place", &activity.place);
+    if let Some(track) = &activity.track {
+        field("track", track);
+    }
+    field("state", &activity.state);
+    field("label", &activity.label);
+    field("paper", &activity.paper);
+    field("ink", &activity.ink);
+    field("highlight", &activity.highlight);
+    json.push('}');
+    let Ok(json) = std::ffi::CString::new(json) else { return };
+    // SAFETY: the bridge reads the NUL-terminated string during the call only.
+    unsafe { roveband_activity_update(json.as_ptr()) }
+}
+
+/// Ends the Live Activity, waiting up to two seconds for ActivityKit.
+#[cfg(target_os = "ios")]
+pub(crate) fn end_activity(linger: f64) {
+    // SAFETY: a plain C call into the bridge.
+    unsafe { roveband_activity_end(linger) }
+}
+
+/// `value` as a JSON string.
+#[cfg(target_os = "ios")]
+fn quoted(value: &str) -> String {
+    let mut out = String::with_capacity(value.len() + 2);
+    out.push('"');
+    for c in value.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}

@@ -258,6 +258,7 @@ scripts/package.sh macos --updater
 scripts/package.sh ios-simulator --updater -- --run --device "iPhone 17 Pro Max"
 ```
 
+iOS 安装包会先编出实时活动（灵动岛）的 Widget 扩展（`scripts/build-activity.sh`，需要 [XcodeGen](https://github.com/yonaskolb/XcodeGen)）；真机包还要给 `<app id>.Activity` 再传一个 `--profile` 描述文件。
 `--updater` 会把 OTA 的信任配置写进安装包（需要先设置 `ROVEBAND_FEED_URL`）。安装包可以通过 TestFlight 和 App Store、
 Google Play 或你自己的网站分发。
 

@@ -13,6 +13,8 @@ on:
       - "nsh.lock"
       - "assets/icon/**"
       - "scripts/package.sh"
+      - "scripts/build-activity.sh"
+      - "ios/**"
       - ".github/workflows/package.yml"
   pull_request:
     paths:
@@ -21,6 +23,8 @@ on:
       - "nsh.lock"
       - "assets/icon/**"
       - "scripts/package.sh"
+      - "scripts/build-activity.sh"
+      - "ios/**"
       - ".github/workflows/package.yml"
   workflow_dispatch:
 
@@ -80,6 +84,13 @@ jobs:
           key: package-${{ matrix.target }}-${{ env.NSH_VERSION }}-${{ hashFiles('nsh.lock', 'ext/**/Cargo.lock', 'ext/**/Cargo.toml') }}
           restore-keys: package-${{ matrix.target }}-${{ env.NSH_VERSION }}-
 
+      # The Live Activity's widget extension is built apart; the iOS package carries it (nsh.json `ios.extensions`).
+      - name: Live Activity extension
+        if: matrix.target == 'ios-simulator'
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          scripts/build-activity.sh
+
       - name: Package
         run: nsh package --target ${{ matrix.target }} -o "$RUNNER_TEMP/out"
 
@@ -88,6 +99,7 @@ jobs:
           cd "$RUNNER_TEMP/out"
           ls -la
           case "${{ matrix.target }}" in
-            macos|ios-simulator) test -d *.app ;;
+            macos) test -d *.app ;;
+            ios-simulator) test -d *.app/PlugIns/RovebandActivity.appex ;;
             android) test -f *.apk ;;
           esac

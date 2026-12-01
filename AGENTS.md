@@ -18,6 +18,11 @@ there. UI changes follow the NSH Design Guides and this app's `DESIGN.md` (its t
   `nsh.json`. Dropping `"shader"` there prunes wgpu from installers, and the weather sky falls back to Canvas.
 - **NSH does not compile Java.** After editing `ext/roveband-media/android/src`, run
   `ext/roveband-media/android/build.sh` and commit the rebuilt `media-glue.jar`.
+- **The Live Activity is two builds.** ActivityKit is Swift-only: `ext/roveband-media/swift/` is built into the
+  native module by its `build.rs`, and the widget extension in `ios/RovebandActivity` by `scripts/build-activity.sh`
+  (xcodegen), which `scripts/package.sh` runs for iOS. Both compile `RovebandActivityAttributes.swift`; change it in
+  one place. `nsh run` / `nsh test --target ios` hosts carry neither the extension nor `NSSupportsLiveActivities`, so
+  check it in a package (`scripts/package.sh ios-simulator`).
 - **Tests drive the Chinese UI**, so `App.test.tsx` selects by Chinese labels.
 - **Search open source first.** Before writing a decoder, a parser or an astronomy or geo algorithm, look for a mature
   implementation; port it under its license and record it in `THIRD_PARTY_NOTICES.md`.

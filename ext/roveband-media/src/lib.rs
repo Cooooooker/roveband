@@ -52,6 +52,25 @@ pub struct NowPlaying {
     pub artwork: Option<Vec<u8>>,
 }
 
+/// What the Live Activity shows (iOS 16.2+): the lock screen's card and the Dynamic Island.
+#[derive(Debug, Clone, Default, PartialEq, JsObject)]
+pub struct LiveActivity {
+    /// The station's name.
+    pub name: String,
+    /// Its city and country, in the app's language.
+    pub place: String,
+    /// The track the station names, when it does.
+    pub track: Option<String>,
+    /// "onAir", "waiting" (connecting, reconnecting, buffering), "error" or "paused".
+    pub state: String,
+    /// The state in the app's language.
+    pub label: String,
+    /// The station's cover colors (`#rrggbb`).
+    pub paper: String,
+    pub ink: String,
+    pub highlight: String,
+}
+
 /// Where the device is, to about a kilometre.
 #[derive(Debug, Clone, Default, PartialEq, JsObject)]
 pub struct Place {
@@ -134,8 +153,28 @@ impl Media {
     /// anyway, so the next open runs a downloaded package; on Android closing the activity would leave the process
     /// (and its old package) running. Elsewhere it does nothing.
     pub fn quit() {
+        // An activity outlives its app: the island would go on showing a stream that is gone.
+        #[cfg(target_os = "ios")]
+        apple::end_activity(0.0);
         #[cfg(any(target_os = "ios", target_os = "android"))]
         std::process::exit(0);
+    }
+
+    /// Shows the stream as a Live Activity: starts it, or updates the one shown. iOS 16.2 and later; elsewhere, or
+    /// with Live Activities turned off, it does nothing.
+    pub fn show_activity(activity: LiveActivity) {
+        #[cfg(target_os = "ios")]
+        apple::show_activity(&activity);
+        #[cfg(not(target_os = "ios"))]
+        let _ = activity;
+    }
+
+    /// Ends the Live Activity, its last state staying `linger` seconds (0: gone at once).
+    pub fn end_activity(linger: f64) {
+        #[cfg(target_os = "ios")]
+        std::thread::spawn(move || apple::end_activity(linger));
+        #[cfg(not(target_os = "ios"))]
+        let _ = linger;
     }
 
     /// Whether `quit` ends the app here. iOS shells of 1.1.20 quit without having this.

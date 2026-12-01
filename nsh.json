@@ -39,8 +39,15 @@
   "ios": {
     "infoPlist": {
       "ITSAppUsesNonExemptEncryption": false,
-      "LSApplicationCategoryType": "public.app-category.music"
-    }
+      "LSApplicationCategoryType": "public.app-category.music",
+      "NSSupportsLiveActivities": true
+    },
+    "extensions": [
+      {
+        "path": "ios/RovebandActivity/build/iphoneos/RovebandActivity.appex",
+        "simulatorPath": "ios/RovebandActivity/build/iphonesimulator/RovebandActivity.appex"
+      }
+    ]
   },
   "macos": {
     "infoPlist": {

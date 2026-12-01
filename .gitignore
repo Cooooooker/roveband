@@ -6,3 +6,5 @@ dist/
 keys/
 .DS_Store
 __pycache__/
+ios/RovebandActivity/build/
+ios/RovebandActivity/RovebandActivity.xcodeproj/

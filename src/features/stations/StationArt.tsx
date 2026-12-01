@@ -97,10 +97,13 @@ function motif(cx: CanvasRenderingContext2D, kind: number, ink: string, hi: stri
   cx.globalAlpha = 1;
 }
 
+/** `s`'s cover colors: paper, ink and highlight. */
+export const coverColors = (s: Station) => ART_PALETTES[hash(s.id) % ART_PALETTES.length];
+
 /** Draws `s`'s cover into a square `side` points wide: on screen, and for the lock screen's artwork. */
 function drawArt(cx: CanvasRenderingContext2D, s: Station, side: number) {
   const h = hash(s.id);
-  const [paper, ink, hi] = ART_PALETTES[h % ART_PALETTES.length];
+  const [paper, ink, hi] = coverColors(s);
   const k = side / 240;
   cx.save();
   cx.scale(k, k);

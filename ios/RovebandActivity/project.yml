@@ -1,0 +1,23 @@
+# The Live Activity's widget extension, built apart from the app (NSH packages prebuilt extensions: nsh.json
+# `ios.extensions`). scripts/build-activity.sh builds it for devices and the simulator, unsigned: the packaging signs it.
+name: RovebandActivity
+options:
+  deploymentTarget:
+    iOS: "16.2"
+targets:
+  RovebandActivity:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: ../../ext/roveband-media/swift/RovebandActivityAttributes.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: user.zhipengcheng.roveband.Activity
+        PRODUCT_NAME: RovebandActivity
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGNING_ALLOWED: NO
+        SKIP_INSTALL: YES

@@ -4,7 +4,8 @@
 import { effect, platform, signal, untracked } from "nsh";
 import type { MediaModule } from "roveband-media";
 import { placeOf } from "../data/station-text";
-import { coverPng } from "../features/stations/StationArt";
+import { coverColors, coverPng } from "../features/stations/StationArt";
+import { t } from "nsh/i18n";
 import { tuningBand } from "./band";
 import { nowPlaying } from "./tap";
 import { neighbor } from "../features/tuner/TuningRail";
@@ -14,10 +15,32 @@ import {
   pause,
   play,
   playbackStatus,
+  playState,
   setBackgroundAudio,
   togglePlay,
   tune,
 } from "./player";
+
+/** How long the Live Activity stays after a pause, and after a failure, before it ends. */
+const PAUSE_SHOWN_MS = 10 * 60_000;
+const ERROR_SHOWN_MS = 60_000;
+
+function activityLabel(): string {
+  switch (playbackStatus()) {
+    case "playing":
+      return t("status.onAir");
+    case "connecting":
+      return t("status.connecting");
+    case "reconnecting":
+      return t("status.reconnecting");
+    case "buffering":
+      return t("status.buffering");
+    case "error":
+      return t("status.failed");
+    default:
+      return t("status.paused");
+  }
+}
 
 /** Playing when an interruption began: it resumes when the system says it may. */
 let interrupted = false;
@@ -91,6 +114,26 @@ function connect(media: MediaModule) {
       });
     });
   });
+  // The Live Activity (iOS 16.2+ shells from 1.1.23): the lock screen's card and the Dynamic Island follow the stream
+  // from the first play. A pause or a failure stays shown a while, then the activity ends; one left by a run that was
+  // killed is cleared at once.
+  if (typeof media.showActivity === "function") {
+    media.endActivity(0);
+    let ending: ReturnType<typeof setTimeout> | undefined;
+    effect(() => {
+      if (!played()) return;
+      const state = playState();
+      const station = currentStation();
+      const track = nowPlaying();
+      untracked(() => {
+        clearTimeout(ending);
+        const [paper, ink, highlight] = coverColors(station);
+        const shown = state === "idle" ? "paused" : state;
+        media.showActivity({ name: station.name, place: placeOf(station), track: track ?? undefined, state: shown, label: activityLabel(), paper, ink, highlight });
+        if (state === "idle" || state === "error") ending = setTimeout(() => media.endActivity(0), state === "error" ? ERROR_SHOWN_MS : PAUSE_SHOWN_MS);
+      });
+    });
+  }
   effect(() => {
     if (!played()) return;
     const station = currentStation();

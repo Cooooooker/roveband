@@ -269,7 +269,9 @@ scripts/package.sh macos --updater
 scripts/package.sh ios-simulator --updater -- --run --device "iPhone 17 Pro Max"
 ```
 
-`--updater` bakes the OTA trust into the app (it needs `ROVEBAND_FEED_URL`). Distribute the installers through
+The iOS packages build the Live Activity's widget extension first (`scripts/build-activity.sh`, which needs
+[XcodeGen](https://github.com/yonaskolb/XcodeGen)); a device package then needs a provisioning profile for
+`<app id>.Activity` too, given with a second `--profile`. `--updater` bakes the OTA trust into the app (it needs `ROVEBAND_FEED_URL`). Distribute the installers through
 TestFlight and the App Store, Google Play, or your own site.
 
 ## Reusing the OTA setup

@@ -25,6 +25,9 @@ if [ "$updater" = 1 ]; then
   python3 "$ROOT/scripts/inject-updater.py" "$stage/nsh.json" "$FEED_URL" "$KEYS/update.pub" "$PACKAGE_ROOT" "${ROVEBAND_ALLOW_HTTP:-0}"
 fi
 
+# The Live Activity's widget extension is built apart and carried by the iOS packages (nsh.json `ios.extensions`).
+case "$target" in ios|ios-simulator) "$ROOT/scripts/build-activity.sh" "$stage" ;; esac
+
 version="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$stage/nsh.json")"
 out="$DIST/$version/$target"
 mkdir -p "$out"
