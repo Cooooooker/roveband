@@ -22,6 +22,8 @@ unsafe extern "C" {
     static MPMediaItemPropertyArtist: &'static NSString;
     static MPNowPlayingInfoPropertyIsLiveStream: &'static NSString;
     static MPNowPlayingInfoPropertyPlaybackRate: &'static NSString;
+    #[cfg(target_os = "ios")]
+    static MPMediaItemPropertyArtwork: &'static NSString;
 }
 
 /// `AVAudioSessionInterruptionTypeBegan`.
@@ -109,6 +111,10 @@ pub(crate) fn now_playing(info: &NowPlaying) {
         if let Some(artist) = &info.artist {
             put(MPMediaItemPropertyArtist, &NSString::from_str(artist));
         }
+        #[cfg(target_os = "ios")]
+        if let Some(art) = info.artwork.as_deref().and_then(artwork) {
+            put(MPMediaItemPropertyArtwork, &art);
+        }
         let live: Retained<AnyObject> = msg_send![number, numberWithBool: Bool::YES];
         put(MPNowPlayingInfoPropertyIsLiveStream, &live);
         let rate: Retained<AnyObject> = msg_send![number, numberWithDouble: if info.playing { 1.0f64 } else { 0.0f64 }];
@@ -121,6 +127,52 @@ pub(crate) fn now_playing(info: &NowPlaying) {
             let _: () = msg_send![&center, setPlaybackState: state];
         }
     }
+}
+
+/// `CGSize`.
+#[cfg(target_os = "ios")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct Size {
+    width: f64,
+    height: f64,
+}
+
+// SAFETY: `CGSize` is two doubles, width then height.
+#[cfg(target_os = "ios")]
+unsafe impl objc2::Encode for Size {
+    const ENCODING: objc2::Encoding = objc2::Encoding::Struct("CGSize", &[f64::ENCODING, f64::ENCODING]);
+}
+
+/// The station's cover for Now Playing, made once per image (Now Playing updates with every track).
+#[cfg(target_os = "ios")]
+fn artwork(png: &[u8]) -> Option<Retained<AnyObject>> {
+    use std::cell::RefCell;
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    thread_local! {
+        static LAST: RefCell<Option<(u64, Retained<AnyObject>)>> = const { RefCell::new(None) };
+    }
+    let mut hasher = DefaultHasher::new();
+    png.hash(&mut hasher);
+    let key = hasher.finish();
+    if let Some(art) = LAST.with(|last| last.borrow().as_ref().filter(|(k, _)| *k == key).map(|(_, art)| art.clone())) {
+        return Some(art);
+    }
+    let (data, image, artwork) = (class(c"NSData")?, class(c"UIImage")?, class(c"MPMediaItemArtwork")?);
+    // SAFETY: Foundation's, UIKit's and MediaPlayer's documented API; the handler keeps the image it hands back.
+    let art = unsafe {
+        let bytes: Retained<AnyObject> =
+            msg_send![data, dataWithBytes: png.as_ptr().cast::<std::ffi::c_void>(), length: png.len()];
+        let picture: Option<Retained<AnyObject>> = msg_send![image, imageWithData: &*bytes];
+        let picture = picture?;
+        let size: Size = msg_send![&picture, size];
+        let handler = RcBlock::new(move |_: Size| -> *mut AnyObject { Retained::as_ptr(&picture).cast_mut() });
+        let blank: objc2::rc::Allocated<AnyObject> = msg_send![artwork, alloc];
+        let art: Retained<AnyObject> = msg_send![blank, initWithBoundsSize: size, requestHandler: &*handler];
+        art
+    };
+    LAST.with(|last| *last.borrow_mut() = Some((key, art.clone())));
+    Some(art)
 }
 
 /// A notification's `userInfo` number for `key`, 0 when absent.

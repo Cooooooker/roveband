@@ -73,6 +73,16 @@ pub(crate) fn update(info: &NowPlaying) {
             "(Ljava/lang/String;Z)Landroid/content/Intent;",
             &[JValue::Object(&key), JValue::Bool(info.playing.into())],
         )?;
+        if let Some(png) = &info.artwork {
+            let key = env.new_string("artwork")?;
+            let bytes = env.byte_array_from_slice(png)?;
+            env.call_method(
+                &intent,
+                "putExtra",
+                "(Ljava/lang/String;[B)Landroid/content/Intent;",
+                &[JValue::Object(&key), JValue::Object(&bytes)],
+            )?;
+        }
         let start = if info.playing { "startForegroundService" } else { "startService" };
         env.call_method(
             context(),

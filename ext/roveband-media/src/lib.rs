@@ -48,6 +48,8 @@ pub struct NowPlaying {
     pub artist: Option<String>,
     /// Whether it plays (the play / pause button follows it).
     pub playing: bool,
+    /// The station's cover as PNG, for the lock screen, Control Center and the notification.
+    pub artwork: Option<Vec<u8>>,
 }
 
 /// Where the device is, to about a kilometre.

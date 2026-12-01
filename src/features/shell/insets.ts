@@ -4,13 +4,15 @@ import { currentSection } from "../../store/nav";
 import { isPhone } from "../../ui/motion";
 
 /** Height of the phone's floating tab bar. */
-export const TAB_BAR = { height: 56 } as const;
+/** iOS 26's floating tab bar, measured from the system's (Files on iOS 26.5): 62 points tall, 21 above the screen's
+ * edge; the sides keep the same 21. */
+export const TAB_BAR = { height: 62, side: 21 } as const;
 /** Height of the phone's floating mini player. */
 export const DOCK_HEIGHT = 60;
 
 /** The tab bar's distance from the screen edge: it sits down in the home-indicator area as iOS 26's floating bar does,
  * and a little above the edge where there is no bottom inset. */
-export const tabBarBottom = () => (safeArea().bottom > 0 ? Math.max(8, safeArea().bottom - 14) : 12);
+export const tabBarBottom = () => (safeArea().bottom > 0 ? 21 : 12);
 
 const screen = signal(0);
 /** The phone's screen height in points, as the shell's root laid out (0 before its first layout). */

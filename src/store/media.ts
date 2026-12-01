@@ -4,6 +4,7 @@
 import { effect, platform, signal, untracked } from "nsh";
 import type { MediaModule } from "roveband-media";
 import { placeOf } from "../data/station-text";
+import { coverPng } from "../features/stations/StationArt";
 import { tuningBand } from "./band";
 import { nowPlaying } from "./tap";
 import { neighbor } from "../features/tuner/TuningRail";
@@ -77,12 +78,31 @@ function connect(media: MediaModule) {
       if (!wants) active = false;
     });
   });
+  // The station's cover, drawn off screen once per station, for the lock screen and the notification. Only shells
+  // from 1.1.20 (the ones that can locate) take it: older ones would refuse the unknown field and lose Now Playing.
+  const takesArtwork = typeof media.locate === "function";
+  const cover = signal<{ id: string; png: Uint8Array } | null>(null);
+  effect(() => {
+    const station = currentStation();
+    if (!takesArtwork) return;
+    untracked(() => {
+      coverPng(station).then((png) => {
+        if (png && currentStation().id === station.id) cover.set({ id: station.id, png });
+      });
+    });
+  });
   effect(() => {
     if (!played()) return;
     const station = currentStation();
     const track = nowPlaying();
     const playing = isPlaying();
-    media.update({ title: track ?? station.name, artist: track ? station.name : placeOf(station), playing });
+    const art = cover();
+    media.update({
+      title: track ?? station.name,
+      artist: track ? station.name : placeOf(station),
+      playing,
+      ...(takesArtwork && art?.id === station.id ? { artwork: art.png } : {}),
+    });
   });
 }
 

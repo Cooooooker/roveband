@@ -1,5 +1,5 @@
 // Generated cover art: each station gets a printed-poster motif in one of the art palettes (data colors).
-import { Canvas, type CanvasRenderingContext2D, View } from "nsh";
+import { Canvas, type CanvasRenderingContext2D, OffscreenCanvas, View } from "nsh";
 import { ART_PALETTES, type Station } from "../../data/stations";
 
 function hash(text: string): number {
@@ -97,34 +97,53 @@ function motif(cx: CanvasRenderingContext2D, kind: number, ink: string, hi: stri
   cx.globalAlpha = 1;
 }
 
+/** Draws `s`'s cover into a square `side` points wide: on screen, and for the lock screen's artwork. */
+function drawArt(cx: CanvasRenderingContext2D, s: Station, side: number) {
+  const h = hash(s.id);
+  const [paper, ink, hi] = ART_PALETTES[h % ART_PALETTES.length];
+  const k = side / 240;
+  cx.save();
+  cx.scale(k, k);
+  cx.fillStyle = paper;
+  cx.fillRect(0, 0, 240, 240);
+  cx.strokeStyle = ink;
+  cx.globalAlpha = 0.3;
+  cx.lineWidth = 1;
+  cx.strokeRect(12, 12, 216, 216);
+  cx.globalAlpha = 1;
+  cx.save();
+  cx.beginPath();
+  cx.rect(12, 12, 216, 216);
+  cx.clip();
+  motif(cx, (h >>> 4) % 6, ink, hi, 120);
+  cx.restore();
+  cx.fillStyle = ink;
+  cx.font = "10px ui-monospace";
+  cx.textAlign = "right";
+  cx.fillText(s.countryCode, 222, 26);
+  cx.restore();
+}
+
+const covers = new Map<string, Promise<Uint8Array | null>>();
+
+/** A station's cover as a 480-pixel PNG, made once per station; null where the platform renders no offscreen canvas. */
+export function coverPng(s: Station): Promise<Uint8Array | null> {
+  let cover = covers.get(s.id);
+  if (!cover) {
+    const canvas = new OffscreenCanvas(240, 240);
+    drawArt(canvas.getContext("2d"), s, 240);
+    cover = canvas
+      .convertToBlob({ scale: 2 })
+      .then((blob) => blob.bytes())
+      .catch(() => null);
+    covers.set(s.id, cover);
+  }
+  return cover;
+}
+
 /** Square cover art. */
 export function StationArt(props: { station: Station; size: number; radius?: "sm" | "md" | "lg" }) {
-  const draw = (cx: CanvasRenderingContext2D, size: { width: number; height: number }) => {
-    const s = props.station;
-    const h = hash(s.id);
-    const [paper, ink, hi] = ART_PALETTES[h % ART_PALETTES.length];
-    const k = size.width / 240;
-    cx.save();
-    cx.scale(k, k);
-    cx.fillStyle = paper;
-    cx.fillRect(0, 0, 240, 240);
-    cx.strokeStyle = ink;
-    cx.globalAlpha = 0.3;
-    cx.lineWidth = 1;
-    cx.strokeRect(12, 12, 216, 216);
-    cx.globalAlpha = 1;
-    cx.save();
-    cx.beginPath();
-    cx.rect(12, 12, 216, 216);
-    cx.clip();
-    motif(cx, (h >>> 4) % 6, ink, hi, 120);
-    cx.restore();
-    cx.fillStyle = ink;
-    cx.font = "10px ui-monospace";
-    cx.textAlign = "right";
-    cx.fillText(s.countryCode, 222, 26);
-    cx.restore();
-  };
+  const draw = (cx: CanvasRenderingContext2D, size: { width: number; height: number }) => drawArt(cx, props.station, size.width);
   return (
     <View
       class={`overflow-hidden ${props.radius === "lg" ? "rounded-(--radius-lg)" : props.radius === "md" ? "rounded-(--radius)" : "rounded-(--radius-sm)"}`}

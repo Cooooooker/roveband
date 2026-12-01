@@ -306,11 +306,13 @@ function TabBar() {
       else pill.timing(i * slot, { duration: duration.base, easing: easing.move });
     });
   });
-  const radius = platform.os === "android" ? 18 : 28;
+  const radius = platform.os === "android" ? 22 : TAB_BAR.height / 2;
   return (
     <View
-      class="absolute left-3 right-3 flex-row border border-glass-edge p-1"
+      class="absolute flex-row border border-glass-edge p-1"
       style={{
+        left: TAB_BAR.side,
+        right: TAB_BAR.side,
         bottom: tabBarBottom(),
         height: TAB_BAR.height,
         borderRadius: radius,
@@ -339,8 +341,8 @@ function TabBar() {
             accessibilityLabel={sectionTitle(n().section)}
             class="flex-1 items-center justify-center gap-0.5 transition-transform duration-150 active:scale-[0.95]"
           >
-            <Icon name={n().icon} size="md" tone={currentSection() === n().section ? "primary" : "muted"} />
-            <Text class={`text-[10px] ${currentSection() === n().section ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
+            <Icon name={n().icon} size="xl" tone={currentSection() === n().section ? "primary" : "muted"} />
+            <Text class={`text-[11px] ${currentSection() === n().section ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
               {sectionTitle(n().section)}
             </Text>
           </BaseButton>
@@ -361,8 +363,10 @@ export function MobileShell() {
       <Pages />
       <If when={dockShown()}>
         <View
-          class="absolute left-3 right-3 justify-center border border-glass-edge px-2.5"
+          class="absolute justify-center border border-glass-edge px-2.5"
           style={{
+            left: TAB_BAR.side,
+            right: TAB_BAR.side,
             bottom: tabBarBottom() + TAB_BAR.height + 8,
             height: DOCK_HEIGHT,
             borderRadius: 18,

@@ -10,6 +10,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
@@ -32,6 +34,8 @@ public final class PlaybackService extends Service {
 
     private MediaSession session;
     private boolean noisyRegistered;
+    /** The station's cover, kept between updates (the app sends it with each one). */
+    private Bitmap artwork;
 
     private final BroadcastReceiver noisy = new BroadcastReceiver() {
         @Override
@@ -76,6 +80,8 @@ public final class PlaybackService extends Service {
         if (action == null) action = "";
         switch (action) {
             case "update":
+                byte[] art = intent.getByteArrayExtra("artwork");
+                if (art != null) artwork = BitmapFactory.decodeByteArray(art, 0, art.length);
                 update(intent.getStringExtra("title"), intent.getStringExtra("artist"), intent.getBooleanExtra("playing", false));
                 break;
             case "stop":
@@ -99,10 +105,12 @@ public final class PlaybackService extends Service {
     }
 
     private void update(String title, String artist, boolean playing) {
-        session.setMetadata(new MediaMetadata.Builder()
+        MediaMetadata.Builder metadata = new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
-                .build());
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist);
+        // The station's cover: the lock screen and the media controls show the session's art.
+        if (artwork != null) metadata.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, artwork).putBitmap(MediaMetadata.METADATA_KEY_ART, artwork);
+        session.setMetadata(metadata.build());
         session.setPlaybackState(new PlaybackState.Builder()
                 .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
                         | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS)
@@ -111,7 +119,9 @@ public final class PlaybackService extends Service {
 
         Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
         PendingIntent open = launch == null ? null : PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification notification = new Notification.Builder(this, CHANNEL)
+        Notification.Builder builder = new Notification.Builder(this, CHANNEL);
+        if (artwork != null) builder.setLargeIcon(artwork);
+        Notification notification = builder
                 .setSmallIcon(getApplicationInfo().icon)
                 .setContentTitle(title)
                 .setContentText(artist)
