@@ -6,6 +6,14 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.27 - 2026-12-01 · OTA build 137
+
+### Changed
+- No static while sweeping the globe, and the station keeps its volume; the click per city and the lock stay.
+
+### Fixed
+- A pinch to zoom no longer turns the globe or locks a station.
+
 ## 1.1.26 - 2026-12-01 · OTA build 136
 
 ### Changed
