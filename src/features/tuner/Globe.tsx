@@ -417,6 +417,14 @@ export function Globe(props: {
     loop.start();
     cleanup(() => loop.stop());
   });
+  // The clouds drift a third of a degree a second, under half a point on the sphere: stepped once a second they look
+  // the same as on every frame, and the light shader draws once a second instead of at the display's rate.
+  const cloudClock = createAnimatedValue(performance.now() / 1000);
+  effect(() => {
+    if (reduceMotion() || unseen()) return;
+    const id = setInterval(() => cloudClock.set(performance.now() / 1000), 1000);
+    cleanup(() => clearInterval(id));
+  });
   const flicker = [1, 2, 3].map((size) =>
     [1, 2, 3].map((level) =>
       Array.from({ length: PHASES }, (_, phase) => {
@@ -483,6 +491,7 @@ export function Globe(props: {
             shadow: 0.2,
           }),
       halo: HALO / R,
+      time: cloudClock,
     };
   };
 
@@ -1052,7 +1061,6 @@ export function Globe(props: {
           <Shader
             source={reduceMotion() ? EARTH_LIGHT_STILL : EARTH_LIGHT}
             uniforms={earth()}
-            paused={unseen()}
             accessibilityElementsHidden
             style={layer}
           />

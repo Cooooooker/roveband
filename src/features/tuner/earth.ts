@@ -17,10 +17,12 @@ struct Uniforms {
   halo: f32,
   clouds: f32,
   shadow: f32,
+  time: f32,
 }
 
 // sun: the sun's direction in view space (x right, y down, z toward the viewer), as the Canvas projects.
 // frame: the view's longitude (radians), the sine and cosine of its tilt, and the sphere's radius over half the box.
+// time: seconds for the clouds' drift, stepped by the app rather than nsh.time, which would redraw every frame.
 fn disc(uv: vec2f) -> vec2f {
   return (uv * 2.0 - 1.0) / uniforms.frame.w;
 }
@@ -150,7 +152,7 @@ fn scene(uv: vec2f, t: f32) -> vec4f {
 
 export const EARTH_BASE = BASE;
 export const EARTH_LIGHT = `${LIGHT}
-fn shade(uv: vec2f) -> vec4f { return scene(uv, nsh.time); }`;
+fn shade(uv: vec2f) -> vec4f { return scene(uv, uniforms.time); }`;
 /** Under reduced motion the clouds hold still. */
 export const EARTH_LIGHT_STILL = `${LIGHT}
 fn shade(uv: vec2f) -> vec4f { return scene(uv, 0.0); }`;
