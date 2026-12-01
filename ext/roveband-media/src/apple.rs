@@ -170,8 +170,16 @@ fn observe_session() {
     });
     // SAFETY: NSNotificationCenter's documented API. The observers live for the process: kept, never removed.
     unsafe {
-        for (name, block) in [("AVAudioSessionInterruptionNotification", &interruption), ("AVAudioSessionRouteChangeNotification", &route)] {
-            let observer = center.addObserverForName_object_queue_usingBlock(Some(&NSString::from_str(name)), None, Some(&main), block);
+        for (name, block) in [
+            ("AVAudioSessionInterruptionNotification", &interruption),
+            ("AVAudioSessionRouteChangeNotification", &route),
+        ] {
+            let observer = center.addObserverForName_object_queue_usingBlock(
+                Some(&NSString::from_str(name)),
+                None,
+                Some(&main),
+                block,
+            );
             std::mem::forget(observer);
         }
     }

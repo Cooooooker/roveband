@@ -1,0 +1,86 @@
+name: Package
+
+# Builds the installers once per platform, unsigned, and checks what comes out: the native module is compiled for
+# iOS and Android only here (CI's check job builds it for macOS). Runs when the native side or packaging changes,
+# and by hand; macOS minutes are dear on a private repository, so not on every push.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ext/**"
+      - "nsh.json"
+      - "nsh.lock"
+      - "assets/icon/**"
+      - "scripts/package.sh"
+      - ".github/workflows/package.yml"
+  pull_request:
+    paths:
+      - "ext/**"
+      - "nsh.json"
+      - "nsh.lock"
+      - "assets/icon/**"
+      - "scripts/package.sh"
+      - ".github/workflows/package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NSH_VERSION: v0.7.2
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: macos
+            os: macos-15
+          - target: ios-simulator
+            os: macos-15
+          - target: android
+            os: ubuntu-24.04
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install nsh
+        run: |
+          for i in 1 2 3; do curl -fsSL https://nsh.dev/install.sh | sh && break; [ "$i" = 3 ] && exit 1; sleep 10; done
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Android NDK
+        if: matrix.target == 'android'
+        run: echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.nsh/builds
+            target
+          key: package-${{ matrix.target }}-${{ env.NSH_VERSION }}-${{ hashFiles('nsh.lock', 'ext/**/Cargo.lock', 'ext/**/Cargo.toml') }}
+          restore-keys: package-${{ matrix.target }}-${{ env.NSH_VERSION }}-
+
+      - name: Package
+        run: nsh package --target ${{ matrix.target }} -o "$RUNNER_TEMP/out"
+
+      - name: Check the package
+        run: |
+          cd "$RUNNER_TEMP/out"
+          ls -la
+          case "${{ matrix.target }}" in
+            macos|ios-simulator) test -d *.app ;;
+            android) test -f *.apk ;;
+          esac

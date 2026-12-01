@@ -10,7 +10,11 @@ const SERVICE: &str = "com.roveband.media.PlaybackService";
 
 /// The service's button presses, the media session's commands and "unplugged".
 #[unsafe(no_mangle)]
-extern "system" fn Java_com_roveband_media_PlaybackService_onMediaEvent(mut env: JNIEnv<'_>, _: JClass<'_>, event: JString<'_>) {
+extern "system" fn Java_com_roveband_media_PlaybackService_onMediaEvent(
+    mut env: JNIEnv<'_>,
+    _: JClass<'_>,
+    event: JString<'_>,
+) {
     let event: String = env.get_string(&event).map(Into::into).unwrap_or_default();
     if event == "unplugged" {
         emit(MediaTopic::Unplugged, MediaEvent::default());
@@ -32,7 +36,12 @@ fn intent<'a>(env: &mut JNIEnv<'a>, action: &str) -> nsh::jni::errors::Result<JO
     let intent = env.new_object("android/content/Intent", "()V", &[])?;
     // By name: a thread Rust attached finds only the system's classes, not the app's.
     let class = env.new_string(SERVICE)?;
-    env.call_method(&intent, "setClassName", "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;", &[JValue::Object(&package), JValue::Object(&class)])?;
+    env.call_method(
+        &intent,
+        "setClassName",
+        "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;",
+        &[JValue::Object(&package), JValue::Object(&class)],
+    )?;
     let action = env.new_string(action)?;
     env.call_method(&intent, "setAction", "(Ljava/lang/String;)Landroid/content/Intent;", &[JValue::Object(&action)])?;
     Ok(intent)
@@ -41,7 +50,12 @@ fn intent<'a>(env: &mut JNIEnv<'a>, action: &str) -> nsh::jni::errors::Result<JO
 fn put_string(env: &mut JNIEnv<'_>, intent: &JObject<'_>, key: &str, value: &str) -> nsh::jni::errors::Result<()> {
     let key = env.new_string(key)?;
     let value = env.new_string(value)?;
-    env.call_method(intent, "putExtra", "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;", &[JValue::Object(&key), JValue::Object(&value)])?;
+    env.call_method(
+        intent,
+        "putExtra",
+        "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;",
+        &[JValue::Object(&key), JValue::Object(&value)],
+    )?;
     Ok(())
 }
 
@@ -53,9 +67,19 @@ pub(crate) fn update(info: &NowPlaying) {
         put_string(env, &intent, "title", &info.title)?;
         put_string(env, &intent, "artist", info.artist.as_deref().unwrap_or(""))?;
         let key = env.new_string("playing")?;
-        env.call_method(&intent, "putExtra", "(Ljava/lang/String;Z)Landroid/content/Intent;", &[JValue::Object(&key), JValue::Bool(info.playing.into())])?;
+        env.call_method(
+            &intent,
+            "putExtra",
+            "(Ljava/lang/String;Z)Landroid/content/Intent;",
+            &[JValue::Object(&key), JValue::Bool(info.playing.into())],
+        )?;
         let start = if info.playing { "startForegroundService" } else { "startService" };
-        env.call_method(context(), start, "(Landroid/content/Intent;)Landroid/content/ComponentName;", &[JValue::Object(&intent)])?;
+        env.call_method(
+            context(),
+            start,
+            "(Landroid/content/Intent;)Landroid/content/ComponentName;",
+            &[JValue::Object(&intent)],
+        )?;
         Ok(())
     });
     if let Err(error) = result {
@@ -67,7 +91,12 @@ pub(crate) fn update(info: &NowPlaying) {
 pub(crate) fn stop() {
     let result = nsh::with_env(|env| {
         let intent = intent(env, "stop")?;
-        env.call_method(context(), "startService", "(Landroid/content/Intent;)Landroid/content/ComponentName;", &[JValue::Object(&intent)])?;
+        env.call_method(
+            context(),
+            "startService",
+            "(Landroid/content/Intent;)Landroid/content/ComponentName;",
+            &[JValue::Object(&intent)],
+        )?;
         Ok(())
     });
     if let Err(error) = result {

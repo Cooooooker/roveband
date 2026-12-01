@@ -4,23 +4,32 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NSH_VERSION: v0.7.2
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+
 jobs:
   check:
     # macOS: the headless runner links ext/roveband-media, whose Apple code needs the platform SDK.
     runs-on: macos-15
-    env:
-      NSH_VERSION: v0.7.2
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
+      # GitHub's release downloads fail now and then (curl 56): try again before failing the run.
       - name: Install nsh
         run: |
-          curl -fsSL https://nsh.dev/install.sh | sh
+          for i in 1 2 3; do curl -fsSL https://nsh.dev/install.sh | sh && break; [ "$i" = 3 ] && exit 1; sleep 10; done
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - uses: actions/cache@v6
@@ -30,7 +39,16 @@ jobs:
             ~/.cargo/git
             ~/.nsh/builds
             target
-          key: nsh-${{ env.NSH_VERSION }}-${{ hashFiles('nsh.lock', 'ext/**/Cargo.lock') }}
+          key: nsh-${{ env.NSH_VERSION }}-${{ runner.os }}-${{ hashFiles('nsh.lock', 'ext/**/Cargo.lock', 'ext/**/Cargo.toml') }}
+          restore-keys: nsh-${{ env.NSH_VERSION }}-${{ runner.os }}-
+
+      - name: Rust format
+        working-directory: ext/roveband-media
+        run: cargo fmt --check
+
+      - name: Clippy
+        working-directory: ext/roveband-media
+        run: cargo clippy --all-targets -- -D warnings
 
       - name: Type check
         run: nsh check
