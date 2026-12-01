@@ -6,6 +6,8 @@
 
 **Tune into somewhere.** Spin a real globe, land on a city, listen to its radio.
 
+English | [简体中文](README.zh-CN.md)
+
 [![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android%20%7C%20macOS-1a2425?style=flat-square)](#getting-started)
 [![NSH](https://img.shields.io/badge/NSH-0.7.2-ffb86d?style=flat-square)](https://nsh.dev)
 [![OTA](https://img.shields.io/badge/updates-signed%20OTA-4f7a6c?style=flat-square)](#over-the-air-updates)
@@ -339,7 +341,9 @@ system marks it resumable, never take the audio back from another app, pause whe
 ## Known limitations
 
 - Background audio needs an installer built with `ext/roveband-media` (from 1.1.17's native build on); older
-  installers play in the foreground only. Android's background service is built but not yet checked on a device.
+  installers play in the foreground only. Android's background service was verified on an Android 15 emulator
+  (foreground service, a minute in the background, media session commands); unplugged headphones and calls still
+  need a device.
 - Only HTTPS streams in MP3 or AAC are offered. Stations from Radio Browser report their country in English.
 - `scripts/package.sh` signs macOS ad hoc; pass your own identity and profile for distribution builds.
 
