@@ -1,9 +1,10 @@
 // A station's details, opened from a list: what it is and where, its local time and weather, and its own words.
-// Looking changes nothing; Play tunes it.
+// Looking changes nothing; Play tunes it and leaves the station to the mini player.
 import { Text, View } from "nsh";
 import { t } from "nsh/i18n";
 import { placeOf } from "../../data/station-text";
 import type { Station } from "../../data/stations";
+import { closeStation } from "../../store/nav";
 import { currentStation, isPlaying, playState, playStation } from "../../store/player";
 import { Button } from "../../ui/Button";
 import { isPhone } from "../../ui/motion";
@@ -37,7 +38,12 @@ export function StationDetail(props: { station: Station }) {
             icon={playingHere() ? "pause" : "play"}
             variant="primary"
             size="lg"
-            onPress={() => playStation(s())}
+            onPress={() => {
+              // Starting a station hands it to the mini player: the sheet goes and the record turns.
+              const starting = !playingHere();
+              playStation(s());
+              if (starting) closeStation();
+            }}
             busy={playingHere() && playState() === "waiting"}
             testID="detail-play"
           />
