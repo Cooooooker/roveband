@@ -54,7 +54,7 @@ updates from [roveband-updates](https://github.com/Cooooooker/roveband-updates),
   throw coasts and settles on the nearest station; arrow keys and screen readers step through the band.
 - **Shuffle knob.** A tuning knob drawn from the app icon's arcs: turn it and the globe makes one extra lap before it
   decelerates onto a random city.
-- **Real stations.** 37 curated HTTPS streams across six continents, 16 of them in mainland China and Hong Kong, plus
+- **Real stations.** 37 curated HTTPS streams across six continents, 16 of them in China (Hong Kong, China among them), plus
   live search and browsing by country (swipe between countries) through Radio Browser with server failover and
   caching. Tap a station anywhere for its details.
 - **Nearest station first.** On the first launch Roveband tunes the station nearest to you and marks it: the device's

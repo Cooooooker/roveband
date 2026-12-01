@@ -70,6 +70,9 @@ async function request(path: string, signal?: AbortSignal): Promise<RadioBrowser
   throw lastError ?? new Error("Radio Browser unavailable");
 }
 
+// The directory names some regions in its own way ("Taiwan, Republic Of China"); these are the names Roveband uses.
+const REGION_NAMES: Record<string, string> = { HK: "Hong Kong, China", MO: "Macao, China", TW: "Taiwan, China" };
+
 const titleCase = (tag: string) => tag.replace(/\b\w/g, (c) => c.toUpperCase());
 
 function toStation(raw: RadioBrowserStation): Station | null {
@@ -79,13 +82,14 @@ function toStation(raw: RadioBrowserStation): Station | null {
   const name = raw.name.trim().replace(/\s+/g, " ");
   if (!name) return null;
   const firstTag = raw.tags.split(",").map((t) => t.trim()).find(Boolean);
-  const city = raw.state?.trim() || raw.country;
+  const country = REGION_NAMES[raw.countrycode?.toUpperCase()] ?? raw.country;
+  const city = raw.state?.trim() || country;
   return {
     id: raw.stationuuid,
     name,
     city,
-    place: raw.state?.trim() ? `${raw.country} · ${raw.state.trim()}` : raw.country,
-    country: raw.country,
+    place: raw.state?.trim() ? `${country} · ${raw.state.trim()}` : country,
+    country,
     countryCode: raw.countrycode,
     genre: firstTag ? titleCase(firstTag) : "Radio",
     code: name.replace(/[^A-Za-z0-9]/g, "").slice(0, 5).toUpperCase() || "FM",

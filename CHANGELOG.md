@@ -54,8 +54,8 @@ The in-app notes for each version live in `release-notes.json`.
 ## 1.1.19 - 2026-12-01 · OTA build 129 · iOS installer build 129
 
 ### Added
-- Sixteen stations across China and Hong Kong, first in the list (Beijing, Shanghai, Guangzhou, Hong Kong, Chengdu,
-  Wuhan, Xi'an, Changsha, Xiamen, Harbin, Chongqing, Nanjing, Dalian, Zhengzhou, Ürümqi, Sanya); China and Hong Kong
+- Sixteen stations across China (Hong Kong, China among them), first in the list (Beijing, Shanghai, Guangzhou, Hong Kong, Chengdu,
+  Wuhan, Xi'an, Changsha, Xiamen, Harbin, Chongqing, Nanjing, Dalian, Zhengzhou, Ürümqi, Sanya); China and Hong Kong, China
   lead the World tab's countries.
 - City lights that twinkle on the night side, from Natural Earth's populated places.
 

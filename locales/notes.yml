@@ -104,10 +104,10 @@ notes.1.1.18:
   zh-Hant: 開始播放後，漫頻才會出現在鎖定畫面、控制中心和 Android 通知欄，同時修正了 Android 上啟動即閃退的問題。
   ja: Roveband がロック画面、コントロールセンター、Android の通知に表示されるのは再生を始めてからになり、Android で起動時に落ちる問題も直りました。
 notes.1.1.19:
-  en: "A new globe: in dark mode the Earth seen from orbit, with clouds, the real day and night and twinkling city lights; in light mode a finer atlas under the same light. Sixteen stations across China and Hong Kong lead the list."
-  zh: 全新的地球：深色模式下是从太空看到的地球，有云层、真实的昼夜和闪烁的城市灯火；浅色模式是同样光照下更细腻的地图集。新增中国和香港的 16 个电台，排在最前。
-  zh-Hant: 全新的地球：深色模式下是從太空看到的地球，有雲層、真實的晝夜和閃爍的城市燈火；淺色模式是同樣光照下更細膩的地圖集。新增中國和香港的 16 個電台，排在最前。
-  ja: 新しい地球。ダークモードでは宇宙から見た地球に、雲と本物の昼夜、またたく街の灯り。ライトモードは同じ光の下の、より繊細な地図帳に。中国と香港の 16 局を追加し、先頭に並べました。
+  en: "A new globe: in dark mode the Earth seen from orbit, with clouds, the real day and night and twinkling city lights; in light mode a finer atlas under the same light. Sixteen Chinese stations (Hong Kong, China among them) lead the list."
+  zh: 全新的地球：深色模式下是从太空看到的地球，有云层、真实的昼夜和闪烁的城市灯火；浅色模式是同样光照下更细腻的地图集。新增 16 个中国电台（含中国香港），排在最前。
+  zh-Hant: 全新的地球：深色模式下是從太空看到的地球，有雲層、真實的晝夜和閃爍的城市燈火；淺色模式是同樣光照下更細膩的地圖集。新增 16 個中國電台（含中國香港），排在最前。
+  ja: 新しい地球。ダークモードでは宇宙から見た地球に、雲と本物の昼夜、またたく街の灯り。ライトモードは同じ光の下の、より繊細な地図帳に。中国（中国香港を含む）の 16 局を追加し、先頭に並べました。
 notes.1.1.20:
   en: "Roveband opens on the station nearest to you. Tap a station for its details, swipe between countries, drag the tuning rail like a dial; the mini player folds into a turning record as you scroll. The lock screen shows each station's cover, and checking for updates tells you when it last looked."
   zh: 首次打开会调到离你最近的电台。点电台可以看详情，世界页可以左右滑动切换国家，调频刻度可以像旋钮一样拖动；滚动时迷你播放条会收成一张转动的唱片。锁屏会显示电台封面，检查更新会告诉你上次检查的时间。
