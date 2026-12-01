@@ -124,9 +124,10 @@ export async function deviceLocation(): Promise<{ lat: number; lon: number } | n
   }
 }
 
-/** Whether this shell can quit itself, as iOS shells from 1.1.20 can for an update. */
+/** Whether this shell can quit itself for an update: iOS shells from 1.1.20, Android shells from 1.1.21. */
 export async function canQuit(): Promise<boolean> {
   const media = await loading;
+  if (typeof media?.canQuit === "function") return media.canQuit();
   return platform.os === "ios" && typeof media?.quit === "function";
 }
 

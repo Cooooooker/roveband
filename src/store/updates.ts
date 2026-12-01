@@ -121,12 +121,11 @@ export async function checkForUpdates() {
 }
 
 /**
- * The listener's Update: downloads and verifies the package, then leaves the app so the next open runs it. The
- * desktop restarts into it at once; Android closes; iOS forbids an app to quit itself, so it stays ready and says
- * to swipe the app away.
+ * The listener's Update: downloads and verifies the package for the next open to run. The desktop restarts into it
+ * at once. Phones that can quit (iOS shells from 1.1.20, Android from 1.1.21) do so as the app goes to the
+ * background with nothing playing, where the system ends apps anyway; older Android shells close at once, older iOS
+ * shells ask the listener to swipe the app away.
  */
-// iOS shells from 1.1.20 quit for a ready package as the app goes to the background with nothing playing, where iOS
-// ends apps anyway; the next open runs it. Older shells still ask the listener to swipe the app away.
 const quits = signal(false);
 canQuit().then((yes) => quits.set(yes));
 export const appliesOnNextOpen = () => quits();
@@ -139,13 +138,13 @@ effect(() => {
 
 /** What tapping Update will do here, said before it is tapped. */
 export const installHint = () =>
-  platform.os !== "ios" ? "update.availableBody" : quits() ? "update.availableBodyNextOpen" : "update.availableBodyIos";
+  quits() ? "update.availableBodyNextOpen" : platform.os === "ios" ? "update.availableBodyIos" : "update.availableBody";
 
 export async function installUpdate() {
   await downloadUpdate();
   if (state().kind !== "ready") return;
   if (restartsInPlace()) await restartIntoUpdate();
-  else if (platform.os === "android") BackHandler.exitApp();
+  else if (platform.os === "android" && !quits()) BackHandler.exitApp();
 }
 
 async function downloadUpdate() {

@@ -2,7 +2,7 @@
 //! gives it what a radio app needs around it on the platform: the playback audio session (so iOS keeps playing in
 //! the background), interruptions (a call, Siri) and unplugged headphones as events, and the lock screen's and
 //! Control Center's Now Playing with their remote commands. It also finds the device's approximate location (iOS and
-//! Android) and lets iOS quit from the background once an update is ready. Elsewhere its calls do nothing.
+//! Android) and lets the phones quit from the background once an update is ready. Elsewhere its calls do nothing.
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -130,11 +130,17 @@ impl Media {
         None
     }
 
-    /// Quits the app. iOS has no other way to run a downloaded package, and the app calls it only from the
-    /// background with nothing playing, where iOS ends apps anyway; elsewhere it does nothing.
+    /// Quits the app. The app calls it only from the background with nothing playing, where the system ends apps
+    /// anyway, so the next open runs a downloaded package; on Android closing the activity would leave the process
+    /// (and its old package) running. Elsewhere it does nothing.
     pub fn quit() {
-        #[cfg(target_os = "ios")]
+        #[cfg(any(target_os = "ios", target_os = "android"))]
         std::process::exit(0);
+    }
+
+    /// Whether `quit` ends the app here. iOS shells of 1.1.20 quit without having this.
+    pub fn can_quit() -> bool {
+        cfg!(any(target_os = "ios", target_os = "android"))
     }
 
     /// Listens to `topic`. Returns a function that stops listening.

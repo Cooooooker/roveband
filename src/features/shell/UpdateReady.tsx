@@ -2,23 +2,25 @@
 import { platform, Text, View } from "nsh";
 import { t } from "nsh/i18n";
 import { BackHandler } from "nsh/mobile";
+import { quitApp } from "../../store/media";
 import { appliesOnNextOpen, installHint, installUpdate, restartIntoUpdate, restartsInPlace, updateState } from "../../store/updates";
 import { Button } from "../../ui/Button";
 
 /** Leaving the app for a package already downloaded, where the platform allows it (iOS does not). */
 export const applyAction = (): { label: string; run: () => void } | null => {
   if (restartsInPlace()) return { label: t("update.restart"), run: restartIntoUpdate };
-  if (platform.os === "android") return { label: t("update.closeApp"), run: () => BackHandler.exitApp() };
+  // Closing the activity alone can leave the process, and its old package, running.
+  if (platform.os === "android") return { label: t("update.closeApp"), run: () => (appliesOnNextOpen() ? quitApp() : BackHandler.exitApp()) };
   return null;
 };
 
 export const applyHint = () =>
   restartsInPlace()
     ? t("update.hintRestart")
-    : platform.os === "android"
-      ? t("update.hintClose")
-      : appliesOnNextOpen()
-        ? t("update.hintNextOpen")
+    : appliesOnNextOpen()
+      ? t("update.hintNextOpen")
+      : platform.os === "android"
+        ? t("update.hintClose")
         : t("update.hintColdStart");
 
 export function UpdateBar() {
