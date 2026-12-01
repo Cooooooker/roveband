@@ -142,6 +142,8 @@ list rhythm carry the position instead.
 - Tuning while paused only selects; while playing it switches the stream (one `AudioPlayer` at a time).
 - Stream failures (network, decode, timeout 15s, a live stream ending) show the reason and a retry; the app keeps working.
 - Search: local band and favorites at once; Radio Browser after a 350ms pause, cached 10 min, server failover.
+  Directory results leave out advocacy broadcasters (`LEFT_OUT` in `store/radio-browser.ts`) and name Hong Kong,
+  Macao and Taiwan as regions of China.
 - Keyboard: globe is focusable (`adjustable`), arrows step the band; every control is a `Button`/`Toggle`/`Slider`
   with a label; tooltips on desktop icon buttons; Android back steps out of a section to Discover.
 

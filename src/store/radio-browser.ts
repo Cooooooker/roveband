@@ -73,6 +73,11 @@ async function request(path: string, signal?: AbortSignal): Promise<RadioBrowser
 // The directory names some regions in its own way ("Taiwan, Republic Of China"); these are the names Roveband uses.
 const REGION_NAMES: Record<string, string> = { HK: "Hong Kong, China", MO: "Macao, China", TW: "Taiwan, China" };
 
+// Broadcasters run for political advocacy, and the stations of movements of that kind, are left out of the directory's
+// results: Roveband carries music, culture and city radio, not advocacy. Matched on the name, homepage and stream.
+const LEFT_OUT =
+  /\b(voa|rfa|ntd)\b|voice of america|美[国國]之音|radio free asia|自由[亚亞]洲|希望之[声聲]|sound ?of ?hope|大[纪紀]元|epoch ?times|新唐人|ntdtv|法[轮輪]|falun|明慧|minghui|[热熱]血[时時][报報]|passion ?times|[台臺][湾灣]之音|radio taiwan international|rti\.org\.tw|民本[电電][台臺]|supreme master|清海无上[师師]|清海無上師/i;
+
 const titleCase = (tag: string) => tag.replace(/\b\w/g, (c) => c.toUpperCase());
 
 function toStation(raw: RadioBrowserStation): Station | null {
@@ -80,7 +85,7 @@ function toStation(raw: RadioBrowserStation): Station | null {
   if (!stream?.startsWith("https://") || raw.lastcheckok !== 1) return null;
   if (raw.codec && !PLAYABLE_CODECS.has(raw.codec.toUpperCase())) return null;
   const name = raw.name.trim().replace(/\s+/g, " ");
-  if (!name) return null;
+  if (!name || LEFT_OUT.test(`${name} ${raw.homepage ?? ""} ${stream}`)) return null;
   const firstTag = raw.tags.split(",").map((t) => t.trim()).find(Boolean);
   const country = REGION_NAMES[raw.countrycode?.toUpperCase()] ?? raw.country;
   const city = raw.state?.trim() || country;

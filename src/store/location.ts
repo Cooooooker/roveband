@@ -32,7 +32,7 @@ export function nearestStation(): Station | null {
 const within = <T>(promise: Promise<T>, ms: number): Promise<T | null> =>
   Promise.race([promise, new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))]);
 
-/** The network's idea of where it is (ipwho.is, no key): a city, or the far end of a VPN. */
+/** The network's idea of where it is (ipwho.is, no key): the city its address belongs to, which may be far off. */
 async function networkLocation(): Promise<Place | null> {
   try {
     const response = await within(fetch("https://ipwho.is/?fields=success,latitude,longitude"), NETWORK_WAIT_MS);

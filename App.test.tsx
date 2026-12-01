@@ -138,6 +138,33 @@ test("stations named in Chinese show their English name in English, and either n
   await app.waitFor("CNR Voice of China");
 });
 
+test("the directory's advocacy broadcasters are left out, and its regions of China take their names", async () => {
+  const station = (name: string, country: string, countrycode: string, homepage = "") => ({
+    stationuuid: name, name, url_resolved: `https://stream.example/${encodeURIComponent(name)}`, homepage, country,
+    countrycode, state: "", tags: "", codec: "MP3", bitrate: 128, lastcheckok: 1, geo_lat: null, geo_long: null,
+  });
+  const app = await open("./App.tsx", {
+    network: {
+      "*all.api.radio-browser.info*": { body: [{ name: "de1.api.radio-browser.info" }] },
+      "https://de1.api.radio-browser.info/json/stations/search*": {
+        body: [
+          station("VOA Macau", "Macao", "MO"),
+          station("熱血時報", "Hong Kong", "HK"),
+          station("Harbour Jazz", "Hong Kong", "HK"),
+          station("Island Hits", "Taiwan, Republic Of China", "TW"),
+        ],
+      },
+    },
+  });
+  await section(app, "World");
+  if (!app.count("id:search")) await app.press("role:button[Search stations]");
+  await app.type("id:search", "jazz");
+  await app.waitFor("Harbour Jazz");
+  expect(app.texts().join(" ")).toContain("Hong Kong, China");
+  expect(app.texts()).not.toContain("VOA Macau");
+  expect(app.texts()).not.toContain("熱血時報");
+});
+
 test("a language chosen in Settings applies at once and is kept", async () => {
   const app = await open("./App.tsx");
   await section(app, "Settings");
