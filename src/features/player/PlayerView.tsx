@@ -92,7 +92,7 @@ function SleepTimerControl() {
             {left()}
           </Text>
         </If>
-        <IconButton icon="timer" label={label()} active={on()} tone="muted" onPress={() => sheet.set(true)} testID="sleep-timer" />
+        <IconButton icon="timer" label={label()} active={on()} variant="tinted" size="lg" extent={40} onPress={() => sheet.set(true)} testID="sleep-timer" />
       </View>
       <ChoiceSheet
         open={sheet()}
@@ -159,7 +159,7 @@ export function PlayerView() {
         </View>
       </View>
 
-      <View class="flex-row items-start gap-1">
+      <View class="flex-row items-start gap-2">
         <View class="flex-1 gap-1">
           <Text role="header" class={`line-clamp-2 font-semibold tracking-tight text-foreground ${isPhone ? "text-2xl" : "text-xl"}`}>
             {s().name}
@@ -167,8 +167,11 @@ export function PlayerView() {
           <Text class="line-clamp-1 text-sm text-muted-foreground">{`${placeOf(s())} · ${s().genre}`}</Text>
           <LocalSky station={s()} />
         </View>
-        <SleepTimerControl />
-        <FavoriteButton station={s()} />
+        {/* Centered on the name's first line (a 32-point line), beside it. */}
+        <View class="flex-row items-center gap-2" style={{ marginTop: isPhone ? -4 : -6 }}>
+          <SleepTimerControl />
+          <FavoriteButton station={s()} variant="tinted" extent={40} />
+        </View>
       </View>
 
       <View class="gap-2">

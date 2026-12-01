@@ -1,5 +1,5 @@
 // Value controls: slider, select, segmented choice, filter chips and the search field.
-import { type InputRef, Scroll, Text, View } from "nsh";
+import { effect, type InputRef, reduceMotion, Scroll, type ScrollRef, Text, untracked, View } from "nsh";
 import { Input, Radio, RadioGroup, Select as BaseSelect, Slider as BaseSlider, Toggle, ToggleGroup } from "nsh/base";
 import { Icon, type IconName } from "./Icon";
 import { isPhone, touch } from "./motion";
@@ -124,19 +124,25 @@ export function RadioList(props: { value: string; items: (Choice & { note?: stri
 /** One choice of a few, shown side by side, with one selection that slides between them. */
 export function Segmented(props: { value: string; items: Choice[]; onChange: (value: string) => void; label: string }) {
   return (
-    <ToggleGroup class="flex-row rounded-(--radius-sm) bg-raised-2 p-0.5">
+    <ToggleGroup class="flex-row rounded-[10px] bg-raised-2 p-[3px]">
       <Each of={props.items} key={(i) => i.value}>
-        {(item) => (
-          <Toggle
-            pressed={props.value === item().value}
-            accessibilityLabel={item().title}
-            onChange={({ pressed }) => pressed && props.onChange(item().value)}
-            class={`items-center justify-center rounded-[4px] px-3 transition-colors duration-150 aria-pressed:bg-raised hover:bg-hover ${FOCUS}`}
-            style={{ minHeight: isPhone ? touch - 4 : 26 }}
-          >
-            <Text class={`text-xs ${props.value === item().value ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{item().title}</Text>
-          </Toggle>
-        )}
+        {(item) => {
+          const on = () => props.value === item().value;
+          return (
+            <Toggle
+              pressed={on()}
+              accessibilityLabel={item().title}
+              onChange={({ pressed }) => pressed && props.onChange(item().value)}
+              hitSlop={isPhone ? { top: 4, bottom: 4 } : undefined}
+              class={`min-w-[64px] items-center justify-center rounded-[8px] px-3.5 transition-colors duration-150 ${FOCUS} ${
+                on() ? "bg-segment-thumb shadow-sm" : "hover:bg-hover"
+              }`}
+              style={{ height: isPhone ? 34 : 28 }}
+            >
+              <Text class={`text-sm ${on() ? "font-semibold text-foreground" : "font-medium text-muted-foreground"}`}>{item().title}</Text>
+            </Toggle>
+          );
+        }}
       </Each>
     </ToggleGroup>
   );
@@ -146,11 +152,33 @@ export function Segmented(props: { value: string; items: Choice[]; onChange: (va
 /**
  * Filter pills in a row that scrolls past the page's margins to the screen's edges, so the next pill shows it can
  * slide; the first lines up with the page. The selected pill is filled with the accent, the rest sit on a quiet
- * tint without outlines.
+ * tint without outlines. The selected pill scrolls to the middle whenever it changes, by a tap or from elsewhere.
  */
 export function Chips(props: { value: string; items: Choice[]; onChange: (value: string) => void; label: string }) {
+  const inset = isPhone ? 16 : 28;
+  let scroll: ScrollRef | undefined;
+  let viewport = 0;
+  const spots = new Map<string, { x: number; width: number }>();
+  const reveal = (animated: boolean) => {
+    const spot = spots.get(props.value);
+    if (!spot || !viewport) return;
+    scroll?.scrollTo({ x: Math.max(0, inset + spot.x + spot.width / 2 - viewport / 2), animated });
+  };
+  effect(() => {
+    props.value;
+    untracked(() => reveal(!reduceMotion()));
+  });
   return (
-    <Scroll horizontal scrollbar={false} class={`grow-0 ${isPhone ? "-mx-4" : "-mx-7"}`} contentClass={isPhone ? "px-4" : "px-7"}>
+    <Scroll
+      ref={(ref) => (scroll = ref)}
+      onLayout={({ bounds }) => {
+        viewport = bounds.size.width;
+      }}
+      horizontal
+      scrollbar={false}
+      class={`grow-0 ${isPhone ? "-mx-4" : "-mx-7"}`}
+      contentClass={isPhone ? "px-4" : "px-7"}
+    >
       <ToggleGroup class="flex-row gap-2 py-0.5">
         <Each of={props.items} key={(i) => i.value}>
           {(item) => {
@@ -160,6 +188,9 @@ export function Chips(props: { value: string; items: Choice[]; onChange: (value:
                 pressed={on()}
                 accessibilityLabel={item().title}
                 onChange={() => props.onChange(item().value)}
+                onLayout={({ bounds }) => {
+                  spots.set(item().value, { x: bounds.origin.x, width: bounds.size.width });
+                }}
                 hitSlop={isPhone ? { top: 5, bottom: 5 } : undefined}
                 class={`items-center justify-center rounded-full px-4 transition-colors duration-150 ${FOCUS} ${
                   on() ? "bg-primary" : "bg-raised-2 hover:bg-hover active:bg-press"

@@ -72,6 +72,9 @@ Reduced motion: every line lands at its end state at once unless noted.
 | Discover | Drag the globe | 1:1 under the finger (57.3/R °/pt), longitude and tilt (±65°); no easing while held | iOS (held drag screenshot), macOS 59 fps |
 | Discover | Release a drag | Coasts with the gesture's velocity (0.22s worth, ≤90°) and settles on the nearest station, 240–720ms by distance | iOS, Android, macOS |
 | Discover | Tap a city | Tunes it; globe turns as above | headless |
+| World | Swipe between countries | Native paging scroll, a page per country (only the page in view and its neighbors are made); the pills follow and scroll the selected one to the middle (animated `scrollTo`, still under reduced motion) | iOS |
+| Lists | A station row opens its details | Bottom sheet on phones, right-side sheet on the desktop, sliding with the platform's sheet motion; the row's play button plays at once | iOS |
+| Settings | Check for updates | The button's icon turns into a spinning arc (native loop, 900 ms linear; still under reduced motion) for at least 0.7 s | iOS |
 | Discover | City lights | Night-side cities breathe on one native loop (`AnimatedValue`, 9 s linear) read through six phases; large cities steadier, small towns quicker and deeper; still under reduced motion | iOS, macOS |
 | Discover | Clouds and daylight | The light shader turns the clouds with the globe and drifts them east (`nsh.time`, very slow); night and the twilights follow the real sun per pixel; clouds hold still under reduced motion | iOS, macOS |
 | Discover | Night moves | The night caps and the sun's highlight follow the real sun, redrawn on the minute; no tween (it moves 0.25° a minute) | iOS |

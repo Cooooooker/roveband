@@ -102,7 +102,8 @@
       "atlas-coast": "#5d7a6c",
       "atlas-dusk": "#e88a45",
       "atlas-city": "#c96a1f",
-      "earth-air": "#9fd8bd"
+      "earth-air": "#9fd8bd",
+      "segment-thumb": "#fffaf0"
     },
     "dark": {
       "background": "#111b1d",
@@ -161,7 +162,8 @@
       "atlas-coast": "#a9c9b7",
       "atlas-dusk": "#f2a25c",
       "atlas-city": "#ffd28c",
-      "earth-air": "#9fd8bd"
+      "earth-air": "#9fd8bd",
+      "segment-thumb": "#3a4a4c"
     }
   }
 }

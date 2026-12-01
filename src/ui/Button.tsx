@@ -6,7 +6,7 @@ import { duration, easing, isPhone, touch } from "./motion";
 import { t } from "nsh/i18n";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "outline" | "instrument";
-export type ButtonSize = "sm" | "md";
+export type ButtonSize = "sm" | "md" | "lg";
 
 const SURFACE: Record<ButtonVariant, string> = {
   primary: "bg-primary hover:bg-primary/90 active:bg-primary/80",
@@ -44,7 +44,8 @@ export function Button(props: {
   testID?: string;
 }) {
   const variant = () => props.variant ?? "secondary";
-  const height = () => (isPhone ? touch : props.size === "sm" ? 30 : 36);
+  /** `lg`: a page's main action, as a full pill. */
+  const height = () => (props.size === "lg" ? (isPhone ? 50 : 40) : isPhone ? touch : props.size === "sm" ? 30 : 36);
   return (
     <BaseButton
       onPress={props.onPress}
@@ -52,13 +53,13 @@ export function Button(props: {
       busy={props.busy}
       accessibilityLabel={props.label}
       testID={props.testID}
-      class={`flex-row items-center justify-center gap-2 rounded-(--radius-sm) px-3.5 disabled:opacity-45 ${SURFACE[variant()]} ${PRESS} ${FOCUS}`}
+      class={`flex-row items-center justify-center gap-2 px-3.5 disabled:opacity-45 ${props.size === "lg" ? "rounded-full" : "rounded-(--radius-sm)"} ${SURFACE[variant()]} ${PRESS} ${FOCUS}`}
       style={{ minHeight: height() }}
     >
       <If when={props.busy} else={<If when={props.icon}>{(name) => <Icon name={name()} size="sm" tone={TONE[variant()]} />}</If>}>
         <Spinner tone={TONE[variant()]} />
       </If>
-      <Text class={`${props.size === "sm" ? "text-xs" : "text-sm"} ${LABEL[variant()]}`}>{props.label}</Text>
+      <Text class={`${props.size === "sm" ? "text-xs" : props.size === "lg" ? "text-base font-semibold" : "text-sm"} ${LABEL[variant()]}`}>{props.label}</Text>
     </BaseButton>
   );
 }
@@ -88,14 +89,19 @@ export function IconButton(props: {
   /** On / selected look: a favorite that is set, a toggle that is on. */
   active?: boolean;
   disabled?: boolean;
-  variant?: "ghost" | "instrument";
+  /** `tinted`: a round button on a quiet tint, for actions that sit beside a title. */
+  variant?: "ghost" | "instrument" | "tinted";
   /** The control's side in points; defaults to the platform's touch target. */
   extent?: number;
   testID?: string;
 }) {
   const side = () => props.extent ?? touch;
   const surface = () =>
-    props.variant === "instrument" ? "hover:bg-instrument-line active:bg-instrument-line" : "hover:bg-hover active:bg-press";
+    props.variant === "instrument"
+      ? "rounded-(--radius-sm) hover:bg-instrument-line active:bg-instrument-line"
+      : props.variant === "tinted"
+        ? "rounded-full bg-raised-2 hover:bg-hover active:bg-press"
+        : "rounded-(--radius-sm) hover:bg-hover active:bg-press";
   return (
     <BaseButton
       onPress={props.onPress}
@@ -103,7 +109,7 @@ export function IconButton(props: {
       accessibilityLabel={props.label}
       selected={props.active}
       testID={props.testID}
-      class={`items-center justify-center rounded-(--radius-sm) disabled:opacity-45 ${surface()} ${PRESS_ICON} ${FOCUS}`}
+      class={`items-center justify-center disabled:opacity-45 ${surface()} ${PRESS_ICON} ${FOCUS}`}
       style={{ width: side(), height: side() }}
       tooltip={
         isPhone ? undefined : (

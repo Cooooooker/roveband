@@ -96,7 +96,6 @@ export function TunerPanel(props: { globeSize: number }) {
         </View>
       </View>
       <Globe band={tuningBand()} current={station()} onTune={tune} maxSize={props.globeSize} palette="atlas" note={temperature()} testID="globe" />
-      <Text class="mb-2 mt-1 self-center text-xs text-muted-foreground">{t("tuner.hint")}</Text>
       <TuningRail band={tuningBand()} current={station()} onTune={tune} tone="app" />
     </View>
   );

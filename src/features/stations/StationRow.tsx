@@ -43,23 +43,25 @@ export function StationRow(props: { station: Station; note?: string; last?: bool
       <If when={platform.desktop}>
         <Text class="line-clamp-1 text-xs text-muted-foreground">{props.station.genre}</Text>
       </If>
-      <IconButton
-        icon={saved() ? "heart-fill" : "heart"}
-        active={saved()}
-        tone="muted"
-        label={t(saved() ? "station.unfavorite" : "station.favorite", { name: props.station.name })}
-        onPress={() => favoriteWithToast(props.station)}
-        extent={isPhone ? touch : 34}
-        size="sm"
-      />
-      <IconButton
-        icon={playingHere() ? "pause" : "play"}
-        tone={isCurrent() ? "primary" : "default"}
-        label={t(playingHere() ? "station.pauseName" : "station.playName", { name: props.station.name })}
-        onPress={() => playStation(props.station)}
-        extent={isPhone ? touch : 34}
-        size="sm"
-      />
+      {/* The row's actions, close together at its end: favorite quiet, play on a tint as the main one. */}
+      <View class="flex-row items-center gap-0.5">
+        <IconButton
+          icon={saved() ? "heart-fill" : "heart"}
+          active={saved()}
+          tone="muted"
+          label={t(saved() ? "station.unfavorite" : "station.favorite", { name: props.station.name })}
+          onPress={() => favoriteWithToast(props.station)}
+          extent={isPhone ? 40 : 32}
+        />
+        <IconButton
+          icon={playingHere() ? "pause" : "play"}
+          variant="tinted"
+          tone={isCurrent() ? "primary" : "default"}
+          label={t(playingHere() ? "station.pauseName" : "station.playName", { name: props.station.name })}
+          onPress={() => playStation(props.station)}
+          extent={isPhone ? 36 : 30}
+        />
+      </View>
     </View>
   );
 }

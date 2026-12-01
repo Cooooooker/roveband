@@ -53,13 +53,15 @@ export function PlaybackStatus(props: { tone?: "default" | "instrument" }) {
   );
 }
 
-export function FavoriteButton(props: { station: Station; extent?: number }) {
+export function FavoriteButton(props: { station: Station; extent?: number; variant?: "ghost" | "tinted" }) {
   const saved = () => isFavorite(props.station.id);
   return (
     <IconButton
       icon={saved() ? "heart-fill" : "heart"}
       active={saved()}
-      tone="muted"
+      tone={props.variant === "tinted" ? "default" : "muted"}
+      variant={props.variant}
+      size={props.variant === "tinted" ? "lg" : undefined}
       label={t(saved() ? "station.unfavorite" : "station.favorite", { name: props.station.name })}
       onPress={() => favoriteWithToast(props.station)}
       extent={props.extent ?? (isPhone ? touch : 34)}

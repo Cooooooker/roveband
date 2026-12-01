@@ -16,7 +16,7 @@ export function StationDetail(props: { station: Station }) {
   const s = () => props.station;
   const playingHere = () => currentStation().id === s().id && isPlaying();
   return (
-    <View class={`gap-5 pb-6 pt-1 ${isPhone ? "px-4" : "px-6"}`} testID="station-detail">
+    <View class={`gap-6 pb-6 pt-3 ${isPhone ? "px-5" : "px-6"}`} testID="station-detail">
       <View class="flex-row items-center gap-4">
         <View class="rounded-(--radius-lg) shadow-lg">
           <StationArt station={s()} size={isPhone ? 112 : 96} radius="lg" />
@@ -29,17 +29,18 @@ export function StationDetail(props: { station: Station }) {
           <LocalSky station={s()} />
         </View>
       </View>
-      <View class="flex-row items-center gap-2">
+      <View class="flex-row items-center gap-3">
         <View class="flex-1">
           <Button
             label={playingHere() ? t("player.pause") : t("player.play")}
             icon={playingHere() ? "pause" : "play"}
             variant="primary"
+            size="lg"
             onPress={() => playStation(s())}
             testID="detail-play"
           />
         </View>
-        <FavoriteButton station={s()} />
+        <FavoriteButton station={s()} variant="tinted" extent={isPhone ? 50 : 40} />
       </View>
       <AboutStation station={s()} />
     </View>

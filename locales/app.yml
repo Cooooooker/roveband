@@ -231,11 +231,6 @@ tuner.directory:
   zh: 电台目录
   zh-Hant: 電台目錄
   ja: 局一覧
-tuner.hint:
-  en: Drag the globe or tap a city
-  zh: 拖动地球或点选城市
-  zh-Hant: 拖動地球或點選城市
-  ja: 地球をドラッグするか都市をタップ
 tuner.globe:
   en: World radio globe. Drag it or use the arrow keys to change stations
   zh: 世界电台地球，拖动或用方向键切换频道
