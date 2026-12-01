@@ -2,6 +2,8 @@
 
 <img src="assets/icon/icon-macos.png" width="128" height="128" alt="Roveband app icon">
 
+https://github.com/user-attachments/assets/03873122-59a4-48e9-8f11-ce85eb76b078
+
 # Roveband
 
 **Tune into somewhere.** Spin a real globe, land on a city, listen to its radio.
