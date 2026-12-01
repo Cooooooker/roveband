@@ -13,6 +13,12 @@ $NSH test                                # headless flows in App.test.tsx
 $NSH run --port 8817                     # look at it; --target ios / android for phones
 ```
 
+A change under `ext/` also passes the Rust checks CI runs:
+
+```sh
+cd ext/roveband-media && cargo fmt --check && cargo clippy --all-targets -- -D warnings
+```
+
 Before opening a pull request, run all four and look at the change on each platform it touches. Headless tests prove
 behavior, not the look.
 
@@ -31,6 +37,9 @@ behavior, not the look.
 - **Device data is sacred.** Favorites, history and preferences live in `Storage` under the app id and must survive
   every OTA release.
 - **Comments explain why**, never what.
+- **English everywhere but the translations.** Code, comments, docs and commit messages are English. Other languages
+  live only in `locales/`, `README.zh-CN.md`, the in-app notes in `release-notes.json`, station data, and the test
+  selectors that match the translated UI.
 
 ## Commits
 
