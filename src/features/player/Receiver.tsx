@@ -56,7 +56,7 @@ export function Receiver() {
           <Text class="line-clamp-2 text-2xl font-semibold tracking-tight text-foreground hover:text-primary">{s().name}</Text>
           <Text class="line-clamp-1 text-xs text-muted-foreground">{nowPlaying() ?? `${placeOf(s())} · ${s().genre}`}</Text>
         </BaseButton>
-        <FavoriteButton station={s()} />
+        <FavoriteButton station={s()} variant="tinted" extent={isPhone ? 44 : 36} />
       </View>
       <View class="flex-row items-center gap-3">
         <PlayButton playing={isPlaying()} connecting={isConnecting()} onPress={togglePlay} testID="play" />
@@ -81,7 +81,7 @@ export function CompactReceiver() {
           <Text class="line-clamp-1 text-lg font-semibold text-foreground">{s().name}</Text>
           <Text class="line-clamp-1 text-xs text-muted-foreground">{nowPlaying() ?? `${placeOf(s())} · ${s().genre}`}</Text>
         </BaseButton>
-        <FavoriteButton station={s()} />
+        <FavoriteButton station={s()} variant="tinted" extent={isPhone ? 44 : 36} />
         <PlayButton playing={isPlaying()} connecting={isConnecting()} onPress={togglePlay} extent={52} testID="play" />
       </View>
       <PlaybackError />

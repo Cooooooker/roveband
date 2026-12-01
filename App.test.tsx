@@ -17,6 +17,14 @@ test("the tuner starts on FIP and the rail steps through the band in longitude o
   await app.waitFor("Paris");
 });
 
+test("dragging the rail turns it like a dial, a station per slot", async () => {
+  const app = await open("./App.tsx", ZH);
+  await app.waitFor("id:globe");
+  expect(app.texts()).toContain("Paris");
+  await app.drag("id:rail", { x: -60, y: 0 });
+  await app.waitFor("Berlin");
+});
+
 test("tuning while paused only selects; playing opens the stream and keeps playing across tuning", async () => {
   const app = await open("./App.tsx", ZH);
   await app.waitFor("id:globe");
