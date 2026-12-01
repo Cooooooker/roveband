@@ -28,9 +28,8 @@
 [roveband-updates](https://github.com/Cooooooker/roveband-updates) 接收更新，那是一个只放签名文件的公开仓库。
 
 <p align="center">
-  <img src="docs/screenshots/ios-dark.jpg" width="28%" alt="iPhone 上的发现页，深色">
-  <img src="docs/screenshots/ios-light.jpg" width="28%" alt="iPhone 上的发现页，浅色">
-  <img src="docs/screenshots/ios-flow.gif" width="28%" alt="调台、播放器、按国家浏览、切换浅色和 OTA 更新">
+  <img src="docs/screenshots/ios-dark.jpg" width="36%" alt="iPhone 上的发现页">
+  <img src="docs/screenshots/ios-flow.gif" width="36%" alt="iPhone 实机：转动地球、播放器、浏览电台、切换外观和检查更新">
 </p>
 <p align="center">
   <img src="docs/screenshots/macos.jpg" width="88%" alt="macOS 窗口和仪器面板">
