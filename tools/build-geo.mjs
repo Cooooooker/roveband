@@ -19,6 +19,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TOLERANCE = 0.3;
 const MIN_AREA = 0.4;
 const MIN_POPULATION = 300_000;
+// No edge longer than this, in degrees: the globe follows a hidden edge along the limb from its ends' bearings, and
+// a long edge's ends can lie so far apart there that it goes round the wrong way and fills open sea.
+const MAX_EDGE = 1.5;
 
 const topo = JSON.parse(readFileSync(landPath, "utf8"));
 const { scale, translate } = topo.transform;
@@ -108,13 +111,33 @@ function simplify(points) {
   return points.filter((_, i) => keep[i]);
 }
 
+function densify(points) {
+  const out = [];
+  for (let i = 0; i < points.length; i++) {
+    const [lon, lat] = points[i];
+    const [lon2, lat2] = points[(i + 1) % points.length];
+    let dl = lon2 - lon;
+    if (dl > 180) dl -= 360;
+    if (dl < -180) dl += 360;
+    const steps = Math.ceil(Math.hypot(dl * Math.cos((lat * Math.PI) / 180), lat2 - lat) / MAX_EDGE);
+    out.push(points[i]);
+    for (let k = 1; k < steps; k++) {
+      let x = lon + (dl * k) / steps;
+      if (x > 180) x -= 360;
+      if (x < -180) x += 360;
+      out.push([x, lat + ((lat2 - lat) * k) / steps]);
+    }
+  }
+  return out;
+}
+
 const rings = [];
 for (const polygon of polygons) {
   polygon.forEach((indexes, k) => {
     let ring = ringOf(indexes);
     if (ring.length > 1 && ring[0][0] === ring.at(-1)[0] && ring[0][1] === ring.at(-1)[1]) ring.pop();
     if (Math.abs(area(ring)) < MIN_AREA) return;
-    ring = simplify(ring);
+    ring = densify(simplify(ring));
     // The globe fills with the nonzero rule: outer rings run counter-clockwise in (lon, lat), holes clockwise.
     const outer = k === 0;
     if ((area(planar(ring)) > 0) !== outer) ring.reverse();

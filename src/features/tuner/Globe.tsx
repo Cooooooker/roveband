@@ -289,19 +289,24 @@ export function Globe(props: {
             night: alpha(earthColor("night"), 0.82),
             dusk: alpha(earthColor("dusk"), 0.13),
             cloud: alpha(earthColor("cloud"), 0.72),
+            ice: alpha(earthColor("ice"), 0.5),
+            clouds: 0.5,
+            shadow: 0.08,
           }
         : {
             air: c("glow"),
             night: alpha(c("night"), 0.5),
             dusk: alpha(c("dusk"), 0.14),
-            cloud: alpha(c("glow"), 0.6),
+            cloud: alpha(c("glow"), 0.92),
+            ice: alpha(c("glow"), 0.55),
+            clouds: 0.75,
+            shadow: 0.2,
           }),
       halo: HALO / R,
-      clouds: 0.5,
     };
   };
 
-  /** The land of the orbital globe: lit from the sun, ice toward the poles, a faint coast. */
+  /** The land of the orbital globe: lit from the sun, with a faint coast. */
   const drawLand = (cx: CanvasRenderingContext2D, size: { width: number; height: number }) => {
     const v = view();
     const f = frameOf(v);
@@ -320,8 +325,7 @@ export function Globe(props: {
     tracePath(cx, C, R, rings);
     cx.fillStyle = shade;
     cx.fill();
-    // Inside the land, short of the limb (where an outline follows the edge, not a coast): the coast, then snow and
-    // ice toward the poles in thin steps so it fades in. The land is traced once more, for both.
+    // The coast, inside the land and short of the limb, where an outline follows the edge rather than a coast.
     cx.save();
     cx.beginPath();
     cx.arc(C, C, R - 0.8, 0, Math.PI * 2);
@@ -331,18 +335,6 @@ export function Globe(props: {
     cx.strokeStyle = alpha(earthColor("land-lit"), 0.25);
     cx.lineWidth = 1.2;
     cx.stroke();
-    cx.fillStyle = alpha(earthColor("ice"), 0.15);
-    for (const [north, south] of [
-      [30, 34],
-      [26, 30],
-      [22, 26],
-      [18, 22],
-    ]) {
-      const caps = [capRing(0, 90, north), capRing(0, -90, south)].map((ring) => ringOutline(ring, f)).filter((pts): pts is number[] => !!pts);
-      if (!caps.length) continue;
-      tracePath(cx, C, R, caps);
-      cx.fill();
-    }
     cx.restore();
   };
 
@@ -386,9 +378,29 @@ export function Globe(props: {
     // Stations: a dot per city facing the viewer, named when near the middle.
     const current = props.current;
     const seen = new Set<string>();
-    // Names never cover the tuned city's label or each other.
+    // The tuned city's label is laid out first, as it will be drawn, so the other names keep clear of it.
     const tp = project(f, current.lon, current.lat);
-    const taken: [number, number, number, number][] = placed(current) && tp.z > 0.05 ? [[C + tp.x * R - 70, C + tp.y * R - 46, 140, 60]] : [];
+    const tuned = (() => {
+      if (!placed(current) || tp.z <= 0.05) return null;
+      const x = C + tp.x * R;
+      const y = C + tp.y * R;
+      cx.font = "600 12px system-ui";
+      const note = props.note ?? "";
+      const nameWidth = cx.measureText(current.city).width;
+      const noteWidth = note ? cx.measureText(note).width : 0;
+      const glyph = 12;
+      const total = nameWidth + 6 + glyph + (note ? 4 + noteWidth : 0);
+      const toLeft = x > C + R * 0.35;
+      const left = toLeft ? x - 44 - total : x + 44;
+      return { x, y, note, nameWidth, glyph, toLeft, left, baseline: y - 30, total };
+    })();
+    const taken: [number, number, number, number][] = tuned
+      ? [
+          [tuned.x - 16, tuned.y - 16, 32, 32],
+          [tuned.toLeft ? tuned.x - 64 : tuned.x + 16, tuned.y - 26, 48, 28],
+          [tuned.left - 4, tuned.baseline - 15, tuned.total + 8, 20],
+        ]
+      : [];
     const free = (x: number, y: number, w: number, h: number) =>
       taken.every(([a, b, c, d]) => x + w < a || a + c < x || y + h < b || b + d < y);
     const found: typeof signals = [];
@@ -427,10 +439,8 @@ export function Globe(props: {
     signals = found;
 
     // The tuned city: a ring, a leader and its name.
-    const t = project(f, current.lon, current.lat);
-    if (placed(current) && t.z > 0.05) {
-      const x = C + t.x * R;
-      const y = C + t.y * R;
+    if (tuned) {
+      const { x, y, toLeft, note, nameWidth, glyph, left, baseline } = tuned;
       const target = paint("target");
       cx.strokeStyle = target;
       cx.lineWidth = 1;
@@ -441,7 +451,6 @@ export function Globe(props: {
       cx.beginPath();
       cx.arc(x, y, 4, 0, Math.PI * 2);
       cx.fill();
-      const toLeft = x > C + R * 0.35;
       const dir = toLeft ? -1 : 1;
       cx.strokeStyle = alpha(target, 0.55);
       cx.beginPath();
@@ -453,15 +462,7 @@ export function Globe(props: {
       const ink = paint("target-label");
       cx.fillStyle = ink;
       cx.font = "600 12px system-ui";
-      const name = current.city;
-      const note = props.note ? props.note : "";
-      const nameWidth = cx.measureText(name).width;
-      const noteWidth = note ? cx.measureText(note).width : 0;
-      const glyph = 12;
-      const total = nameWidth + 6 + glyph + (note ? 4 + noteWidth : 0);
-      const left = toLeft ? x - 44 - total : x + 44;
-      const baseline = y - 30;
-      cx.fillText(name, left, baseline);
+      cx.fillText(current.city, left, baseline);
       const gx = left + nameWidth + 6 + glyph / 2;
       const gy = baseline - 4;
       const sunUp =

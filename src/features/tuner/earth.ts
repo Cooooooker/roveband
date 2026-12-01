@@ -13,8 +13,10 @@ struct Uniforms {
   night: vec4f,
   dusk: vec4f,
   cloud: vec4f,
+  ice: vec4f,
   halo: f32,
   clouds: f32,
+  shadow: f32,
 }
 
 // sun: the sun's direction in view space (x right, y down, z toward the viewer), as the Canvas projects.
@@ -94,6 +96,11 @@ fn world(n: vec3f) -> vec3f {
   return vec3f(n.x * cos(l) + wz * sin(l), wy, -n.x * sin(l) + wz * cos(l));
 }
 
+fn cloudCover(w: vec3f, drift: f32) -> f32 {
+  let q = vec3f(w.x * cos(drift) - w.z * sin(drift), w.y, w.x * sin(drift) + w.z * cos(drift));
+  return smoothstep(0.6 - uniforms.clouds * 0.16, 0.84, fbm(q * 2.8 + vec3f(1.7, 9.2, 3.1)));
+}
+
 fn over(dst: vec4f, rgb: vec3f, a: f32) -> vec4f {
   let out = a + dst.a * (1.0 - a);
   if (out <= 0.0) {
@@ -112,13 +119,21 @@ fn scene(uv: vec2f, t: f32) -> vec4f {
   let light = dot(n, uniforms.sun.xyz);
   var acc = vec4f(0.0);
 
-  // Clouds drift east, slowly enough to read as weather rather than motion.
-  let w = world(n);
+  // Snow and sea ice toward the poles, fading in from about 60 degrees of latitude.
+  let pole = smoothstep(0.86, 0.97, abs(world(n).y));
+  acc = over(acc, uniforms.ice.rgb, pole * uniforms.ice.a * (0.35 + 0.65 * smoothstep(-0.12, 0.35, light)));
+
+  // Clouds drift east, slowly enough to read as weather rather than motion. Each casts a soft shadow away from the
+  // sun, which is what makes them read on a pale atlas.
   let drift = t * 0.003;
-  let q = vec3f(w.x * cos(drift) - w.z * sin(drift), w.y, w.x * sin(drift) + w.z * cos(drift));
-  let field = fbm(q * 2.8 + vec3f(1.7, 9.2, 3.1));
-  let cover = smoothstep(0.6 - uniforms.clouds * 0.16, 0.84, field);
   let lit = smoothstep(-0.12, 0.35, light);
+  if (uniforms.shadow > 0.0) {
+    let ps = p - uniforms.sun.xy * 0.03;
+    let rs = min(length(ps), 0.999);
+    let shaded = cloudCover(world(vec3f(ps.x, ps.y, sqrt(1.0 - rs * rs))), drift);
+    acc = over(acc, uniforms.night.rgb, shaded * uniforms.shadow * lit);
+  }
+  let cover = cloudCover(world(n), drift);
   acc = over(acc, uniforms.cloud.rgb * (0.5 + 0.5 * lit), cover * uniforms.cloud.a * (0.3 + 0.7 * lit));
 
   // Night falls through the twilights: full dark once the sun is about 14 degrees down.
