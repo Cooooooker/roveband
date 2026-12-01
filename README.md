@@ -9,6 +9,7 @@
 [![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android%20%7C%20macOS-1a2425?style=flat-square)](#getting-started)
 [![NSH](https://img.shields.io/badge/NSH-0.7.2-ffb86d?style=flat-square)](https://nsh.dev)
 [![OTA](https://img.shields.io/badge/updates-signed%20OTA-4f7a6c?style=flat-square)](#over-the-air-updates)
+[![CI](https://github.com/Cooooooker/roveband/actions/workflows/ci.yml/badge.svg)](https://github.com/Cooooooker/roveband/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-1a2425?style=flat-square)](LICENSE)
 [![Latest](https://img.shields.io/badge/latest%20OTA-1.1.17-ffb86d?style=flat-square)](CHANGELOG.md)
 
