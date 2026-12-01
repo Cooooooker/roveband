@@ -2,7 +2,7 @@
 import { Animated, cleanup, createAnimatedValue, effect, reduceMotion, Text, View, type JSX } from "nsh";
 import { Button as BaseButton, Progress } from "nsh/base";
 import { Icon, type IconName } from "./Icon";
-import { easing, isPhone, motionBeat, unseen } from "./motion";
+import { easing, isPhone, loopRate, motionBeat, unseen } from "./motion";
 
 /** The small uppercase label over a group: BROWSE BY COUNTRY, APP. */
 export function Caption(props: { children: string }) {
@@ -128,8 +128,8 @@ export function LiveMark(props: { state: LiveState; label: string; tone?: "defau
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(glow, { toValue: 0.35, duration: beat, easing: easing.move }),
-        Animated.timing(glow, { toValue: 1, duration: beat, easing: easing.move }),
+        Animated.timing(glow, { toValue: 0.35, duration: beat, easing: easing.move, frameRate: loopRate.breath }),
+        Animated.timing(glow, { toValue: 1, duration: beat, easing: easing.move, frameRate: loopRate.breath }),
       ]),
     );
     loop.start();

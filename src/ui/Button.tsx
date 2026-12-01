@@ -2,7 +2,7 @@
 import { Animated, cleanup, createAnimatedValue, createMotion, Easing, effect, reduceMotion, Text, View } from "nsh";
 import { Button as BaseButton, Tooltip } from "nsh/base";
 import { Icon, type IconName, type IconSize, type IconTone } from "./Icon";
-import { duration, easing, isPhone, motionBeat, reach, touch, unseen } from "./motion";
+import { duration, easing, isPhone, loopRate, motionBeat, reach, touch, unseen } from "./motion";
 import { t } from "nsh/i18n";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "outline" | "instrument";
@@ -177,8 +177,8 @@ export function PlayButton(props: {
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(breath, { toValue: 1, duration: motionBeat.waiting, easing: easing.move }),
-        Animated.timing(breath, { toValue: 0.25, duration: motionBeat.waiting, easing: easing.move }),
+        Animated.timing(breath, { toValue: 1, duration: motionBeat.waiting, easing: easing.move, frameRate: loopRate.breath }),
+        Animated.timing(breath, { toValue: 0.25, duration: motionBeat.waiting, easing: easing.move, frameRate: loopRate.breath }),
       ]),
     );
     loop.start();

@@ -25,6 +25,11 @@ export const scale = { press: 0.97, pressIcon: 0.95, enter: 0.96 } as const;
 export const motionBeat = { onAir: 900, waiting: 700, ring: 1100 } as const;
 /** One turn of the folded player's record while it plays (ms). */
 export const recordTurn = 12000;
+/**
+ * The frame rates (Hz) the endless loops ask for: a slow breath, a slow turn and the city lights' flicker look the
+ * same at these as at 60 or 120, and the display then draws that much less while they run.
+ */
+export const loopRate = { breath: 30, turn: 30, twinkle: 15 } as const;
 
 /** Nothing on screen shows the app (it plays on in the background): loops and live shaders rest, as no one sees them. */
 export const unseen = () => lifecycle() === "background";

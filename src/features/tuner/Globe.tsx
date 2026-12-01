@@ -43,7 +43,7 @@ import {
   wrapLon,
 } from "../../geo/projection";
 import { Haptics } from "nsh/mobile";
-import { duration, isPhone, unseen } from "../../ui/motion";
+import { duration, isPhone, loopRate, unseen } from "../../ui/motion";
 import { capRing, subsolarPoint } from "../../geo/sun";
 import { useMinute } from "../../store/weather";
 import { EARTH_BASE, EARTH_LIGHT, EARTH_LIGHT_STILL } from "./earth";
@@ -413,7 +413,7 @@ export function Globe(props: {
   const twinkle = new AnimatedValue(0);
   effect(() => {
     if (reduceMotion() || unseen()) return;
-    const loop = Animated.loop(Animated.timing(twinkle, { toValue: 1, duration: TWINKLE_MS, easing: Easing.linear }));
+    const loop = Animated.loop(Animated.timing(twinkle, { toValue: 1, duration: TWINKLE_MS, easing: Easing.linear, frameRate: loopRate.twinkle }));
     loop.start();
     cleanup(() => loop.stop());
   });

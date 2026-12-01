@@ -9,7 +9,7 @@ import { go, setPlayerSheetOpen } from "../../store/nav";
 import { currentStation, isOnAir, isPlaying, playState, togglePlay, tune } from "../../store/player";
 import { IconButton, PlayButton } from "../../ui/Button";
 import { Slider } from "../../ui/Controls";
-import { duration, easing, isPhone, motionBeat, recordTurn, touch, unseen } from "../../ui/motion";
+import { duration, easing, isPhone, loopRate, motionBeat, recordTurn, touch, unseen } from "../../ui/motion";
 import { StationArt } from "../stations/StationArt";
 import { neighbor } from "../tuner/TuningRail";
 import { isConnecting, StatusMark, statusLabel } from "./parts";
@@ -85,7 +85,7 @@ function Disc(props: { onPress: () => void }) {
   const breath = createAnimatedValue(0);
   effect(() => {
     if (!isOnAir() || reduceMotion() || unseen()) return;
-    const loop = Animated.loop(Animated.timing(turn, { toValue: 1, duration: recordTurn, easing: Easing.linear }));
+    const loop = Animated.loop(Animated.timing(turn, { toValue: 1, duration: recordTurn, easing: Easing.linear, frameRate: loopRate.turn }));
     loop.start();
     cleanup(() => {
       loop.stop();
@@ -104,8 +104,8 @@ function Disc(props: { onPress: () => void }) {
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(breath, { toValue: 1, duration: motionBeat.waiting, easing: easing.move }),
-        Animated.timing(breath, { toValue: 0.25, duration: motionBeat.waiting, easing: easing.move }),
+        Animated.timing(breath, { toValue: 1, duration: motionBeat.waiting, easing: easing.move, frameRate: loopRate.breath }),
+        Animated.timing(breath, { toValue: 0.25, duration: motionBeat.waiting, easing: easing.move, frameRate: loopRate.breath }),
       ]),
     );
     loop.start();
