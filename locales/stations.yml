@@ -3,6 +3,86 @@ _version: 2
 # Where the built-in stations are (`place.<slug>`, slugs in src/data/stations.ts) and the countries World offers.
 # Stations from Radio Browser keep the English names the directory gives.
 
+place.cnr:
+  en: China · Beijing
+  zh: 中国 · 北京
+  zh-Hant: 中國 · 北京
+  ja: 中国 · 北京
+place.yicai:
+  en: China · Shanghai
+  zh: 中国 · 上海
+  zh-Hant: 中國 · 上海
+  ja: 中国 · 上海
+place.gdmusic:
+  en: China · Guangzhou
+  zh: 中国 · 广州
+  zh-Hant: 中國 · 廣州
+  ja: 中国 · 広州
+place.rthk:
+  en: China · Hong Kong
+  zh: 中国 · 香港
+  zh-Hant: 中國 · 香港
+  ja: 中国 · 香港
+place.sichuan:
+  en: China · Chengdu
+  zh: 中国 · 成都
+  zh-Hant: 中國 · 成都
+  ja: 中国 · 成都
+place.hubei:
+  en: China · Wuhan
+  zh: 中国 · 武汉
+  zh-Hant: 中國 · 武漢
+  ja: 中国 · 武漢
+place.shaanxi:
+  en: China · Xi'an
+  zh: 中国 · 西安
+  zh-Hant: 中國 · 西安
+  ja: 中国 · 西安
+place.changsha:
+  en: China · Changsha
+  zh: 中国 · 长沙
+  zh-Hant: 中國 · 長沙
+  ja: 中国 · 長沙
+place.xiamen:
+  en: China · Xiamen
+  zh: 中国 · 厦门
+  zh-Hant: 中國 · 廈門
+  ja: 中国 · 厦門
+place.harbin:
+  en: China · Harbin
+  zh: 中国 · 哈尔滨
+  zh-Hant: 中國 · 哈爾濱
+  ja: 中国 · ハルビン
+place.chongqing:
+  en: China · Chongqing
+  zh: 中国 · 重庆
+  zh-Hant: 中國 · 重慶
+  ja: 中国 · 重慶
+place.jiangsu:
+  en: China · Nanjing
+  zh: 中国 · 南京
+  zh-Hant: 中國 · 南京
+  ja: 中国 · 南京
+place.dalian:
+  en: China · Dalian
+  zh: 中国 · 大连
+  zh-Hant: 中國 · 大連
+  ja: 中国 · 大連
+place.henan:
+  en: China · Zhengzhou
+  zh: 中国 · 郑州
+  zh-Hant: 中國 · 鄭州
+  ja: 中国 · 鄭州
+place.xinjiang:
+  en: China · Ürümqi
+  zh: 中国 · 乌鲁木齐
+  zh-Hant: 中國 · 烏魯木齊
+  ja: 中国 · ウルムチ
+place.sanya:
+  en: China · Sanya
+  zh: 中国 · 三亚
+  zh-Hant: 中國 · 三亞
+  ja: 中国 · 三亜
 place.rp:
   en: United States · California
   zh: 美国 · 加州
@@ -109,6 +189,16 @@ place.kiwi:
   zh-Hant: 紐西蘭 · 但尼丁
   ja: ニュージーランド · ダニーデン
 
+country.CN:
+  en: China
+  zh: 中国
+  zh-Hant: 中國
+  ja: 中国
+country.HK:
+  en: Hong Kong, China
+  zh: 中国香港
+  zh-Hant: 中國香港
+  ja: 中国香港
 country.US:
   en: United States
   zh: 美国
@@ -216,6 +306,86 @@ country.IT:
   ja: イタリア
 
 # What each built-in station is, for the player's About section.
+about.cnr:
+  en: "China National Radio's flagship: national news and current affairs around the clock."
+  zh: 中央人民广播电台的旗舰频率，全天候播报全国新闻与时事。
+  zh-Hant: 中央人民廣播電台的旗艦頻率，全天候播報全國新聞與時事。
+  ja: 中国中央人民放送の看板チャンネル。全国のニュースと時事を一日中伝えます。
+about.yicai:
+  en: "Shanghai's business station: markets, companies and the economy, live from China's financial capital."
+  zh: 上海的财经电台：市场、公司与宏观经济，来自中国的金融中心。
+  zh-Hant: 上海的財經電台：市場、公司與宏觀經濟，來自中國的金融中心。
+  ja: 上海の経済専門局。中国の金融の中心から、市場と企業と経済を伝えます。
+about.gdmusic:
+  en: "Guangdong's music station: Cantopop, Mandopop and international hits from Guangzhou."
+  zh: 广东的音乐电台：粤语、国语流行与欧美金曲，来自广州。
+  zh-Hant: 廣東的音樂電台：粵語、國語流行與歐美金曲，來自廣州。
+  ja: 広東省の音楽局。広州から広東語ポップ、北京語ポップ、洋楽ヒットを。
+about.rthk:
+  en: "Radio Television Hong Kong's first channel: news, current affairs and talk in Cantonese."
+  zh: 香港电台第一台：粤语新闻、时事与清谈节目。
+  zh-Hant: 香港電台第一台：粵語新聞、時事與清談節目。
+  ja: 香港電台の第一チャンネル。広東語でニュース、時事、トークを。
+about.sichuan:
+  en: "Sichuan's music station: pop and new releases from Chengdu, the laid-back capital of the southwest."
+  zh: 四川的音乐电台：流行与新歌，来自西南的悠闲之都成都。
+  zh-Hant: 四川的音樂電台：流行與新歌，來自西南的悠閒之都成都。
+  ja: 四川省の音楽局。のんびりした西南の都、成都からポップと新曲を。
+about.hubei:
+  en: "Classic songs from Wuhan: the Chinese and international hits of past decades."
+  zh: 来自武汉的经典老歌：几十年来的华语与欧美金曲。
+  zh-Hant: 來自武漢的經典老歌：幾十年來的華語與歐美金曲。
+  ja: 武漢から懐かしの名曲を。数十年分の中国語と洋楽のヒット。
+about.shaanxi:
+  en: Music from Xi'an, the ancient capital at the start of the Silk Road.
+  zh: 来自丝绸之路起点、千年古都西安的音乐电台。
+  zh-Hant: 來自絲綢之路起點、千年古都西安的音樂電台。
+  ja: シルクロードの起点、古都・西安の音楽局。
+about.changsha:
+  en: "FM 88.6 from Changsha: pop, folk and the charts in Hunan's lively capital."
+  zh: 长沙 FM 88.6：湖南热闹省会的流行、民谣与排行榜。
+  zh-Hant: 長沙 FM 88.6：湖南熱鬧省會的流行、民謠與排行榜。
+  ja: 長沙の FM 88.6。賑やかな湖南省都から、ポップとフォークとチャートを。
+about.xiamen:
+  en: Music by the sea from Xiamen, the island city of the Fujian coast.
+  zh: 来自福建海滨岛城厦门的音乐电台。
+  zh-Hant: 來自福建海濱島城廈門的音樂電台。
+  ja: 福建の海辺の島の街、厦門の音楽局。
+about.harbin:
+  en: "Classical music from Harbin, China's northern \"city of music\"."
+  zh: 来自中国北方“音乐之城”哈尔滨的古典音乐电台。
+  zh-Hant: 來自中國北方「音樂之城」哈爾濱的古典音樂電台。
+  ja: 中国北方の「音楽の街」ハルビンのクラシック専門局。
+about.chongqing:
+  en: City life, talk and entertainment from Chongqing, the mountain city on the Yangtze.
+  zh: 长江边的山城重庆：都市生活、清谈与娱乐。
+  zh-Hant: 長江邊的山城重慶：都市生活、清談與娛樂。
+  ja: 長江沿いの山の街、重慶から都市の暮らしとトークと娯楽を。
+about.jiangsu:
+  en: "Classic Mandopop from Nanjing: the Chinese pop songs everyone knows the words to."
+  zh: 来自南京的经典华语流行：人人都会唱的那些歌。
+  zh-Hant: 來自南京的經典華語流行：人人都會唱的那些歌。
+  ja: 南京から中国語ポップの名曲を。誰もが歌える歌ばかり。
+about.dalian:
+  en: Music from Dalian, the port city at the tip of the Liaodong Peninsula.
+  zh: 来自辽东半岛南端港城大连的音乐电台。
+  zh-Hant: 來自遼東半島南端港城大連的音樂電台。
+  ja: 遼東半島の先の港町、大連の音楽局。
+about.henan:
+  en: Henan's music station from Zhengzhou, in the heartland of the Yellow River.
+  zh: 来自黄河腹地郑州的河南音乐电台。
+  zh-Hant: 來自黃河腹地鄭州的河南音樂電台。
+  ja: 黄河流域の中心、鄭州から届く河南省の音楽局。
+about.xinjiang:
+  en: Roads, music and company for drivers across Xinjiang, from Ürümqi in the far northwest.
+  zh: 来自西北乌鲁木齐：为新疆司机送上路况、音乐与陪伴。
+  zh-Hant: 來自西北烏魯木齊：為新疆司機送上路況、音樂與陪伴。
+  ja: 北西の果て、ウルムチから。新疆のドライバーに道路情報と音楽を。
+about.sanya:
+  en: Music and traffic from Sanya, the tropical tip of Hainan Island.
+  zh: 来自海南岛热带南端三亚的音乐与交通电台。
+  zh-Hant: 來自海南島熱帶南端三亞的音樂與交通電台。
+  ja: 海南島の南の果て、熱帯の三亜から音楽と交通情報を。
 about.rp:
   en: Listener-supported and free of ads since 2000, mixed by people rather than algorithms. Rock, electronica, world music and more flow from one into the next.
   zh: 2000 年起由听众资助、没有广告，歌单由人而不是算法编排。摇滚、电子、世界音乐自然地一首接一首。

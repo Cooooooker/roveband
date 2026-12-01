@@ -13,7 +13,8 @@ import { placeOf } from "../../data/station-text";
 const ALL = "ALL";
 
 /** Countries of the band, in the order the band meets them west to east, then a few more to explore. */
-const CODES = [...new Set([...[...STATIONS].sort((a, b) => a.lon - b.lon).map((s) => s.countryCode), "KR", "BR", "CA", "ES", "IT"])];
+// China first, then the rest of the band west to east.
+const CODES = [...new Set(["CN", "HK", ...[...STATIONS].sort((a, b) => a.lon - b.lon).map((s) => s.countryCode), "KR", "BR", "CA", "ES", "IT"])];
 const countries = () => [{ value: ALL, title: t("world.all") }, ...CODES.map((code) => ({ value: code, title: t(`country.${code}`) }))];
 
 export function World() {
