@@ -1,17 +1,23 @@
 // The world tuner: an orthographic Natural Earth globe, as seen from orbit where the platform draws shaders: a shader
 // sphere (sea, glint, atmosphere), the land on a Canvas, a shader for the light (day and night, twilight, clouds), and
 // the city lights and stations on top. Elsewhere one Canvas draws it all.
-// Drag turns it by longitude and lands on the nearest station; a tap on a city tunes to it; arrows step the band.
+// It turns like a tuning dial. Dragging only looks around: the station under the middle is the cursor (its ring and
+// name, a tick as it changes), and nothing changes what plays. Holding still on it fills a lock ring and tunes it; so
+// does a tap on its name or on a city. Away from the tuned station a signal line runs back to it, whose end turns the
+// globe home. Crowded cities fan out under the cursor. Pinch, double-tap or Control-scroll zooms in.
 import {
   Animated,
   AnimatedValue,
+  batch,
   Canvas,
   type CanvasRenderingContext2D,
   cleanup,
   colorScheme,
+  createAnimatedValue,
   Easing,
   effect,
   PanResponder,
+  platform,
   reduceMotion,
   Shader,
   shadersAvailable,
@@ -36,12 +42,14 @@ import {
   visibleLines,
   wrapLon,
 } from "../../geo/projection";
-import { duration } from "../../ui/motion";
+import { Haptics } from "nsh/mobile";
+import { duration, isPhone } from "../../ui/motion";
 import { capRing, subsolarPoint } from "../../geo/sun";
 import { useMinute } from "../../store/weather";
 import { EARTH_BASE, EARTH_LIGHT, EARTH_LIGHT_STILL } from "./earth";
 import { neighbor } from "./TuningRail";
 import { SPIN_MS, takeSpin } from "./spin";
+import { tuningSound } from "../../store/tuning-sound";
 import { t } from "nsh/i18n";
 
 /** Room around the sphere for the atmosphere's glow. */
@@ -61,7 +69,17 @@ const TWINKLE_MS = 9000;
 const TAP_SLOP = 7;
 const MAX_TILT = 50;
 const MAX_DRAG_TILT = 65;
+/** A throw coasts on for this much of its speed, then stops where it is. */
 const COAST_SECONDS = 0.22;
+/** Holding still this long starts the lock, which then takes `LOCK_MS` to fill. */
+const HOLD_MS = 220;
+const LOCK_MS = 600;
+/** Moving the finger this far (points) while holding starts the hold over. */
+const HOLD_SLOP = 6;
+const DOUBLE_TAP_MS = 320;
+const ZOOM_MAX = 4;
+/** Cities closer than this (points) to the cursor's fan out around it. */
+const CROWD = 22;
 
 const tiltOf = (lat: number) => Math.max(-MAX_TILT, Math.min(MAX_TILT, lat * 0.8));
 
@@ -97,6 +115,25 @@ export function Globe(props: {
   let start: GlobeView = view();
   let touchStart = { x: 0, y: 0 };
   let signals: { x: number; y: number; station: Station }[] = [];
+  /** Looking away from the tuned station: the one under the middle, which a lock or a tap on its name tunes. */
+  const cursor = signal<Station | null>(null);
+  /** The lock ring's fill while holding still on the cursor, 0 to 1. */
+  const lock = signal(0);
+  /** How far in: 1 shows the whole globe. */
+  const zoom = signal(1);
+  const pinchScale = createAnimatedValue(1);
+  let holdTimer: ReturnType<typeof setTimeout> | undefined;
+  let lockFrame = 0;
+  let zoomFrame = 0;
+  let holdFrom = { dx: 0, dy: 0 };
+  let lastTap = 0;
+  let swept = false;
+  let lockedNow = false;
+  /** A finger (or the mouse) is on the globe: the reticle shows. */
+  const touching = signal(false);
+  /** Where the cursor's name and the signal line's end were drawn, for taps. */
+  let cursorLabel: { x: number; y: number; w: number; h: number } | null = null;
+  let homeMark: { x: number; y: number } | null = null;
 
   const stopTween = () => {
     if (frame) cancelAnimationFrame(frame);
@@ -127,14 +164,20 @@ export function Globe(props: {
     frame = requestAnimationFrame(step);
   }
 
-  // Each new station turns the globe to it, from wherever it is.
+  // Each new station turns the globe to it, from wherever it is, and ends any looking around.
   effect(() => {
     const station = props.current;
     untracked(() => {
       const spin = takeSpin();
+      cursor.set(null);
       if (!dragging && !settling) turnTo(station, spin ? SPIN_MS : duration.globe, spin);
       settling = false;
     });
+  });
+  cleanup(() => {
+    stopTween();
+    cancelLock();
+    if (zoomFrame) cancelAnimationFrame(zoomFrame);
   });
 
   const nearest = (lon: number) =>
@@ -144,8 +187,144 @@ export function Globe(props: {
     props.onTune(neighbor(props.band, props.current, direction));
   };
 
-  // 1:1 under the finger: near the middle the land stays under the fingertip.
-  const degreesPerPoint = () => 57.3 / Math.max(60, Math.min(width(), props.maxSize + HALO * 2) / 2 - HALO);
+  // 1:1 under the finger: near the middle the land stays under the fingertip, zoomed in too.
+  const degreesPerPoint = () => 57.3 / (Math.max(60, Math.min(width(), props.maxSize + HALO * 2) / 2 - HALO) * zoom());
+  const radiusOf = (C: number) => (C - HALO) * zoom();
+
+  /** The station closest to the middle of `v` on the sphere: what the reticle points at. */
+  const underOf = (v: GlobeView) => {
+    const c = unit(v.lon, v.lat);
+    let best = props.band[0];
+    let most = -2;
+    for (const s of props.band) {
+      if (!placed(s)) continue;
+      const u = unit(s.lon, s.lat);
+      const dot = c[0] * u[0] + c[1] * u[1] + c[2] * u[2];
+      if (dot > most) {
+        most = dot;
+        best = s;
+      }
+    }
+    return best;
+  };
+
+  /** Looks at `next`: the station under the middle becomes the cursor, with a tick as it changes. */
+  function look(next: GlobeView) {
+    const under = underOf(next);
+    const before = cursor() ?? props.current;
+    batch(() => {
+      view.set(next);
+      cursor.set(under.id === props.current.id ? null : under);
+    });
+    if (under.id !== before.id) {
+      if (isPhone && platform.os !== "web") Haptics.selection();
+      tuningSound.tick();
+    }
+  }
+
+  function cancelLock() {
+    clearTimeout(holdTimer);
+    if (lockFrame) cancelAnimationFrame(lockFrame);
+    lockFrame = 0;
+    if (lock() !== 0) lock.set(0);
+  }
+
+  /** Holding still on the cursor fills the ring; full, it tunes the cursor's station. */
+  function armLock() {
+    cancelLock();
+    holdTimer = setTimeout(() => {
+      const target = cursor();
+      if (!target) return;
+      const began = performance.now();
+      const step = () => {
+        const p = Math.min(1, (performance.now() - began) / LOCK_MS);
+        lock.set(p);
+        if (p < 1) lockFrame = requestAnimationFrame(step);
+        else {
+          lockFrame = 0;
+          lockedNow = true;
+          if (isPhone && platform.os !== "web") Haptics.impact("medium");
+          tuningSound.locked();
+          tuneTo(target);
+        }
+      };
+      lockFrame = requestAnimationFrame(step);
+    }, HOLD_MS);
+  }
+
+  /** Tunes a station the globe offers, snapping onto it. */
+  function tuneTo(station: Station) {
+    cancelLock();
+    cursor.set(null);
+    if (station.id === props.current.id) {
+      turnTo(station);
+      return;
+    }
+    const travel = Math.abs(lonDelta(view().lon, station.lon));
+    turnTo(station, Math.min(720, Math.max(duration.base, duration.base + travel * 4)));
+    settling = true;
+    props.onTune(station);
+  }
+
+  /** Back to the tuned station. */
+  function goHome() {
+    cancelLock();
+    cursor.set(null);
+    turnTo(props.current);
+  }
+
+  /** Zooms to `to` (clamped), over `ms` (at once under reduced motion or for 0). */
+  function zoomTo(to: number, ms: number = duration.base) {
+    if (zoomFrame) cancelAnimationFrame(zoomFrame);
+    zoomFrame = 0;
+    const target = Math.max(1, Math.min(ZOOM_MAX, to));
+    if (!ms || reduceMotion()) {
+      zoom.set(target);
+      return;
+    }
+    const from = zoom();
+    const began = performance.now();
+    const step = () => {
+      const t = Math.min(1, (performance.now() - began) / ms);
+      zoom.set(from + (target - from) * easeOutCubic(t));
+      zoomFrame = t < 1 ? requestAnimationFrame(step) : 0;
+    };
+    zoomFrame = requestAnimationFrame(step);
+  }
+
+  /** A throw coasts on with its speed and stops where it is: looking around never snaps to a station. */
+  function coast(vx: number) {
+    stopTween();
+    const k = degreesPerPoint();
+    const dLon = Math.max(-90, Math.min(90, -vx * COAST_SECONDS * k));
+    if (Math.abs(dLon) < 1 || reduceMotion()) return;
+    const from = view();
+    const ms = Math.min(720, Math.max(duration.base, Math.abs(dLon) * 6));
+    const began = performance.now();
+    const step = () => {
+      const t = Math.min(1, (performance.now() - began) / ms);
+      look({ lon: wrapLon(from.lon + dLon * easeOutCubic(t)), lat: from.lat });
+      frame = t < 1 ? requestAnimationFrame(step) : 0;
+    };
+    frame = requestAnimationFrame(step);
+  }
+
+  function tapAt(x: number, y: number) {
+    const on = (r: { x: number; y: number; w: number; h: number } | null) => r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+    const target = cursor();
+    if (target && on(cursorLabel)) return tuneTo(target);
+    if (homeMark && Math.hypot(homeMark.x - x, homeMark.y - y) < 22) return goHome();
+    const hit = signals
+      .map((s) => ({ ...s, d: Math.hypot(s.x - x, s.y - y) }))
+      .filter((s) => s.d < 18)
+      .sort((a, b) => a.d - b.d)[0];
+    if (hit) return tuneTo(hit.station);
+    const now = performance.now();
+    if (now - lastTap < DOUBLE_TAP_MS) {
+      lastTap = 0;
+      zoomTo(zoom() > 1.05 ? 1 : 2.2);
+    } else lastTap = now;
+  }
 
   const pan = PanResponder.create({
     onStartShouldSetPanResponder: () => true,
@@ -154,38 +333,44 @@ export function Globe(props: {
     onPanResponderGrant: (e) => {
       stopTween();
       dragging = true;
+      swept = false;
       start = view();
       touchStart = { x: e.locationX, y: e.locationY };
+      holdFrom = { dx: 0, dy: 0 };
+      lockedNow = false;
+      touching.set(true);
+      armLock();
     },
     onPanResponderMove: (_, g) => {
+      // After a lock the touch is spent: the globe is turning onto the station.
+      if (lockedNow) return;
       const k = degreesPerPoint();
-      view.set({ lon: wrapLon(start.lon - g.dx * k), lat: Math.max(-MAX_DRAG_TILT, Math.min(MAX_DRAG_TILT, start.lat + g.dy * k)) });
+      if (!swept && (Math.abs(g.dx) > TAP_SLOP || Math.abs(g.dy) > TAP_SLOP)) {
+        swept = true;
+        tuningSound.sweep(true);
+      }
+      look({ lon: wrapLon(start.lon - g.dx * k), lat: Math.max(-MAX_DRAG_TILT, Math.min(MAX_DRAG_TILT, start.lat + g.dy * k)) });
+      if (Math.hypot(g.dx - holdFrom.dx, g.dy - holdFrom.dy) > HOLD_SLOP) {
+        holdFrom = { dx: g.dx, dy: g.dy };
+        armLock();
+      }
     },
     onPanResponderRelease: (_, g) => {
       dragging = false;
-      if (Math.abs(g.dx) < TAP_SLOP && Math.abs(g.dy) < TAP_SLOP) {
-        const hit = signals
-          .map((s) => ({ ...s, d: Math.hypot(s.x - touchStart.x, s.y - touchStart.y) }))
-          .filter((s) => s.d < 16)
-          .sort((a, b) => a.d - b.d)[0];
-        if (hit && hit.station.id !== props.current.id) props.onTune(hit.station);
-        else turnTo(props.current);
-        return;
-      }
-      // A throw coasts on with its speed (points per second) and settles on the nearest station there.
-      const coast = Math.max(-90, Math.min(90, g.vx * COAST_SECONDS * degreesPerPoint()));
-      const target = nearest(wrapLon(view().lon - coast));
-      const travel = Math.abs(lonDelta(view().lon, target.lon));
-      const ms = Math.min(720, Math.max(duration.base, duration.base + travel * 4));
-      turnTo(target, ms);
-      if (target.id !== props.current.id) {
-        settling = true;
-        props.onTune(target);
-      }
+      touching.set(false);
+      tuningSound.sweep(false);
+      // Letting go mid-fill drops the lock; after a lock the touch is done.
+      const locking = lockedNow || lock() > 0;
+      cancelLock();
+      if (locking) return;
+      if (Math.abs(g.dx) < TAP_SLOP && Math.abs(g.dy) < TAP_SLOP) tapAt(touchStart.x, touchStart.y);
+      else coast(g.vx);
     },
     onPanResponderTerminate: () => {
       dragging = false;
-      turnTo(props.current);
+      touching.set(false);
+      tuningSound.sweep(false);
+      cancelLock();
     },
   });
 
@@ -275,7 +460,7 @@ export function Globe(props: {
     const { sunAt } = skyFor(now());
     const s = project(f, sunAt.lon, sunAt.lat);
     const half = side() / 2;
-    const R = Math.max(1, half - HALO);
+    const R = Math.max(1, half - HALO) * zoom();
     return {
       sun: [s.x, s.y, s.z, 0],
       frame: [v.lon * RAD, f.sin0, f.cos0, R / Math.max(1, half)],
@@ -313,7 +498,7 @@ export function Globe(props: {
     const { sunAt } = skyFor(now());
     const sun = project(f, sunAt.lon, sunAt.lat);
     const C = size.width / 2;
-    const R = C - HALO;
+    const R = radiusOf(C);
     if (R <= 10) return;
     const rings = outlines(f);
     const lx = C + sun.x * R * 0.55;
@@ -375,21 +560,98 @@ export function Globe(props: {
     }
     cx.globalAlpha = 1;
 
-    // Stations: a dot per city facing the viewer, named when near the middle.
-    const current = props.current;
+    // Stations: a dot per city facing the viewer, named when near the middle. While dragged, the cursor's station
+    // takes the tuned one's ring and name; its temperature is only known once tuned.
+    const looking = cursor();
+    const current = looking ?? props.current;
+    const tunedNote = looking ? "" : (props.note ?? "");
     const seen = new Set<string>();
-    // The tuned city's label is laid out first, as it will be drawn, so the other names keep clear of it.
     const tp = project(f, current.lon, current.lat);
+
+    // Cities crowded around the cursor fan out on a ring around it, so each can be seen and taken.
+    const fan = new Map<string, { x: number; y: number; from: { x: number; y: number } }>();
+    if ((looking || touching()) && tp.z > 0.05) {
+      const ox = C + tp.x * R;
+      const oy = C + tp.y * R;
+      const crowd = props.band
+        .map((st) => ({ st, p: project(f, st.lon, st.lat) }))
+        .filter(({ p }) => p.z > 0.08 && Math.hypot(C + p.x * R - ox, C + p.y * R - oy) < CROWD)
+        .sort((a, b) => a.st.lon - b.st.lon);
+      if (crowd.length >= 3) {
+        const ring = 20 + crowd.length * 3;
+        crowd.forEach(({ st, p }, i) => {
+          const a = -Math.PI / 2 + (i / crowd.length) * Math.PI * 2;
+          fan.set(st.id, { x: ox + Math.cos(a) * ring, y: oy + Math.sin(a) * ring, from: { x: C + p.x * R, y: C + p.y * R } });
+        });
+      }
+    }
+
+    // Away from the tuned station, a dotted signal line runs back to it along the sphere; its end turns the globe home.
+    homeMark = null;
+    const home = props.current;
+    if (looking && placed(home)) {
+      const v = view();
+      const a = unit(v.lon, v.lat);
+      const b = unit(home.lon, home.lat);
+      const omega = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
+      const steps = Math.max(8, Math.ceil(omega * 40));
+      const line = paint("target");
+      let last: { x: number; y: number } | null = null;
+      let prev: { x: number; y: number } | null = null;
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const w1 = Math.sin((1 - t) * omega) / Math.sin(omega || 1);
+        const w2 = Math.sin(t * omega) / Math.sin(omega || 1);
+        const q = [a[0] * w1 + b[0] * w2, a[1] * w1 + b[1] * w2, a[2] * w1 + b[2] * w2];
+        const lat = Math.asin(Math.max(-1, Math.min(1, q[1]))) / RAD;
+        const lon = Math.atan2(q[0], q[2]) / RAD;
+        const p = project(f, lon, lat);
+        if (p.z <= 0.02) break;
+        prev = last;
+        last = { x: C + p.x * R, y: C + p.y * R };
+        if (i % 2 === 0 && i < steps) {
+          cx.fillStyle = alpha(line, 0.25 + 0.5 * t);
+          cx.beginPath();
+          cx.arc(last.x, last.y, 1.4, 0, Math.PI * 2);
+          cx.fill();
+        }
+      }
+      const hp = project(f, home.lon, home.lat);
+      if (hp.z > 0.05) {
+        homeMark = { x: C + hp.x * R, y: C + hp.y * R };
+        cx.strokeStyle = alpha(line, 0.8);
+        cx.lineWidth = 1.5;
+        cx.beginPath();
+        cx.arc(homeMark.x, homeMark.y, 9, 0, Math.PI * 2);
+        cx.stroke();
+      } else if (last && prev) {
+        // Behind the globe: a chevron at the limb points the way home.
+        homeMark = last;
+        const ang = Math.atan2(last.y - prev.y, last.x - prev.x);
+        cx.strokeStyle = alpha(line, 0.85);
+        cx.lineWidth = 2;
+        cx.lineCap = "round";
+        cx.beginPath();
+        cx.moveTo(last.x + Math.cos(ang + 2.5) * 7, last.y + Math.sin(ang + 2.5) * 7);
+        cx.lineTo(last.x, last.y);
+        cx.lineTo(last.x + Math.cos(ang - 2.5) * 7, last.y + Math.sin(ang - 2.5) * 7);
+        cx.stroke();
+      }
+    }
+
+    // The tuned city's label (the cursor's, while looking) is laid out first, so the other names keep clear of it.
     const tuned = (() => {
       if (!placed(current) || tp.z <= 0.05) return null;
-      const x = C + tp.x * R;
-      const y = C + tp.y * R;
+      const spot = fan.get(current.id);
+      const x = spot ? spot.x : C + tp.x * R;
+      const y = spot ? spot.y : C + tp.y * R;
       cx.font = "600 12px system-ui";
-      const note = props.note ?? "";
+      const note = tunedNote;
       const nameWidth = cx.measureText(current.city).width;
       const noteWidth = note ? cx.measureText(note).width : 0;
       const glyph = 12;
-      const total = nameWidth + 6 + glyph + (note ? 4 + noteWidth : 0);
+      // The cursor's name ends in a play mark: a tap on it tunes.
+      const total = nameWidth + 6 + glyph + (note ? 4 + noteWidth : 0) + (looking ? 14 : 0);
       const toLeft = x > C + R * 0.35;
       const left = toLeft ? x - 44 - total : x + 44;
       return { x, y, note, nameWidth, glyph, toLeft, left, baseline: y - 30, total };
@@ -411,8 +673,17 @@ export function Globe(props: {
       seen.add(key);
       const p = project(f, station.lon, station.lat);
       if (p.z < 0.08) continue;
-      const x = C + p.x * R;
-      const y = C + p.y * R;
+      const spot = fan.get(station.id);
+      const x = spot ? spot.x : C + p.x * R;
+      const y = spot ? spot.y : C + p.y * R;
+      if (spot) {
+        cx.strokeStyle = alpha(paint("label"), 0.35);
+        cx.lineWidth = 1;
+        cx.beginPath();
+        cx.moveTo(spot.from.x, spot.from.y);
+        cx.lineTo(x, y);
+        cx.stroke();
+      }
       found.push({ x, y, station });
       // A station in the dark keeps a faint glow, as a lit city does.
       const dark = Math.cos(station.lat * RAD) * Math.cos(sunAt.lat * RAD) * Math.cos((station.lon - sunAt.lon) * RAD) + Math.sin(station.lat * RAD) * Math.sin(sunAt.lat * RAD) < -0.1;
@@ -428,7 +699,7 @@ export function Globe(props: {
       cx.fill();
       const isCurrentCity = station.lon === current.lon && station.lat === current.lat;
       const labelWidth = cx.measureText(station.city).width;
-      if (!isCurrentCity && p.z > 0.55 && free(x + 5, y - 16, labelWidth + 4, 14)) {
+      if (!isCurrentCity && (p.z > 0.55 || spot) && free(x + 5, y - 16, labelWidth + 4, 14)) {
         taken.push([x + 5, y - 16, labelWidth + 4, 14]);
         cx.fillStyle = paint("label");
         cx.globalAlpha = Math.min(1, (p.z - 0.55) * 4);
@@ -490,12 +761,48 @@ export function Globe(props: {
         cx.fill();
       }
       if (note) cx.fillText(note, gx + glyph / 2 + 4, baseline);
+      if (looking) {
+        const px = gx + glyph / 2 + 6;
+        cx.beginPath();
+        cx.moveTo(px, baseline - 9);
+        cx.lineTo(px + 8, baseline - 4.5);
+        cx.lineTo(px, baseline);
+        cx.closePath();
+        cx.fill();
+      }
+      cursorLabel = looking ? { x: Math.min(left, toLeft ? x - 64 : x) - 6, y: baseline - 18, w: tuned.total + 70, h: 30 } : null;
+      // Holding still fills the lock ring around the cursor.
+      const filled = lock();
+      if (looking && filled > 0) {
+        cx.strokeStyle = target;
+        cx.lineWidth = 2.5;
+        cx.lineCap = "round";
+        cx.beginPath();
+        cx.arc(x, y, 19, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * filled);
+        cx.stroke();
+      }
+    } else cursorLabel = null;
+
+    // While looking around, a reticle marks the middle the cursor follows.
+    if (looking || touching()) {
+      cx.strokeStyle = alpha(paint("label"), 0.7);
+      cx.lineWidth = 1.2;
+      cx.lineCap = "round";
+      cx.beginPath();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        cx.moveTo(C + dx * 5, C + dy * 5);
+        cx.lineTo(C + dx * 10, C + dy * 10);
+      }
+      cx.stroke();
     }
   };
 
+  /** A point of the sphere as a unit vector (x east at longitude 90, y north, z at longitude 0). */
+  const unit = (lon: number, lat: number) => [Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD), Math.cos(lat * RAD) * Math.cos(lon * RAD)];
+
   const drawMarks = (cx: CanvasRenderingContext2D, size: { width: number; height: number }) => {
     const C = size.width / 2;
-    const R = C - HALO;
+    const R = radiusOf(C);
     if (R > 10) marks(cx, C, R, frameOf(view()), markColor);
   };
 
@@ -509,7 +816,7 @@ export function Globe(props: {
     const sun = project(frameOf(v), sunAt.lon, sunAt.lat);
     const W = size.width;
     const C = W / 2;
-    const R = C - HALO;
+    const R = radiusOf(C);
     if (R <= 10) return;
     const f = frameOf(v);
     const ocean = c("ocean");
@@ -694,15 +1001,50 @@ export function Globe(props: {
         accessibilityActions={[
           { name: "increment", label: t("tuner.nextChannel") },
           { name: "decrement", label: t("tuner.prevChannel") },
+          { name: "magnify", label: t("tuner.zoom") },
         ]}
-        onAccessibilityAction={(e) => stepBand(e.actionName === "increment" ? 1 : -1)}
+        onAccessibilityAction={(e) => {
+          if (e.actionName === "magnify") zoomTo(zoom() > 1.05 ? 1 : 2.2);
+          else stepBand(e.actionName === "increment" ? 1 : -1);
+        }}
         onKeyDown={(e) => {
+          const looking = cursor();
           if (e.key === "ArrowRight") stepBand(1);
           else if (e.key === "ArrowLeft") stepBand(-1);
+          else if (e.key === "+" || e.key === "=") zoomTo(zoom() * 1.5);
+          else if (e.key === "-") zoomTo(zoom() / 1.5);
+          else if (e.key === "Enter" && looking) tuneTo(looking);
+          else if (e.key === "Escape" && looking) goHome();
         }}
-        class="rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+        // A touchpad scroll looks around; with Control (or a touchpad pinch) it zooms.
+        onWheel={(e) => {
+          if (e.modifiers.control) return zoomTo(zoom() * Math.exp(-e.delta.y * 0.01), 0);
+          const k = degreesPerPoint() * (e.deltaMode === "lines" ? 12 : 1);
+          stopTween();
+          const v = view();
+          look({ lon: wrapLon(v.lon + e.delta.x * k), lat: Math.max(-MAX_DRAG_TILT, Math.min(MAX_DRAG_TILT, v.lat - e.delta.y * k)) });
+        }}
+        onPinch={(e) => zoomTo(zoom() * (1 + e.delta), 0)}
+        // Fingers pinching a touchscreen scale the view natively; letting go draws it afresh at the new zoom.
+        pinch={{ scale: pinchScale }}
+        onPinchEnd={(e) => {
+          zoomTo(zoom() * e.scale, 0);
+          pinchScale.set(1);
+        }}
+        class="overflow-hidden rounded-full focus-visible:ring-2 focus-visible:ring-ring"
         style={{ width: side(), height: side() }}
       >
+        <View
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            right: 0,
+            bottom: 0,
+            pointerEvents: "none",
+            transform: [{ scale: pinchScale.interpolate({ inputRange: [1 / ZOOM_MAX, ZOOM_MAX], outputRange: [1 / ZOOM_MAX, ZOOM_MAX], extrapolate: "clamp" }) }],
+          }}
+        >
         <If when={shadersAvailable()} else={<Canvas style={layer} draw={drawFlat} />}>
           <If when={orbital()} else={<Canvas style={layer} draw={drawAtlasBase} />}>
             <Shader source={EARTH_BASE} uniforms={earth()} accessibilityElementsHidden style={layer} />
@@ -716,6 +1058,7 @@ export function Globe(props: {
           />
           <Canvas style={layer} draw={drawMarks} />
         </If>
+        </View>
       </View>
     </View>
   );

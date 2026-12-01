@@ -256,6 +256,11 @@ tuner.prevChannel:
   zh: 上一个频道
   zh-Hant: 上一個頻道
   ja: 前のチャンネル
+tuner.zoom:
+  en: Zoom in or out
+  zh: 放大或缩小
+  zh-Hant: 放大或縮小
+  ja: 拡大・縮小
 tuner.nextChannel:
   en: Next channel
   zh: 下一个频道
@@ -737,6 +742,11 @@ settings.appearance:
   zh: 外观
   zh-Hant: 外觀
   ja: 外観
+settings.tuningSounds:
+  en: Tuning sounds
+  zh: 调台音效
+  zh-Hant: 調台音效
+  ja: チューニング音
 settings.language:
   en: Language
   zh: 语言

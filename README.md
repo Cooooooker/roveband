@@ -50,8 +50,10 @@ updates from [roveband-updates](https://github.com/Cooooooker/roveband-updates),
 - **Globe tuner.** Natural Earth 1:50m coastlines, projected orthographically at ~60 fps. In dark mode it is the
   Earth seen from orbit: GPU shaders light the sea and its glint, draw the atmosphere, clouds that turn with the
   globe, and night and the twilights pixel by pixel where the real sun puts them now. Light mode keeps a paper atlas
-  under the same light. City lights twinkle on the night side. Drag follows the finger 1:1 in longitude and tilt; a
-  throw coasts and settles on the nearest station; arrow keys and screen readers step through the band.
+  under the same light. City lights twinkle on the night side. It turns like a tuning dial: dragging only looks around while a
+  reticle names the station under the middle (a click and a tick as it changes), holding still on it locks it in,
+  a tap on its name or a city tunes too, and a dotted signal line leads back to what plays. Crowded cities fan out
+  under the cursor; pinch, double-tap or Control-scroll zooms in. Arrow keys and screen readers step through the band.
 - **Shuffle knob.** A tuning knob drawn from the app icon's arcs: turn it and the globe makes one extra lap before it
   decelerates onto a random city.
 - **Real stations.** 37 curated HTTPS streams across six continents, 16 of them in China (Hong Kong, China among them), plus

@@ -74,8 +74,13 @@ weather sky's fade and some press transitions are not yet guarded.
 | All | Favorite toggled | Heart glyph fills (tone swap) + toast slides up 8pt and fades, leaves scaling to 0.95 | macOS, iOS, Android |
 | Discover | Globe turns to a tuned station | JS tween of the view centre, `globe` 480ms, ease-out cubic | macOS, iOS, Android |
 | Discover | Drag the globe | 1:1 under the finger (57.3/R °/pt), longitude and tilt (±65°); no easing while held | iOS (held drag screenshot), macOS 59 fps |
-| Discover | Release a drag | Coasts with the gesture's velocity (0.22s worth, ≤90°) and settles on the nearest station, 240–720ms by distance | iOS, Android, macOS |
-| Discover | Tap a city | Tunes it; globe turns as above | headless |
+| Discover | Looking around (drag) | A reticle marks the middle; the station nearest it on the sphere is the cursor (its ring and name with a play mark), a selection haptic and a soft click as it changes; a dotted signal line runs back to the tuned station, a ring at its end or a chevron at the limb when it is behind | iOS |
+| Discover | Release a drag | Coasts with the gesture's velocity (0.22s worth, ≤90°, ease-out) and stops where it is: nothing is tuned | iOS |
+| Discover | Hold still on the cursor | After 220ms a lock ring fills around it (600ms, JS-drawn), then a medium impact, a clunk, and the globe snaps onto the station it tunes | iOS (screenshots) |
+| Discover | Crowded cities | Three or more stations within 22pt of the cursor fan out on a ring around it, each with a leader to its place | iOS |
+| Discover | Zoom | Pinch scales the view natively and redraws at the new zoom on release; double-tap toggles 1× / 2.2× (`base`, ease-out); Control-scroll and touchpad pinch zoom live; the globe is clipped to its circle | iOS (double-tap screenshot) |
+| Discover | Tuning sounds | While a finger sweeps with a station playing, the station dips to 35% under generated shortwave static; off in Settings | — |
+| Discover | Tap a city, or the cursor's name | Tunes it; the globe snaps onto it; the signal line's end turns home; a double-tap elsewhere zooms | headless |
 | World | Swipe between countries | Native paging scroll, a page per country (only the page in view and its neighbors are made); the pills follow and scroll the selected one to the middle (animated `scrollTo`, still under reduced motion) | iOS |
 | Lists | A station row opens its details | Bottom sheet on phones, right-side sheet on the desktop, sliding with the platform's sheet motion; the row's play button plays at once | iOS |
 | Pages (phone) | The mini player rests as a disc; a tap opens the row, which folds again when a page scrolls or the section changes | `LayoutAnimation` (slow, ease-in-out) between the row and a 56-point disc at its right edge; the row and the disc cross-fade on one native value (base); the cover turns like a record only while sound plays (12 s linear loop) and stops where it is on a pause, inside a ring that pulses amber while it waits for sound, rests sage on air and shows red on a failure; instant under reduced motion | iOS |

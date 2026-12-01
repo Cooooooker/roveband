@@ -1,6 +1,6 @@
 // Value controls: slider, select, segmented choice, filter chips and the search field.
 import { effect, type InputRef, reduceMotion, Scroll, type ScrollRef, Text, untracked, View } from "nsh";
-import { Input, Radio, RadioGroup, Select as BaseSelect, Slider as BaseSlider, Toggle, ToggleGroup } from "nsh/base";
+import { Input, Radio, RadioGroup, Select as BaseSelect, Slider as BaseSlider, Switch as BaseSwitch, Toggle, ToggleGroup } from "nsh/base";
 import { Icon, type IconName } from "./Icon";
 import { isPhone, reach, touch } from "./motion";
 import { t } from "nsh/i18n";
@@ -35,6 +35,22 @@ export function Slider(props: {
         thumbClass={`size-3.5 rounded-full bg-primary border-2 ${instrument() ? "border-instrument" : "border-background"} transition-transform duration-150 hover:scale-110 active:scale-125 ${FOCUS}`}
       />
     </View>
+  );
+}
+
+/** An on / off switch: a track that fills with the primary color, its thumb sliding across. */
+export function Switch(props: { checked: boolean; onChange: (checked: boolean) => void; label: string; testID?: string }) {
+  return (
+    <BaseSwitch
+      checked={props.checked}
+      onChange={({ checked }) => props.onChange(checked)}
+      accessibilityLabel={props.label}
+      testID={props.testID}
+      hitSlop={isPhone ? reach(31) : undefined}
+      class={`rounded-full ${FOCUS}`}
+      trackClass="h-[31px] w-[51px] justify-center rounded-full bg-raised-2 px-[2px] transition-colors duration-200 checked:bg-primary"
+      thumbClass="size-[27px] rounded-full bg-segment-thumb shadow-sm transition-transform duration-200 checked:translate-x-[20px]"
+    />
   );
 }
 

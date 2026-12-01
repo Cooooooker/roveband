@@ -25,6 +25,17 @@ test("dragging the rail turns it like a dial, a station per slot", async () => {
   await app.waitFor("Berlin");
 });
 
+test("turning the globe only looks around; holding still on the city under the middle tunes it", async () => {
+  const app = await open("./App.tsx", ZH);
+  await app.waitFor("id:globe");
+  expect(app.texts()).toContain("Paris");
+  await app.drag("id:globe", { x: -90, y: 0 });
+  await new Promise((r) => setTimeout(r, 900));
+  expect(app.texts()).toContain("Paris");
+  await app.drag("id:globe", { x: 0, y: 0 }, { hold: 1200 });
+  await app.waitUntil(() => !app.texts().includes("Paris"));
+});
+
 test("tuning while paused only selects; playing opens the stream and keeps playing across tuning", async () => {
   const app = await open("./App.tsx", ZH);
   await app.waitFor("id:globe");

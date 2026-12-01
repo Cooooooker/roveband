@@ -1,4 +1,5 @@
 // Settings: appearance and language, updates, and the app, the code and the runtime it runs.
+import { setTuningSounds, tuningSoundsOn } from "../../store/tuning-sound";
 import { appInfo, type JSX, platform, Scroll, signal, Text, View } from "nsh";
 import RELEASE_NOTES from "../../../release-notes.json";
 import { type Appearance, currentAppearance, setAppearance } from "../../store/library";
@@ -13,7 +14,7 @@ import {
   updateState,
 } from "../../store/updates";
 import { Button } from "../../ui/Button";
-import { Segmented, Select } from "../../ui/Controls";
+import { Segmented, Select, Switch } from "../../ui/Controls";
 import { isPhone } from "../../ui/motion";
 import { Caption, Group, Mono, NavRow, ProgressBar, Row } from "../../ui/Surfaces";
 import { LanguageSheet } from "./LanguageSheet";
@@ -174,12 +175,16 @@ export function Settings() {
                   <Row
                     title={t("settings.language")}
                     trailing={<Select value={currentLanguage()} items={languageChoices()} onChange={(v) => setLanguage(v as Language)} label={t("settings.language")} testID="language" />}
-                    last
                   />
                 }
               >
-                <NavRow title={t("settings.language")} value={languageLabel()} onPress={() => languageSheet.set(true)} last testID="language" />
+                <NavRow title={t("settings.language")} value={languageLabel()} onPress={() => languageSheet.set(true)} testID="language" />
               </If>
+              <Row
+                title={t("settings.tuningSounds")}
+                trailing={<Switch checked={tuningSoundsOn()} onChange={setTuningSounds} label={t("settings.tuningSounds")} testID="tuning-sounds" />}
+                last
+              />
             </Group>
           </Section>
 
