@@ -43,7 +43,7 @@ import {
   wrapLon,
 } from "../../geo/projection";
 import { Haptics } from "nsh/mobile";
-import { duration, isPhone } from "../../ui/motion";
+import { duration, isPhone, unseen } from "../../ui/motion";
 import { capRing, subsolarPoint } from "../../geo/sun";
 import { useMinute } from "../../store/weather";
 import { EARTH_BASE, EARTH_LIGHT, EARTH_LIGHT_STILL } from "./earth";
@@ -412,7 +412,7 @@ export function Globe(props: {
   // Large cities glow steadily, small towns flicker faster and deeper.
   const twinkle = new AnimatedValue(0);
   effect(() => {
-    if (reduceMotion()) return;
+    if (reduceMotion() || unseen()) return;
     const loop = Animated.loop(Animated.timing(twinkle, { toValue: 1, duration: TWINKLE_MS, easing: Easing.linear }));
     loop.start();
     cleanup(() => loop.stop());
@@ -1052,6 +1052,7 @@ export function Globe(props: {
           <Shader
             source={reduceMotion() ? EARTH_LIGHT_STILL : EARTH_LIGHT}
             uniforms={earth()}
+            paused={unseen()}
             accessibilityElementsHidden
             style={layer}
           />

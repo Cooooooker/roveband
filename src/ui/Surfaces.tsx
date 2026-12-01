@@ -2,7 +2,7 @@
 import { Animated, cleanup, createAnimatedValue, effect, reduceMotion, Text, View, type JSX } from "nsh";
 import { Button as BaseButton, Progress } from "nsh/base";
 import { Icon, type IconName } from "./Icon";
-import { easing, isPhone, motionBeat } from "./motion";
+import { easing, isPhone, motionBeat, unseen } from "./motion";
 
 /** The small uppercase label over a group: BROWSE BY COUNTRY, APP. */
 export function Caption(props: { children: string }) {
@@ -122,7 +122,7 @@ export function LiveMark(props: { state: LiveState; label: string; tone?: "defau
   const glow = createAnimatedValue(1);
   effect(() => {
     const beat = props.state === "on" ? motionBeat.onAir : props.state === "wait" ? motionBeat.waiting : 0;
-    if (!beat || reduceMotion()) {
+    if (!beat || reduceMotion() || unseen()) {
       glow.set(1);
       return;
     }

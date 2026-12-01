@@ -3,7 +3,7 @@
 import { AnimatedValue, Canvas, type CanvasRenderingContext2D, cleanup, effect, Easing, reduceMotion, token, View } from "nsh";
 import { BAND_COUNT, heardBands, heardLevels, streamFormat } from "../../store/tap";
 import { isOnAir } from "../../store/player";
-import { duration } from "../../ui/motion";
+import { duration, unseen } from "../../ui/motion";
 import { SpectrumDynamics } from "./spectrum-dynamics";
 
 const FRAME_MS = 33;
@@ -41,6 +41,8 @@ export function Spectrum(props: { height: number; testID?: string }) {
       for (const b of bars) b.timing(0, { duration: duration.slow, easing: Easing.out(Easing.cubic) });
       return;
     }
+    // The tap stops behind the app too, so there is nothing to draw until it comes back.
+    if (unseen()) return;
     let frame = 0;
     const loop = (time: number) => {
       if (time - lastTick >= FRAME_MS - 2) {

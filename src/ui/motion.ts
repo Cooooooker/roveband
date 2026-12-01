@@ -1,5 +1,5 @@
 // Motion tokens: every duration, curve and distance in the app comes from here.
-import { Easing, platform } from "nsh";
+import { Easing, lifecycle, platform } from "nsh";
 
 export const duration = {
   instant: 120,
@@ -25,6 +25,9 @@ export const scale = { press: 0.97, pressIcon: 0.95, enter: 0.96 } as const;
 export const motionBeat = { onAir: 900, waiting: 700, ring: 1100 } as const;
 /** One turn of the folded player's record while it plays (ms). */
 export const recordTurn = 12000;
+
+/** Nothing on screen shows the app (it plays on in the background): loops and live shaders rest, as no one sees them. */
+export const unseen = () => lifecycle() === "background";
 
 /** Touch targets: 44pt on iOS, 48dp on Android, compact pointer controls elsewhere. */
 export const touch = platform.select({ ios: 44, android: 48, default: 36 }) as number;

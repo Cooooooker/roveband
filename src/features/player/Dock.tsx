@@ -9,7 +9,7 @@ import { go, setPlayerSheetOpen } from "../../store/nav";
 import { currentStation, isOnAir, isPlaying, playState, togglePlay, tune } from "../../store/player";
 import { IconButton, PlayButton } from "../../ui/Button";
 import { Slider } from "../../ui/Controls";
-import { duration, easing, isPhone, motionBeat, recordTurn, touch } from "../../ui/motion";
+import { duration, easing, isPhone, motionBeat, recordTurn, touch, unseen } from "../../ui/motion";
 import { StationArt } from "../stations/StationArt";
 import { neighbor } from "../tuner/TuningRail";
 import { isConnecting, StatusMark, statusLabel } from "./parts";
@@ -84,7 +84,7 @@ function Disc(props: { onPress: () => void }) {
   let rested = 0;
   const breath = createAnimatedValue(0);
   effect(() => {
-    if (!isOnAir() || reduceMotion()) return;
+    if (!isOnAir() || reduceMotion() || unseen()) return;
     const loop = Animated.loop(Animated.timing(turn, { toValue: 1, duration: recordTurn, easing: Easing.linear }));
     loop.start();
     cleanup(() => {
@@ -98,7 +98,7 @@ function Disc(props: { onPress: () => void }) {
   });
   effect(() => {
     const waiting = playState() === "waiting";
-    if (!waiting || reduceMotion()) {
+    if (!waiting || reduceMotion() || unseen()) {
       breath.set(waiting ? 0.7 : 0);
       return;
     }

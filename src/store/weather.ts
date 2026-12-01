@@ -1,6 +1,6 @@
 // The sky and the clock where a station is: Open-Meteo (https://open-meteo.com, no key) asked with the station's
 // coordinates, never the listener's. One answer also carries the place's time zone offset.
-import { cleanup, effect, signal } from "nsh";
+import { cleanup, effect, lifecycle, signal } from "nsh";
 import type { Station } from "../data/stations";
 import type { IconName } from "../ui/Icon";
 
@@ -139,6 +139,8 @@ export function useWeather(station: () => Station): () => Weather | null {
       value.set(null);
       return;
     }
+    // Nothing shows the weather behind the app: it is asked again on the way back (the cache spares a fresh one).
+    if (lifecycle() === "background") return;
     let live = true;
     const refresh = () =>
       weatherAt(s.lat, s.lon).then((w) => {
@@ -162,12 +164,22 @@ function tick() {
   minute.set(Date.now());
   timer = setTimeout(tick, 60000 - (Date.now() % 60000) + 50);
 }
+function stopClock() {
+  clearTimeout(timer);
+  timer = undefined;
+}
+// Behind the app the clock stops, so the globe's sun and the clocks are not drawn again for no one; it catches up
+// on the way back.
+effect(() => {
+  if (lifecycle() === "background") stopClock();
+  else if (readers && !timer) tick();
+});
 
 /** The time now in ms, moving on with each minute while the calling component lives. */
 export function useMinute(): () => number {
-  if (readers++ === 0) tick();
+  if (readers++ === 0 && lifecycle() !== "background") tick();
   cleanup(() => {
-    if (--readers === 0) clearTimeout(timer);
+    if (--readers === 0) stopClock();
   });
   return () => minute();
 }

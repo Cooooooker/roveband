@@ -20,7 +20,7 @@ import {
 } from "nsh";
 import type { Station } from "../../data/stations";
 import { useWeather, type Weather } from "../../store/weather";
-import { duration } from "../../ui/motion";
+import { duration, unseen } from "../../ui/motion";
 
 /** Scene kinds, as the shader reads them. */
 const KIND = { day: 0, night: 1, cloudy: 2, fog: 3, rain: 4, snow: 5, storm: 6 } as const;
@@ -234,7 +234,7 @@ function SkyCanvas(props: { weather: Weather; seed: number }) {
   const slow = new AnimatedValue(0);
   const flash = new AnimatedValue(0);
   effect(() => {
-    if (reduceMotion()) return;
+    if (reduceMotion() || unseen()) return;
     const loops = [
       Animated.loop(Animated.timing(fast, { toValue: 1, duration: RAIN_LOOP_MS, easing: Easing.linear })),
       Animated.loop(Animated.timing(slow, { toValue: 1, duration: SLOW_LOOP_MS, easing: Easing.linear })),
@@ -244,7 +244,7 @@ function SkyCanvas(props: { weather: Weather; seed: number }) {
   });
   // Lightning now and then: a quick flash that fades.
   effect(() => {
-    if (sceneOf(props.weather).kind !== KIND.storm || reduceMotion()) return;
+    if (sceneOf(props.weather).kind !== KIND.storm || reduceMotion() || unseen()) return;
     let timer: ReturnType<typeof setTimeout>;
     const strike = () => {
       flash.keyframes([0, 0.35, 0.1, 0.28, 0], { duration: 700 });
@@ -477,7 +477,7 @@ export function WeatherSky(props: { station: Station; style?: ViewStyle }) {
             </View>
           }
         >
-          <Shader source={moving() ? MOVING : STILL} uniforms={uniforms()} accessibilityElementsHidden style={box} />
+          <Shader source={moving() ? MOVING : STILL} uniforms={uniforms()} paused={unseen()} accessibilityElementsHidden style={box} />
         </If>
       )}
     </If>

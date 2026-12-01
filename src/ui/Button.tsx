@@ -2,7 +2,7 @@
 import { Animated, cleanup, createAnimatedValue, createMotion, Easing, effect, reduceMotion, Text, View } from "nsh";
 import { Button as BaseButton, Tooltip } from "nsh/base";
 import { Icon, type IconName, type IconSize, type IconTone } from "./Icon";
-import { duration, easing, isPhone, motionBeat, reach, touch } from "./motion";
+import { duration, easing, isPhone, motionBeat, reach, touch, unseen } from "./motion";
 import { t } from "nsh/i18n";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "outline" | "instrument";
@@ -68,7 +68,7 @@ export function Button(props: {
 function Spinner(props: { tone: IconTone }) {
   const turn = createAnimatedValue(0);
   effect(() => {
-    if (reduceMotion()) return;
+    if (reduceMotion() || unseen()) return;
     const loop = Animated.loop(Animated.timing(turn, { toValue: 1, duration: 900, easing: Easing.linear }));
     loop.start();
     cleanup(() => loop.stop());
@@ -171,7 +171,7 @@ export function PlayButton(props: {
 
   const breath = createAnimatedValue(0);
   effect(() => {
-    if (!props.connecting || reduceMotion()) {
+    if (!props.connecting || reduceMotion() || unseen()) {
       breath.set(props.connecting ? 0.6 : 0);
       return;
     }
