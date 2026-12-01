@@ -46,11 +46,15 @@ import { Haptics } from "nsh/mobile";
 import { duration, isPhone, loopRate, unseen } from "../../ui/motion";
 import { capRing, subsolarPoint } from "../../geo/sun";
 import { useMinute } from "../../store/weather";
+import { isPlayerSheetOpen } from "../../store/nav";
 import { EARTH_BASE, EARTH_LIGHT, EARTH_LIGHT_STILL } from "./earth";
 import { neighbor } from "./TuningRail";
 import { SPIN_MS, takeSpin } from "./spin";
 import { tuningSound } from "../../store/tuning-sound";
 import { t } from "nsh/i18n";
+
+/** Nothing shows the tuner: the app is in the background, or the phone's player sheet covers the page. */
+const resting = () => unseen() || isPlayerSheetOpen();
 
 /** Room around the sphere for the atmosphere's glow. */
 const HALO = 16;
@@ -412,7 +416,7 @@ export function Globe(props: {
   // Large cities glow steadily, small towns flicker faster and deeper.
   const twinkle = new AnimatedValue(0);
   effect(() => {
-    if (reduceMotion() || unseen()) return;
+    if (reduceMotion() || resting()) return;
     const loop = Animated.loop(Animated.timing(twinkle, { toValue: 1, duration: TWINKLE_MS, easing: Easing.linear, frameRate: loopRate.twinkle }));
     loop.start();
     cleanup(() => loop.stop());
@@ -421,7 +425,7 @@ export function Globe(props: {
   // the same as on every frame, and the light shader draws once a second instead of at the display's rate.
   const cloudClock = createAnimatedValue(performance.now() / 1000);
   effect(() => {
-    if (reduceMotion() || unseen()) return;
+    if (reduceMotion() || resting()) return;
     const id = setInterval(() => cloudClock.set(performance.now() / 1000), 1000);
     cleanup(() => clearInterval(id));
   });
