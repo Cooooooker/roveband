@@ -1,6 +1,6 @@
 // The mini player at the foot of pages other than the tuner: the station, play, and on the desktop volume. On a phone
-// it folds into a disc while the page scrolls: the station's cover turning like a record only while sound plays, an
-// amber ring pulsing while it waits for sound, a red one when it failed; a tap on the disc opens the player.
+// it rests as a disc: the station's cover turning like a record only while sound plays, an amber ring pulsing while it
+// waits for sound, a red one when it failed; a tap on the disc opens the full row.
 import { Animated, cleanup, createAnimatedValue, Easing, effect, reduceMotion, Text, untracked, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { tuningBand } from "../../store/band";
@@ -21,7 +21,7 @@ import { countryOf } from "../../data/station-text";
 const COVER = 46;
 const RING = 52;
 
-export function Dock(props: { folded?: boolean }) {
+export function Dock(props: { folded?: boolean; onExpand?: () => void }) {
   const s = () => currentStation();
   const open = () => (isPhone ? setPlayerSheetOpen(true) : go("player"));
   // 0 open, 1 folded: the row fades out as the disc fades in, natively, while the frame around them shrinks.
@@ -66,7 +66,7 @@ export function Dock(props: { folded?: boolean }) {
       </View>
       <If when={props.folded}>
         <View class="absolute inset-0 items-center justify-center" style={{ opacity: fold.interpolate({ inputRange: [0.3, 1], outputRange: [0, 1] }) }}>
-          <Disc onPress={open} />
+          <Disc onPress={props.onExpand ?? open} />
         </View>
       </If>
     </View>
@@ -115,7 +115,7 @@ function Disc(props: { onPress: () => void }) {
   return (
     <BaseButton
       onPress={props.onPress}
-      accessibilityLabel={`${t("player.open", { name: currentStation().name })}, ${statusLabel()}`}
+      accessibilityLabel={`${t("player.expandDock", { name: currentStation().name })}, ${statusLabel()}`}
       class="items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring"
       style={{ width: RING, height: RING }}
       testID="dock-disc"

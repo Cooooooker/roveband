@@ -361,15 +361,20 @@ export function MobileShell() {
   BackHandler.on("press", () => {
     if (currentSection() !== "discover") go("discover");
   });
-  // While a page scrolls the mini player folds into a disc, and opens again once it rests.
-  const folded = signal(false);
+  // The mini player rests as a disc out of the way; a tap on it opens the full row, which folds again as soon as a
+  // page scrolls or the section changes.
+  const folded = signal(true);
+  const setFolded = (fold: boolean) => {
+    if (fold === folded()) return;
+    LayoutAnimation.configureNext(LayoutAnimation.create(reduceMotion() ? 0 : duration.slow, "easeInEaseOut"));
+    folded.set(fold);
+  };
   effect(() => {
-    const fold = isScrolling();
-    untracked(() => {
-      if (fold === folded()) return;
-      LayoutAnimation.configureNext(LayoutAnimation.create(reduceMotion() ? 0 : duration.slow, "easeInEaseOut"));
-      folded.set(fold);
-    });
+    if (isScrolling()) untracked(() => setFolded(true));
+  });
+  effect(() => {
+    currentSection();
+    untracked(() => setFolded(true));
   });
   return (
     <View class="flex-1 bg-background" style={{ paddingTop: safeArea().top }} onLayout={({ bounds }) => setScreenHeight(bounds.size.height)}>
@@ -392,7 +397,7 @@ export function MobileShell() {
             backgroundColor: platform.os === "ios" ? undefined : String(token("glass")),
           }}
         >
-          <Dock folded={folded()} />
+          <Dock folded={folded()} onExpand={() => setFolded(false)} />
         </View>
       </If>
       <TabBar />
