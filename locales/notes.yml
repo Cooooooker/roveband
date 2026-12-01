@@ -98,3 +98,8 @@ notes.1.1.17:
   zh: 配合新安装包，漫频可以在后台和锁屏时继续播放，锁屏和控制中心可以控制；来电结束后自动恢复，拔掉耳机会暂停。
   zh-Hant: 配合新安裝包，漫頻可以在背景和鎖定畫面時繼續播放，鎖定畫面和控制中心可以控制；來電結束後自動恢復，拔掉耳機會暫停。
   ja: 新しいインストーラーと組み合わせると、Roveband はバックグラウンドやロック中も再生を続け、ロック画面とコントロールセンターから操作できます。通話が終わると再開し、ヘッドフォンを抜くと一時停止します。
+notes.1.1.18:
+  en: "Roveband shows up on the lock screen, in Control Center and in Android's notifications only once you start playing, which also fixes a crash at launch on Android."
+  zh: 开始播放后，漫频才会出现在锁屏、控制中心和 Android 通知栏，同时修复了 Android 上启动即闪退的问题。
+  zh-Hant: 開始播放後，漫頻才會出現在鎖定畫面、控制中心和 Android 通知欄，同時修正了 Android 上啟動即閃退的問題。
+  ja: Roveband がロック画面、コントロールセンター、Android の通知に表示されるのは再生を始めてからになり、Android で起動時に落ちる問題も直りました。
