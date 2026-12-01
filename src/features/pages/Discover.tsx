@@ -8,7 +8,7 @@ import { Button } from "../../ui/Button";
 import { isPhone } from "../../ui/motion";
 import { Empty, SectionLine } from "../../ui/Surfaces";
 import { CompactReceiver, Receiver } from "../player/Receiver";
-import { useInsets } from "../shell/insets";
+import { phoneGlobeSize, screenHeight, useInsets } from "../shell/insets";
 import { UpdateBar } from "../shell/UpdateReady";
 import { StationList } from "../stations/StationList";
 import { TunerPanel } from "../tuner/TunerPanel";
@@ -85,7 +85,10 @@ export function Discover() {
           }
         >
           <View class="gap-3">
-            <TunerPanel globeSize={360} />
+            {/* The globe waits for the screen's height: its shaders draw blank after a resize, so it is made at its size. */}
+            <If when={screenHeight() > 0}>
+              <TunerPanel globeSize={phoneGlobeSize()} />
+            </If>
             <CompactReceiver />
           </View>
         </If>

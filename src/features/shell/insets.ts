@@ -19,6 +19,14 @@ const screen = signal(0);
 export const screenHeight = () => screen();
 export const setScreenHeight = (height: number) => screen.set(height);
 
+/** What the phone's Discover stacks around its globe, in points: the header, the tuner's title and place, the rail,
+ * the receiver and their gaps (measured on an iPhone 17 Pro Max). */
+const TUNER_CHROME = 330;
+/** The phone tuner's globe: 360 points while the receiver under it stays clear of the tab bar; short screens (an iPhone
+ * Duo is 678 points tall) take a smaller one, never under 200, so Play stays in reach. */
+export const phoneGlobeSize = () =>
+  Math.round(Math.max(200, Math.min(360, screen() - safeArea().top - tabBarBottom() - TAB_BAR.height - TUNER_CHROME)));
+
 /** The player sheet's height: up to a little under the status bar, whatever it holds; its content scrolls. */
 export const sheetMaxHeight = () => (screen() ? screen() - safeArea().top - 8 : undefined);
 
