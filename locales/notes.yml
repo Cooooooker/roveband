@@ -148,3 +148,8 @@ notes.1.1.27:
   zh: 转动地球更安静了：拖动时不再有沙沙声，节目音量也不会被压低。双指缩放时不会再误转地球或误锁电台。
   zh-Hant: 轉動地球更安靜了：拖動時不再有沙沙聲，節目音量也不會被壓低。雙指縮放時不會再誤轉地球或誤鎖電台。
   ja: 地球のチューニングが静かになりました。ドラッグ中の雑音はなくなり、局の音量も下がりません。ピンチで拡大するときに地球が回ったり局がロックされたりすることもなくなりました。
+notes.1.1.28:
+  en: "Roveband uses much less battery: animations and live skies rest while the app is in the background or covered by the player, the globe's clouds and lights draw far less often, and nothing you can see looks different."
+  zh: 漫频更省电了：App 在后台或被播放器盖住时，动画和天空效果都会停下；地球的云层和灯光重绘得少多了，看起来和之前一样。
+  zh-Hant: 漫頻更省電了：App 在背景或被播放器蓋住時，動畫和天空效果都會停下；地球的雲層和燈光重繪得少多了，看起來和之前一樣。
+  ja: Roveband の電池消費が大きく減りました。バックグラウンドやプレーヤーに隠れている間はアニメーションと空の表現が止まり、地球の雲と灯りの描画回数もずっと少なくなりました。見た目は変わりません。
