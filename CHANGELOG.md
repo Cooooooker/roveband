@@ -6,6 +6,13 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.18 - 2026-12-01 · OTA build 128
+
+### Fixed
+- Now Playing and the media session start with the first play, not at launch: before it Roveband shows nothing on
+  the lock screen, in Control Center or in Android's notifications, and Android starts no foreground service (which
+  crashed some installers at launch).
+
 ## 1.1.17 - 2026-12-01 · OTA build 127 · iOS installer build 127
 
 ### Added
