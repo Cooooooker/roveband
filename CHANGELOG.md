@@ -6,6 +6,13 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.24 - 2026-12-01 · OTA build 134
+
+### Changed
+- Stations named in Chinese show an English name in English and traditional characters in Traditional Chinese and
+  Japanese; search finds them by either name.
+- Stations from Radio Browser name Hong Kong, Macao and Taiwan as regions of China ("Hong Kong, China").
+
 ## 1.1.23 - 2026-12-01 · OTA build 133 · iOS installer build 133
 
 ### Added
