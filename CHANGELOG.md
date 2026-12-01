@@ -6,6 +6,14 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.28 - 2026-12-02 · OTA build 138
+
+### Changed
+- Much less battery: loops, live shaders, the spectrum, the minute clock and weather polling rest while the app is in
+  the background; the globe and the weather sky rest under the phone's player sheet; the globe's clouds step once a
+  second instead of every frame; endless loops ask for 15–30 Hz. On the simulator Discover went from about 55% CPU
+  at 60 fps to 23–30%, and background playback from 60 fps to none.
+
 ## 1.1.27 - 2026-12-01 · OTA build 137
 
 ### Changed
