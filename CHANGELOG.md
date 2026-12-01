@@ -6,6 +6,11 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.25 - 2026-12-01 · OTA build 135
+
+### Changed
+- Search and browsing by country leave out broadcasters run for political advocacy.
+
 ## 1.1.24 - 2026-12-01 · OTA build 134
 
 ### Changed
