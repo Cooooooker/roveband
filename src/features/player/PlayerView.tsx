@@ -2,7 +2,7 @@
 // station is below them. The sleep timer is the alarm beside the favorite.
 import { cleanup, effect, signal, Text, View } from "nsh";
 import { t } from "nsh/i18n";
-import { aboutOf, placeOf } from "../../data/station-text";
+import { aboutOf, nameOf, placeOf } from "../../data/station-text";
 import type { Station } from "../../data/stations";
 import { tuningBand } from "../../store/band";
 import { currentVolume, setVolume } from "../../store/library";
@@ -119,7 +119,7 @@ export function AboutStation(props: { station: Station }) {
   return (
     <View class="gap-3" testID="about-station">
       <Text role="header" class="text-base font-semibold text-foreground">
-        {t("player.about", { name: s().name })}
+        {t("player.about", { name: nameOf(s()) })}
       </Text>
       <If when={aboutOf(s())}>{(text) => <Text class="text-sm leading-relaxed text-muted-foreground">{text()}</Text>}</If>
       <Group>
@@ -162,7 +162,7 @@ export function PlayerView() {
       <View class="flex-row items-start gap-2">
         <View class="flex-1 gap-1">
           <Text role="header" class={`line-clamp-2 font-semibold tracking-tight text-foreground ${isPhone ? "text-2xl" : "text-xl"}`}>
-            {s().name}
+            {nameOf(s())}
           </Text>
           <Text class="line-clamp-1 text-sm text-muted-foreground">{`${placeOf(s())} · ${s().genre}`}</Text>
           <LocalSky station={s()} />

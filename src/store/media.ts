@@ -3,7 +3,7 @@
 // app does when the system interrupts it. Older shells have no such module: the import fails and nothing changes.
 import { effect, platform, signal, untracked } from "nsh";
 import type { MediaModule } from "roveband-media";
-import { placeOf } from "../data/station-text";
+import { nameOf, placeOf } from "../data/station-text";
 import { coverColors, coverPng } from "../features/stations/StationArt";
 import { t } from "nsh/i18n";
 import { tuningBand } from "./band";
@@ -129,7 +129,7 @@ function connect(media: MediaModule) {
         clearTimeout(ending);
         const [paper, ink, highlight] = coverColors(station);
         const shown = state === "idle" ? "paused" : state;
-        media.showActivity({ name: station.name, place: placeOf(station), track: track ?? undefined, state: shown, label: activityLabel(), paper, ink, highlight });
+        media.showActivity({ name: nameOf(station), place: placeOf(station), track: track ?? undefined, state: shown, label: activityLabel(), paper, ink, highlight });
         if (state === "idle" || state === "error") ending = setTimeout(() => media.endActivity(0), state === "error" ? ERROR_SHOWN_MS : PAUSE_SHOWN_MS);
       });
     });
@@ -141,8 +141,8 @@ function connect(media: MediaModule) {
     const playing = isPlaying();
     const art = cover();
     media.update({
-      title: track ?? station.name,
-      artist: track ? station.name : placeOf(station),
+      title: track ?? nameOf(station),
+      artist: track ? nameOf(station) : placeOf(station),
       playing,
       ...(takesArtwork && art?.id === station.id ? { artwork: art.png } : {}),
     });

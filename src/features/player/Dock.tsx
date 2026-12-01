@@ -15,7 +15,7 @@ import { neighbor } from "../tuner/TuningRail";
 import { isConnecting, StatusMark, statusLabel } from "./parts";
 import { nowPlaying } from "../../store/tap";
 import { t } from "nsh/i18n";
-import { countryOf } from "../../data/station-text";
+import { countryOf, nameOf } from "../../data/station-text";
 
 /** The disc's cover and the ring around it, in points. */
 const COVER = 46;
@@ -36,11 +36,11 @@ export function Dock(props: { folded?: boolean; onExpand?: () => void }) {
       <StationArt station={s()} size={isPhone ? 42 : 40} />
       <BaseButton
         onPress={open}
-        accessibilityLabel={t("player.open", { name: s().name })}
+        accessibilityLabel={t("player.open", { name: nameOf(s()) })}
         class="flex-1 justify-center rounded-(--radius-sm) focus-visible:ring-2 focus-visible:ring-ring"
         style={{ minHeight: touch }}
       >
-        <Text class="line-clamp-1 text-sm font-semibold text-foreground">{s().name}</Text>
+        <Text class="line-clamp-1 text-sm font-semibold text-foreground">{nameOf(s())}</Text>
         <If
           when={isPhone && (playState() === "waiting" || playState() === "error")}
           else={<Text class="line-clamp-1 mt-0.5 text-xs text-muted-foreground">{nowPlaying() ?? `${s().genre} · ${countryOf(s())}`}</Text>}
@@ -115,7 +115,7 @@ function Disc(props: { onPress: () => void }) {
   return (
     <BaseButton
       onPress={props.onPress}
-      accessibilityLabel={`${t("player.expandDock", { name: currentStation().name })}, ${statusLabel()}`}
+      accessibilityLabel={`${t("player.expandDock", { name: nameOf(currentStation()) })}, ${statusLabel()}`}
       class="items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring"
       style={{ width: RING, height: RING }}
       testID="dock-disc"

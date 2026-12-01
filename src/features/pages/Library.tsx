@@ -8,11 +8,11 @@ import { StationList } from "../stations/StationList";
 import type { Station } from "../../data/stations";
 import { View } from "nsh";
 import { t } from "nsh/i18n";
-import { placeOf } from "../../data/station-text";
+import { placeOf, searchTextOf } from "../../data/station-text";
 
 const matches = (s: Station) => {
   const q = searchText().trim().toLowerCase();
-  return !q || `${s.name} ${placeOf(s)} ${s.genre}`.toLowerCase().includes(q);
+  return !q || searchTextOf(s).includes(q);
 };
 
 export function Favorites() {

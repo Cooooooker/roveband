@@ -13,7 +13,7 @@ import { UpdateBar } from "../shell/UpdateReady";
 import { StationList } from "../stations/StationList";
 import { TunerPanel } from "../tuner/TunerPanel";
 import { t } from "nsh/i18n";
-import { placeOf } from "../../data/station-text";
+import { searchTextOf } from "../../data/station-text";
 
 /** Local stations that match, then Radio Browser's, without repeats. */
 function SearchResults() {
@@ -32,7 +32,7 @@ function SearchResults() {
     const q = searchText().trim().toLowerCase();
     const seen = new Set<string>();
     return [...STATIONS, ...favoriteStations()].filter(
-      (s) => !seen.has(s.id) && (seen.add(s.id), true) && `${s.name} ${s.city} ${placeOf(s)} ${s.genre}`.toLowerCase().includes(q),
+      (s) => !seen.has(s.id) && (seen.add(s.id), true) && searchTextOf(s).includes(q),
     );
   };
   const all = (): Station[] => {

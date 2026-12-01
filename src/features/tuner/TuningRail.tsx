@@ -2,6 +2,7 @@
 // and steps to the neighbors. A change slides the rail by one slot toward where the tuning went; a horizontal drag turns
 // it like a dial, a station per slot, the rail following the finger.
 import { createAnimatedValue, effect, PanResponder, reduceMotion, signal, Text, untracked, View } from "nsh";
+import { nameOf } from "../../data/station-text";
 import { Button as BaseButton } from "nsh/base";
 import type { Station } from "../../data/stations";
 import { IconButton } from "../../ui/Button";
@@ -89,7 +90,7 @@ export function TuningRail(props: {
             {(w) => (
               <BaseButton
                 onPress={() => props.onTune(w().station)}
-                accessibilityLabel={t("tuner.tuneTo", { name: w().station.name })}
+                accessibilityLabel={t("tuner.tuneTo", { name: nameOf(w().station) })}
                 selected={w().n === 0}
                 class="flex-1 items-center gap-1 rounded-none py-0.5 focus-visible:ring-2 focus-visible:ring-ring"
                 style={{ minHeight: isPhone ? touch : 38 }}

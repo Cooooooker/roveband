@@ -15,7 +15,7 @@ import { neighbor } from "../tuner/TuningRail";
 import { FavoriteButton, isConnecting, PlaybackError, StatusMark } from "./parts";
 import { nowPlaying } from "../../store/tap";
 import { t } from "nsh/i18n";
-import { placeOf } from "../../data/station-text";
+import { nameOf, placeOf } from "../../data/station-text";
 
 const openPlayer = () => (isPhone ? setPlayerSheetOpen(true) : go("player"));
 
@@ -28,13 +28,13 @@ function Neighbors() {
         {(s) => (
           <BaseButton
             onPress={() => tune(s())}
-            accessibilityLabel={t("tuner.tuneTo", { name: s().name })}
+            accessibilityLabel={t("tuner.tuneTo", { name: nameOf(s()) })}
             class="flex-row items-center gap-2 border-b border-border py-2 hover:bg-hover active:bg-press focus-visible:ring-2 focus-visible:ring-ring"
             style={{ minHeight: isPhone ? touch + 4 : 48 }}
           >
             <StationArt station={s()} size={34} />
             <View class="flex-1">
-              <Text class="line-clamp-1 text-sm font-medium text-foreground">{s().name}</Text>
+              <Text class="line-clamp-1 text-sm font-medium text-foreground">{nameOf(s())}</Text>
               <Text class="line-clamp-1 mt-0.5 text-xs text-muted-foreground">{placeOf(s())}</Text>
             </View>
             <Icon name="chevron-right" size="xs" tone="muted" />
@@ -52,8 +52,8 @@ export function Receiver() {
     <View class="gap-4 py-1" testID="receiver">
       <StationArt station={s()} size={150} radius="md" />
       <View class="flex-row items-start gap-2">
-        <BaseButton onPress={openPlayer} accessibilityLabel={t("player.open", { name: s().name })} class="flex-1 gap-1 rounded-(--radius-sm) focus-visible:ring-2 focus-visible:ring-ring">
-          <Text class="line-clamp-2 text-2xl font-semibold tracking-tight text-foreground hover:text-primary">{s().name}</Text>
+        <BaseButton onPress={openPlayer} accessibilityLabel={t("player.open", { name: nameOf(s()) })} class="flex-1 gap-1 rounded-(--radius-sm) focus-visible:ring-2 focus-visible:ring-ring">
+          <Text class="line-clamp-2 text-2xl font-semibold tracking-tight text-foreground hover:text-primary">{nameOf(s())}</Text>
           <Text class="line-clamp-1 text-xs text-muted-foreground">{nowPlaying() ?? `${placeOf(s())} · ${s().genre}`}</Text>
         </BaseButton>
         <FavoriteButton station={s()} variant="tinted" extent={isPhone ? 44 : 36} />
@@ -76,9 +76,9 @@ export function CompactReceiver() {
     <View class="gap-3" testID="receiver">
       <View class="flex-row items-center gap-3">
         <StationArt station={s()} size={56} />
-        <BaseButton onPress={openPlayer} accessibilityLabel={t("player.open", { name: s().name })} class="flex-1 justify-center gap-0.5" style={{ minHeight: touch }}>
+        <BaseButton onPress={openPlayer} accessibilityLabel={t("player.open", { name: nameOf(s()) })} class="flex-1 justify-center gap-0.5" style={{ minHeight: touch }}>
           <StatusMark />
-          <Text class="line-clamp-1 text-lg font-semibold text-foreground">{s().name}</Text>
+          <Text class="line-clamp-1 text-lg font-semibold text-foreground">{nameOf(s())}</Text>
           <Text class="line-clamp-1 text-xs text-muted-foreground">{nowPlaying() ?? `${placeOf(s())} · ${s().genre}`}</Text>
         </BaseButton>
         <FavoriteButton station={s()} variant="tinted" extent={isPhone ? 44 : 36} />

@@ -10,7 +10,7 @@ import { Caption, Empty, SectionLine } from "../../ui/Surfaces";
 import { useInsets } from "../shell/insets";
 import { StationList } from "../stations/StationList";
 import { t } from "nsh/i18n";
-import { placeOf } from "../../data/station-text";
+import { searchTextOf } from "../../data/station-text";
 
 const ALL = "ALL";
 
@@ -70,10 +70,10 @@ function CountryPage(props: { code: string }) {
     return !q || text.toLowerCase().includes(q);
   };
   const stations = () => {
-    const local = STATIONS.filter((s) => (props.code === ALL || s.countryCode === props.code) && matches(`${s.name} ${placeOf(s)} ${s.genre}`));
+    const local = STATIONS.filter((s) => (props.code === ALL || s.countryCode === props.code) && matches(searchTextOf(s)));
     if (props.code === ALL) return local;
     const ids = new Set(local.map((s) => s.id));
-    return [...local, ...(remote() ?? []).filter((s) => !ids.has(s.id) && matches(`${s.name} ${placeOf(s)} ${s.genre}`))];
+    return [...local, ...(remote() ?? []).filter((s) => !ids.has(s.id) && matches(searchTextOf(s)))];
   };
   const title = () => (props.code === ALL ? t("world.titleAll") : t("world.titleCountry", { country: t(`country.${props.code}`) }));
   const note = () => (remote.state() === "pending" ? t("world.loading") : t("common.stations", { count: stations().length }));

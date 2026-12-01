@@ -3,6 +3,84 @@ _version: 2
 # Where the built-in stations are (`place.<slug>`, slugs in src/data/stations.ts) and the countries World offers.
 # Stations from Radio Browser keep the English names the directory gives.
 
+# Names of the built-in stations whose own name is not in Latin letters (`name.<slug>`); the others show their own.
+
+name.cnr:
+  en: CNR Voice of China
+  zh: CNR 中国之声
+  zh-Hant: CNR 中國之聲
+  ja: CNR 中國之聲
+name.yicai:
+  en: Yicai Radio
+  zh: 第一财经
+  zh-Hant: 第一財經
+  ja: 第一財經
+name.gdmusic:
+  en: Guangdong Music Radio
+  zh: 广东音乐之声
+  zh-Hant: 廣東音樂之聲
+  ja: 廣東音樂之聲
+name.sichuan:
+  en: Sichuan Music Radio
+  zh: 四川音乐广播
+  zh-Hant: 四川音樂廣播
+  ja: 四川音樂廣播
+name.hubei:
+  en: Hubei Classic Music Radio
+  zh: 湖北经典音乐广播
+  zh-Hant: 湖北經典音樂廣播
+  ja: 湖北經典音樂廣播
+name.shaanxi:
+  en: Shaanxi Music Radio
+  zh: 陕西音乐广播
+  zh-Hant: 陝西音樂廣播
+  ja: 陝西音樂廣播
+name.changsha:
+  en: Changsha Music Radio
+  zh: 长沙音乐广播
+  zh-Hant: 長沙音樂廣播
+  ja: 長沙音樂廣播
+name.xiamen:
+  en: Xiamen Music Radio
+  zh: 厦门音乐广播
+  zh-Hant: 廈門音樂廣播
+  ja: 廈門音樂廣播
+name.harbin:
+  en: Harbin Classical Music Radio
+  zh: 哈尔滨古典音乐广播
+  zh-Hant: 哈爾濱古典音樂廣播
+  ja: 哈爾濱古典音樂廣播
+name.chongqing:
+  en: Chongqing City Radio
+  zh: 重庆都市广播
+  zh-Hant: 重慶都市廣播
+  ja: 重慶都市廣播
+name.jiangsu:
+  en: Jiangsu Classic Pop Radio
+  zh: 江苏经典流行音乐广播
+  zh-Hant: 江蘇經典流行音樂廣播
+  ja: 江蘇經典流行音樂廣播
+name.dalian:
+  en: Dalian Music Radio
+  zh: 大连音乐广播
+  zh-Hant: 大連音樂廣播
+  ja: 大連音樂廣播
+name.henan:
+  en: Henan Galaxy Music Radio
+  zh: 河南星河音乐广播
+  zh-Hant: 河南星河音樂廣播
+  ja: 河南星河音樂廣播
+name.xinjiang:
+  en: Xinjiang Traffic Radio
+  zh: 新疆交通广播
+  zh-Hant: 新疆交通廣播
+  ja: 新疆交通廣播
+name.sanya:
+  en: Sanya Tianya Radio
+  zh: 三亚天涯之声
+  zh-Hant: 三亞天涯之聲
+  ja: 三亞天涯之聲
+
 place.cnr:
   en: China · Beijing
   zh: 中国 · 北京

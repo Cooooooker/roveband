@@ -1,5 +1,6 @@
 // Pieces every player surface shares: the status line, the error with its retry and the favorite toggle.
 import { Text, View } from "nsh";
+import { nameOf } from "../../data/station-text";
 import type { Station } from "../../data/stations";
 import { isFavorite } from "../../store/library";
 import { isPlaying, playbackError, playbackStatus, playState, retry } from "../../store/player";
@@ -70,7 +71,7 @@ export function FavoriteButton(props: { station: Station; extent?: number; varia
       tone={props.variant === "tinted" ? "default" : "muted"}
       variant={props.variant}
       size={props.variant === "tinted" ? "lg" : undefined}
-      label={t(saved() ? "station.unfavorite" : "station.favorite", { name: props.station.name })}
+      label={t(saved() ? "station.unfavorite" : "station.favorite", { name: nameOf(props.station) })}
       onPress={() => favoriteWithToast(props.station)}
       extent={props.extent ?? (isPhone ? touch : 34)}
       testID="favorite"

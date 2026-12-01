@@ -2,7 +2,7 @@
 // Looking changes nothing; Play tunes it and leaves the station to the mini player.
 import { Text, View } from "nsh";
 import { t } from "nsh/i18n";
-import { placeOf } from "../../data/station-text";
+import { nameOf, placeOf } from "../../data/station-text";
 import type { Station } from "../../data/stations";
 import { closeStation } from "../../store/nav";
 import { currentStation, isPlaying, playState, playStation } from "../../store/player";
@@ -25,7 +25,7 @@ export function StationDetail(props: { station: Station }) {
         </View>
         <View class="flex-1 gap-1">
           <Text role="header" class="line-clamp-2 text-xl font-semibold tracking-tight text-foreground">
-            {s().name}
+            {nameOf(s())}
           </Text>
           <Text class="line-clamp-1 text-sm text-muted-foreground">{`${placeOf(s())} · ${s().genre}`}</Text>
           <LocalSky station={s()} />

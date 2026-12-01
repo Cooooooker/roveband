@@ -128,6 +128,16 @@ test("the app follows the system language, Traditional Chinese included when And
   await hant.waitFor("環球調諧");
 });
 
+test("stations named in Chinese show their English name in English, and either name finds them", async () => {
+  const app = await open("./App.tsx");
+  await section(app, "World");
+  await app.waitFor("CNR Voice of China");
+  expect(app.texts()).not.toContain("CNR 中国之声");
+  if (!app.count("id:search")) await app.press("role:button[Search stations]");
+  await app.type("id:search", "中国之声");
+  await app.waitFor("CNR Voice of China");
+});
+
 test("a language chosen in Settings applies at once and is kept", async () => {
   const app = await open("./App.tsx");
   await section(app, "Settings");

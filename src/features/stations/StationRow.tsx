@@ -12,7 +12,7 @@ import { toast } from "../../ui/Toast";
 import { liveState, statusLabel } from "../player/parts";
 import { StationArt } from "./StationArt";
 import { t } from "nsh/i18n";
-import { placeOf } from "../../data/station-text";
+import { nameOf, placeOf } from "../../data/station-text";
 
 export function favoriteWithToast(station: Station) {
   toast(toggleFavorite(station) ? t("station.added") : t("station.removed"));
@@ -31,12 +31,12 @@ export function StationRow(props: { station: Station; note?: string; last?: bool
       <StationArt station={props.station} size={thumb} />
       <BaseButton
         onPress={() => openStation(props.station)}
-        accessibilityLabel={t("station.detailsOf", { name: props.station.name })}
+        accessibilityLabel={t("station.detailsOf", { name: nameOf(props.station) })}
         class="flex-1 justify-center rounded-(--radius-sm) py-1 pr-1 transition-opacity duration-150 active:opacity-70 focus-visible:ring-2 focus-visible:ring-ring"
         style={{ minHeight: touch }}
       >
         <Text class={`line-clamp-1 text-sm font-semibold ${isCurrent() ? "text-primary" : "text-foreground"}`}>
-          {props.station.name}
+          {nameOf(props.station)}
         </Text>
         {/* The current station says what its stream is doing; the others where they are. */}
         <If
@@ -57,7 +57,7 @@ export function StationRow(props: { station: Station; note?: string; last?: bool
           icon={saved() ? "heart-fill" : "heart"}
           active={saved()}
           tone="muted"
-          label={t(saved() ? "station.unfavorite" : "station.favorite", { name: props.station.name })}
+          label={t(saved() ? "station.unfavorite" : "station.favorite", { name: nameOf(props.station) })}
           onPress={() => favoriteWithToast(props.station)}
           extent={isPhone ? 40 : 32}
         />
@@ -65,7 +65,7 @@ export function StationRow(props: { station: Station; note?: string; last?: bool
           icon={playingHere() ? "pause" : "play"}
           variant="tinted"
           tone={isCurrent() ? "primary" : "default"}
-          label={t(playingHere() ? "station.pauseName" : "station.playName", { name: props.station.name })}
+          label={t(playingHere() ? "station.pauseName" : "station.playName", { name: nameOf(props.station) })}
           onPress={() => playStation(props.station)}
           extent={isPhone ? 36 : 30}
         />
