@@ -79,7 +79,7 @@ weather sky's fade and some press transitions are not yet guarded.
 | Discover | Hold still on the cursor | After 220ms a lock ring fills around it (600ms, JS-drawn), then a medium impact, a clunk, and the globe snaps onto the station it tunes | iOS (screenshots) |
 | Discover | Crowded cities | Three or more stations within 22pt of the cursor fan out on a ring around it, each with a leader to its place | iOS |
 | Discover | Zoom | Pinch scales the view natively and redraws at the new zoom on release; double-tap toggles 1× / 2.2× (`base`, ease-out); Control-scroll and touchpad pinch zoom live; the globe is clipped to its circle | iOS (double-tap screenshot) |
-| Discover | Tuning sounds | While a finger sweeps with a station playing, the station dips to 35% under generated shortwave static; off in Settings | — |
+| Discover | Tuning sounds | A soft generated click as the cursor passes a city and a clunk on lock; off in Settings | — |
 | Discover | Tap a city, or the cursor's name | Tunes it; the globe snaps onto it; the signal line's end turns home; a double-tap elsewhere zooms | headless |
 | World | Swipe between countries | Native paging scroll, a page per country (only the page in view and its neighbors are made); the pills follow and scroll the selected one to the middle (animated `scrollTo`, still under reduced motion) | iOS |
 | Lists | A station row opens its details | Bottom sheet on phones, right-side sheet on the desktop, sliding with the platform's sheet motion; the row's play button plays at once | iOS |

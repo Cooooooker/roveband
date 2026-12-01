@@ -274,18 +274,10 @@ export function trackEnded() {
   if (sleepMinutes() === "track") sleepNow();
 }
 
-/** While the globe is swept the station dips under the tuning static (`store/tuning-sound`). */
-let ducked = false;
-const DUCKED = 0.35;
-export function duckVolume(on: boolean) {
-  ducked = on;
-  if (player) player.volume = currentVolume() * (on ? DUCKED : 1);
-}
-
 // The volume follows the store while a stream plays.
 effect(() => {
   const v = currentVolume();
-  if (player) player.volume = v * (ducked ? DUCKED : 1);
+  if (player) player.volume = v;
 });
 
 // The watch over a playing stream: a stall reconnects; on iOS a pause the system made (a call, another app taking the

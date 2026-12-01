@@ -127,7 +127,6 @@ export function Globe(props: {
   let zoomFrame = 0;
   let holdFrom = { dx: 0, dy: 0 };
   let lastTap = 0;
-  let swept = false;
   let lockedNow = false;
   /** A finger (or the mouse) is on the globe: the reticle shows. */
   const touching = signal(false);
@@ -333,7 +332,6 @@ export function Globe(props: {
     onPanResponderGrant: (e) => {
       stopTween();
       dragging = true;
-      swept = false;
       start = view();
       touchStart = { x: e.locationX, y: e.locationY };
       holdFrom = { dx: 0, dy: 0 };
@@ -345,10 +343,6 @@ export function Globe(props: {
       // After a lock the touch is spent: the globe is turning onto the station.
       if (lockedNow) return;
       const k = degreesPerPoint();
-      if (!swept && (Math.abs(g.dx) > TAP_SLOP || Math.abs(g.dy) > TAP_SLOP)) {
-        swept = true;
-        tuningSound.sweep(true);
-      }
       look({ lon: wrapLon(start.lon - g.dx * k), lat: Math.max(-MAX_DRAG_TILT, Math.min(MAX_DRAG_TILT, start.lat + g.dy * k)) });
       if (Math.hypot(g.dx - holdFrom.dx, g.dy - holdFrom.dy) > HOLD_SLOP) {
         holdFrom = { dx: g.dx, dy: g.dy };
@@ -358,7 +352,6 @@ export function Globe(props: {
     onPanResponderRelease: (_, g) => {
       dragging = false;
       touching.set(false);
-      tuningSound.sweep(false);
       // Letting go mid-fill drops the lock; after a lock the touch is done.
       const locking = lockedNow || lock() > 0;
       cancelLock();
@@ -369,7 +362,6 @@ export function Globe(props: {
     onPanResponderTerminate: () => {
       dragging = false;
       touching.set(false);
-      tuningSound.sweep(false);
       cancelLock();
     },
   });
