@@ -128,6 +128,8 @@ export function Globe(props: {
   let holdFrom = { dx: 0, dy: 0 };
   let lastTap = 0;
   let lockedNow = false;
+  /** This touch pinched: the drag that comes with two fingers neither turns the globe nor locks. */
+  let pinched = false;
   /** A finger (or the mouse) is on the globe: the reticle shows. */
   const touching = signal(false);
   /** Where the cursor's name and the signal line's end were drawn, for taps. */
@@ -336,12 +338,13 @@ export function Globe(props: {
       touchStart = { x: e.locationX, y: e.locationY };
       holdFrom = { dx: 0, dy: 0 };
       lockedNow = false;
+      pinched = false;
       touching.set(true);
       armLock();
     },
     onPanResponderMove: (_, g) => {
       // After a lock the touch is spent: the globe is turning onto the station.
-      if (lockedNow) return;
+      if (lockedNow || pinched) return;
       const k = degreesPerPoint();
       look({ lon: wrapLon(start.lon - g.dx * k), lat: Math.max(-MAX_DRAG_TILT, Math.min(MAX_DRAG_TILT, start.lat + g.dy * k)) });
       if (Math.hypot(g.dx - holdFrom.dx, g.dy - holdFrom.dy) > HOLD_SLOP) {
@@ -355,7 +358,7 @@ export function Globe(props: {
       // Letting go mid-fill drops the lock; after a lock the touch is done.
       const locking = lockedNow || lock() > 0;
       cancelLock();
-      if (locking) return;
+      if (locking || pinched) return;
       if (Math.abs(g.dx) < TAP_SLOP && Math.abs(g.dy) < TAP_SLOP) tapAt(touchStart.x, touchStart.y);
       else coast(g.vx);
     },
@@ -1019,6 +1022,10 @@ export function Globe(props: {
         onPinch={(e) => zoomTo(zoom() * (1 + e.delta), 0)}
         // Fingers pinching a touchscreen scale the view natively; letting go draws it afresh at the new zoom.
         pinch={{ scale: pinchScale }}
+        onPinchStart={() => {
+          pinched = true;
+          cancelLock();
+        }}
         onPinchEnd={(e) => {
           zoomTo(zoom() * e.scale, 0);
           pinchScale.set(1);
