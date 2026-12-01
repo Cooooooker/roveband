@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "roveband-media",
+      "version": "0.1.0",
+      "path": "ext/roveband-media",
+      "module": "roveband-media"
+    }
+  ]
+}

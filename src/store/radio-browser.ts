@@ -1,0 +1,126 @@
+// Radio Browser (https://api.radio-browser.info): server discovery with failover, throttled and cached queries.
+import type { Station } from "../data/stations";
+
+const DISCOVERY = "https://all.api.radio-browser.info/json/servers";
+const FALLBACK_SERVERS = ["de1.api.radio-browser.info", "de2.api.radio-browser.info", "fi1.api.radio-browser.info"];
+const TIMEOUT_MS = 10000;
+const CACHE_MS = 10 * 60 * 1000;
+const PLAYABLE_CODECS = new Set(["MP3", "AAC", "AAC+"]);
+
+interface RadioBrowserStation {
+  stationuuid: string;
+  name: string;
+  url_resolved: string;
+  homepage: string;
+  country: string;
+  countrycode: string;
+  state: string;
+  tags: string;
+  codec: string;
+  bitrate: number;
+  lastcheckok: number;
+  geo_lat: number | null;
+  geo_long: number | null;
+}
+
+let servers: string[] | null = null;
+const cache = new Map<string, { at: number; stations: Station[] }>();
+
+async function withTimeout(url: string, outer?: AbortSignal): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const forward = () => controller.abort();
+  outer?.addEventListener("abort", forward);
+  try {
+    return await fetch(url, { signal: controller.signal, headers: { "User-Agent": "Roveband/1.0 (NSH)" } });
+  } finally {
+    clearTimeout(timer);
+    outer?.removeEventListener("abort", forward);
+  }
+}
+
+async function serverList(signal?: AbortSignal): Promise<string[]> {
+  if (servers) return servers;
+  try {
+    const response = await withTimeout(DISCOVERY, signal);
+    const list = ((await response.json()) as { name: string }[]).map((s) => s.name).filter((n) => n.endsWith(".api.radio-browser.info"));
+    servers = [...new Set(list)].sort(() => Math.random() - 0.5);
+  } catch {
+    servers = [];
+  }
+  if (!servers.length) servers = [...FALLBACK_SERVERS];
+  return servers;
+}
+
+/** GETs a path on the first server that answers, moving a failing server to the back. */
+async function request(path: string, signal?: AbortSignal): Promise<RadioBrowserStation[]> {
+  const list = await serverList(signal);
+  let lastError: unknown = null;
+  for (const host of [...list]) {
+    if (signal?.aborted) throw new Error("aborted");
+    try {
+      const response = await withTimeout(`https://${host}${path}`, signal);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return (await response.json()) as RadioBrowserStation[];
+    } catch (error) {
+      lastError = error;
+      servers = [...list.filter((h) => h !== host), host];
+    }
+  }
+  throw lastError ?? new Error("Radio Browser unavailable");
+}
+
+const titleCase = (tag: string) => tag.replace(/\b\w/g, (c) => c.toUpperCase());
+
+function toStation(raw: RadioBrowserStation): Station | null {
+  const stream = raw.url_resolved?.trim();
+  if (!stream?.startsWith("https://") || raw.lastcheckok !== 1) return null;
+  if (raw.codec && !PLAYABLE_CODECS.has(raw.codec.toUpperCase())) return null;
+  const name = raw.name.trim().replace(/\s+/g, " ");
+  if (!name) return null;
+  const firstTag = raw.tags.split(",").map((t) => t.trim()).find(Boolean);
+  const city = raw.state?.trim() || raw.country;
+  return {
+    id: raw.stationuuid,
+    name,
+    city,
+    place: raw.state?.trim() ? `${raw.country} · ${raw.state.trim()}` : raw.country,
+    country: raw.country,
+    countryCode: raw.countrycode,
+    genre: firstTag ? titleCase(firstTag) : "Radio",
+    code: name.replace(/[^A-Za-z0-9]/g, "").slice(0, 5).toUpperCase() || "FM",
+    lon: raw.geo_long ?? Number.NaN,
+    lat: raw.geo_lat ?? Number.NaN,
+    stream,
+    homepage: raw.homepage || undefined,
+    codec: raw.codec || undefined,
+    bitrate: raw.bitrate || undefined,
+  };
+}
+
+async function query(params: Record<string, string>, signal?: AbortSignal): Promise<Station[]> {
+  const search = new URLSearchParams({
+    hidebroken: "true",
+    is_https: "true",
+    order: "clickcount",
+    reverse: "true",
+    limit: "40",
+    ...params,
+  }).toString();
+  const hit = cache.get(search);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.stations;
+  const raw = await request(`/json/stations/search?${search}`, signal);
+  const seen = new Set<string>();
+  const stations = raw
+    .map(toStation)
+    .filter((s): s is Station => !!s && !seen.has(s.id) && (seen.add(s.id), true))
+    .slice(0, 30);
+  cache.set(search, { at: Date.now(), stations });
+  return stations;
+}
+
+/** Stations whose name matches, most listened first; HTTPS and playable codecs only. */
+export const searchStations = (text: string, signal?: AbortSignal) => query({ name: text.trim() }, signal);
+
+/** The most listened stations of a country (ISO 3166-1 alpha-2). */
+export const stationsOfCountry = (countryCode: string, signal?: AbortSignal) => query({ countrycode: countryCode }, signal);

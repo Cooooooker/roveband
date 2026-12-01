@@ -1,0 +1,120 @@
+// The listener's flows, headless: tuning, playing, favorites, history, search failures and settings.
+import { expect, open, test } from "nsh/test";
+
+type App = Awaited<ReturnType<typeof open>>;
+/** The flows below read Simplified Chinese; the language tests at the end cover the others. */
+const ZH = { locale: "zh-CN" };
+/** Opens a section from the phone's tab bar or the desktop sidebar, whichever the run shows. */
+const section = (app: App, name: string) => app.press(app.count(`role:tab[${name}]`) ? `role:tab[${name}]` : `role:button[${name}]`);
+
+test("the tuner starts on FIP and the rail steps through the band in longitude order", async () => {
+  const app = await open("./App.tsx", ZH);
+  await app.waitFor("id:globe");
+  expect(app.texts()).toContain("Paris");
+  await app.press("role:button[下一个频道] >> nth=0");
+  await app.waitFor("Berlin");
+  await app.press("role:button[上一个频道] >> nth=0");
+  await app.waitFor("Paris");
+});
+
+test("tuning while paused only selects; playing opens the stream and keeps playing across tuning", async () => {
+  const app = await open("./App.tsx", ZH);
+  await app.waitFor("id:globe");
+  await app.press("id:receiver >> role:button[调到 Deutschlandfunk]");
+  await app.waitFor("Berlin");
+  expect(app.audio().filter((c) => c.command === "open").length).toBe(0);
+  await app.press("id:play");
+  await app.waitFor("id:live >> text:正在收听");
+  const opened = app.audio().filter((c) => c.command === "open");
+  expect(opened.length).toBe(1);
+  expect(opened[0].src).toContain("sslstream.dlf.de");
+  await app.press("role:button[下一个频道] >> nth=0");
+  await app.waitFor("id:live >> text:正在收听");
+  expect(app.audio().filter((c) => c.command === "open").length).toBe(2);
+  await app.press("id:play");
+  await app.waitFor("id:live >> text:已暂停");
+});
+
+test("a station becomes a favorite and is kept on the device", async () => {
+  const app = await open("./App.tsx", ZH);
+  await app.waitFor("id:globe");
+  await app.press("id:favorite");
+  await app.waitFor("role:button[取消收藏 FIP]");
+  await app.waitUntil(() => (app.storage()["roveband.favorites"] ?? "").includes("FIP"));
+  await section(app, "收藏");
+  await app.waitFor("id:favorites >> text:FIP");
+  await app.press("role:button[取消收藏 FIP]");
+  await app.waitFor("还没有收藏");
+});
+
+test("listening goes to history, newest first", async () => {
+  const app = await open("./App.tsx", ZH);
+  await app.waitFor("id:globe");
+  await app.press("id:play");
+  await app.waitFor("id:live >> text:正在收听");
+  await app.press("id:receiver >> role:button[调到 Deutschlandfunk]");
+  await app.waitFor("id:live >> text:正在收听");
+  await section(app, "历史");
+  await app.waitFor("id:history >> text:Deutschlandfunk");
+  const texts = app.texts();
+  expect(texts.indexOf("Deutschlandfunk")).toBeLessThan(texts.indexOf("FIP"));
+});
+
+test("settings show the shell and code versions, and a development run does not check packages", async () => {
+  const app = await open("./App.tsx", ZH);
+  await section(app, "设置");
+  await app.waitFor("id:settings");
+  await app.waitFor("当前代码包");
+  await app.press("id:check-updates");
+  await app.waitFor("已是最新版本");
+});
+
+test("the sleep timer counts down beside the favorite and can be turned off", async () => {
+  const app = await open("./App.tsx", ZH);
+  await app.waitFor("id:globe");
+  await app.press("id:receiver >> role:button[打开播放器：FIP]");
+  await app.waitFor("id:player");
+  await app.press("id:sleep-timer");
+  await app.press("text:30 分钟");
+  await app.waitUntil(() => app.texts().some((text) => /^(30:00|29:[0-5]\d)$/.test(text)));
+  // The phone's sheet closes a moment after the choice.
+  await app.wait(400);
+  await app.press("id:sleep-timer");
+  await app.press("text:关闭");
+  await app.waitUntil(() => app.count("id:sleep-timer-left") === 0);
+});
+
+test("appearance follows the choice and is kept", async () => {
+  const app = await open("./App.tsx", ZH);
+  await section(app, "设置");
+  await app.press("role:button[浅色]");
+  await app.waitUntil(() => app.storage()["roveband.appearance"] === "light");
+});
+
+test("shuffle on the tuner plays another station of the band", async () => {
+  const app = await open("./App.tsx", ZH);
+  await app.waitFor("id:random-play");
+  await app.press("id:random-play");
+  await app.waitFor("id:live >> text:正在收听");
+  expect(app.texts()).not.toContain("Paris");
+});
+
+test("the app follows the system language, Traditional Chinese included when Android names it by region", async () => {
+  const en = await open("./App.tsx");
+  await en.waitFor("World tuner");
+  const ja = await open("./App.tsx", { locale: "ja-JP" });
+  await ja.waitFor("ワールドチューナー");
+  const hant = await open("./App.tsx", { locale: "zh-TW" });
+  await hant.waitFor("環球調諧");
+});
+
+test("a language chosen in Settings applies at once and is kept", async () => {
+  const app = await open("./App.tsx");
+  await section(app, "Settings");
+  await app.press("id:language");
+  await app.press("text:日本語");
+  await app.waitFor("言語");
+  await app.waitUntil(() => app.storage()["roveband.language"] === "ja");
+  const again = await open("./App.tsx", { storage: { "roveband.language": "zh-Hant" } });
+  await again.waitFor("環球調諧");
+});

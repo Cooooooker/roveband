@@ -1,0 +1,87 @@
+// The platform around the stream (roveband-media, in shells built with it): the playback session so iOS keeps
+// playing in the background, Now Playing on the lock screen and in Control Center with its buttons, and what a radio
+// app does when the system interrupts it. Older shells have no such module: the import fails and nothing changes.
+import { effect, untracked } from "nsh";
+import type { MediaModule } from "roveband-media";
+import { placeOf } from "../data/station-text";
+import { tuningBand } from "./band";
+import { nowPlaying } from "./tap";
+import { neighbor } from "../features/tuner/TuningRail";
+import {
+  currentStation,
+  isPlaying,
+  pause,
+  play,
+  playbackStatus,
+  setBackgroundAudio,
+  togglePlay,
+  tune,
+} from "./player";
+
+/** Playing when an interruption began: it resumes when the system says it may. */
+let interrupted = false;
+
+function connect(media: MediaModule) {
+  setBackgroundAudio(true);
+
+  media.on("command", ({ command }) => {
+    switch (command) {
+      case "play":
+        if (!isPlaying()) play();
+        break;
+      case "pause":
+        if (isPlaying()) pause();
+        break;
+      case "toggle":
+        togglePlay();
+        break;
+      case "next":
+      case "previous":
+        tune(neighbor(tuningBand(), currentStation(), command === "next" ? 1 : -1));
+        break;
+    }
+  });
+
+  // A call or Siri pauses it; once over, a live stream reconnects to its live point (the old buffer is stale).
+  // Another app that starts playing ends nothing the system marks as resumable, so the listener's choice stands.
+  media.on("interruption", ({ began, shouldResume }) => {
+    if (began) {
+      interrupted = isPlaying();
+      if (interrupted) pause();
+    } else if (interrupted && shouldResume) {
+      interrupted = false;
+      play();
+    } else {
+      interrupted = false;
+    }
+  });
+
+  // Headphones unplugged: stop rather than play out of the speaker.
+  media.on("unplugged", () => {
+    if (isPlaying()) pause();
+  });
+
+  // The session is taken as a stream starts; Now Playing follows the station, its track and play / pause.
+  let active = false;
+  effect(() => {
+    const wants = isPlaying();
+    const connecting = playbackStatus() === "connecting";
+    untracked(() => {
+      if (wants && connecting && !active) {
+        active = true;
+        media.activate();
+      }
+      if (!wants) active = false;
+    });
+  });
+  effect(() => {
+    const station = currentStation();
+    const track = nowPlaying();
+    const playing = isPlaying();
+    media.update({ title: track ?? station.name, artist: track ? station.name : placeOf(station), playing });
+  });
+}
+
+import("roveband-media")
+  .then(({ Media }) => connect(Media))
+  .catch(() => console.info("media: this shell has no background audio module"));

@@ -1,0 +1,133 @@
+# Roveband — Design
+
+*Tune into somewhere.* A world radio receiver built as an instrument: deep ink-teal panels, a low-saturation sea-green globe,
+amber for what is tuned, fine ticks and mono coordinates. This file records how the NSH app realises it.
+
+## Targets
+
+| Family | Platforms | Shell |
+| --- | --- | --- |
+| Desktop | macOS (AppKit) | Hidden title bar (46pt) with the sidebar toggle; icon sidebar 68pt, expanded 155pt; header with title and search; pages; dock (mini player) on every page but Discover and Player |
+| Mobile | iOS 26 (Liquid Glass), Android API 31+ (backdrop blur) | Page header (title + search glyph that opens a full-row field); floating glass tab bar sitting in the home-indicator area; floating glass dock above it; player as a bottom sheet with a grabber |
+
+GPUI is out of scope for 1.0 (no standalone audio/OTA host there yet).
+
+## Tokens (`theme.json`)
+
+- **Surfaces**: `background`, `sidebar`, `raised`, `raised-2`, `hover`, `press`, `border`.
+- **Text**: `foreground`, `muted-foreground`; accent `primary` (amber `#ffb86d` dark / rust `#a4502b` light) with `primary-foreground`.
+- **Status**: `on-air` (live green), `destructive`.
+- **Instrument** (same in both appearances): `instrument`, `instrument-edge`, `instrument-line`, `instrument-foreground`, `instrument-muted`, `instrument-tick`.
+- **Globe**: `globe-ocean`, `globe-ocean-deep`, `globe-land`, `globe-land-lit`, `globe-grid`, `globe-rim`, `globe-glow`, `globe-signal`, `globe-label`, `globe-target`, `globe-target-label`, `globe-tick(-major)`, `globe-disc` (the dark disc behind the phone's globe in light mode).
+- **Atlas** (follows the appearance; the phone's globe and shuffle knob): `atlas-disc`, `atlas-ocean`, `atlas-ocean-deep`,
+  `atlas-land`, `atlas-land-lit`, `atlas-dot`, `atlas-grid`, `atlas-rim`, `atlas-glow`, `atlas-signal`, `atlas-label`,
+  `atlas-target`, `atlas-target-label`, `atlas-tick`, `atlas-tick-major`, `atlas-ring`, `atlas-knob-face`,
+  `atlas-knob-face-hi`, `atlas-knob-tick`. Dark values equal the instrument globe; light values are a paper atlas.
+  The globe takes `palette="instrument" | "atlas"` and reads every color from that set; `globe-night` / `atlas-night`
+  tint the night side. Phones draw no longitude dial (a thin atmosphere instead); the desktop's instrument keeps it.
+- **Glass**: `glass`, `glass-edge`, `glass-selected`, `scrim`.
+- **Radii**: `radius-sm` 5, `radius` 9, `radius-lg` 12, `radius-xl` 18, `radius-pill` 28.
+- **Art palettes** are data (`ART_PALETTES` in `src/data/stations.ts`): each station's generated cover picks one by its id.
+
+No raw colors in presentation code; the globe and covers compute alpha variants from tokens only.
+
+## Type and icons
+
+- System font; `font-mono` for coordinates, versions, call signs and stream quality. Nothing under 12pt but tab labels and the rail's call signs.
+- Tuner city 46pt (desktop) / 36pt (phone), tracking tight; page titles 20 / 22pt.
+- One linear icon family (`src/ui/icons`, 28 glyphs): 24pt grid, 1.65 stroke, round caps and joins; `tune` is drawn from
+  the app icon's arcs. Icons go through `ui/Icon` (sizes 12/16/18/21/24, tones from tokens). No emoji, no text glyphs.
+- App icon: `assets/icon/icon.png` (1024, full bleed for iOS), `icon-macos.png` (824 tile inset with shadow),
+  Android adaptive foreground/background/monochrome, all generated from `icon.svg`.
+
+## The `ui` layer (`src/ui`)
+
+`Icon`, `Button` (primary / secondary / ghost / outline / instrument; sm / md; phones get 44pt / 48dp),
+`IconButton` (touch-sized, desktop tooltip), `PlayButton` (glyph swap + connecting ring), `Slider`, `Select`,
+`Segmented`, `Chips`, `SearchField`, `Caption`, `SectionLine`, `Group` / `Row`, `Mono`, `Badge`, `Empty`,
+`ProgressBar`, `LiveMark`, `ChoiceSheet` (phone sheet of choices), `toast()` / `Toaster`. `Select` has an `icon`
+variant (the desktop's sleep-timer alarm). Each wraps its `nsh/base` counterpart; features never style controls.
+
+## Motion tokens (`src/ui/motion.ts`)
+
+`instant` 120 · `fast` 160 · `base` 240 · `slow` 360 · `globe` 480 ms; easings enter (ease-out cubic), move
+(ease-in-out cubic), leave (ease-in quad), settle (0.22, 1, 0.36, 1); distances 4 / 8 / 16; scales press 0.97, icon 0.95.
+
+## Motion inventory
+
+Reduced motion: every line lands at its end state at once unless noted.
+
+| Screen | Change | Tool and tokens | Verified |
+| --- | --- | --- | --- |
+| All | Press on buttons, rows, tabs | `active:scale-[0.97]` (icons 0.95), transition 150ms, plus press wash | macOS, iOS |
+| All | Hover on controls (desktop) | `hover:bg-hover` wash, 150ms | macOS |
+| All | Section changes | Page cross-fades in rising 6pt, `base`, enter | macOS, iOS |
+| All | Favorite toggled | Heart glyph fills (tone swap) + toast slides up 8pt and fades, leaves scaling to 0.95 | macOS, iOS, Android |
+| Discover | Globe turns to a tuned station | JS tween of the view centre, `globe` 480ms, ease-out cubic | macOS, iOS, Android |
+| Discover | Drag the globe | 1:1 under the finger (57.3/R °/pt), longitude and tilt (±65°); no easing while held | iOS (held drag screenshot), macOS 59 fps |
+| Discover | Release a drag | Coasts with the gesture's velocity (0.22s worth, ≤90°) and settles on the nearest station, 240–720ms by distance | iOS, Android, macOS |
+| Discover | Tap a city | Tunes it; globe turns as above | headless |
+| Discover | Night moves | The night caps and the sun's highlight follow the real sun, redrawn on the minute; no tween (it moves 0.25° a minute) | iOS |
+| Discover | City name changes | Rises 8pt and fades in, `base` | macOS |
+| Discover | Rail moves to the new station | Rail slides by the slot count toward the move, `base`, ease-in-out | macOS |
+| Discover / Player / dock | Play ↔ pause | Old glyph shrinks to 0.4 and fades while the new one grows in, `base` | macOS, iOS |
+| Discover / Player / dock | Connecting / buffering | Ring around the glyph breathes (700ms each way) until playing | macOS |
+| All | On air | Live dot breathes (900ms each way); still when paused | macOS, iOS, Android |
+| Player | Live spectrum | 48 hairline bars (2 pt) from the stream itself (MP3: mel bands 40 Hz–12 kHz, each on its own auto-gain mixed with a shared scale; AAC: the level's last seconds moving left), lined up with the playback clock; JS sets targets 30×/s from the peak of the last 45 ms and each bar runs a native 33 ms linear timing to it; rises at once, falls 5.5 heights/s; settles to dots when paused (`slow`, ease-out); reduced motion sets without timing | iOS |
+| Discover | Weather sky | A shader behind the tuner draws the tuned city's weather: three depths of rain leaning with the wind, snow drifting and swaying, clouds drifting, low fog bands, storm flashes, twinkling stars on a clear night, a still warm glow on a clear day (draws once); it fades out toward the page. Another city's weather fades out (`base`, ease-in) and in (2 × `slow`, ease-out). Reduced motion keeps the sky's tone and clouds, no falling rain or snow | iOS |
+| Player | Sleep timer set | The alarm beside the favorite tints primary with its countdown beside it, each second (tabular numbers); choices in a sheet on phones, a popup on desktop | iOS |
+| Player | Now playing changes | The track card (below volume, so it opens downward) appears or its title changes in place; no motion (it changes every few minutes). The sheet keeps one height; its content scrolls | iOS |
+| Player (phone) | Player opens / closes | Native bottom sheet with a visible grabber and swipe to close | iOS |
+| Desktop sidebar | Current section | One highlight slides to the item, `base`, ease-in-out | macOS |
+| Desktop sidebar | Collapse / expand | `LayoutAnimation` for that update, `base` | macOS |
+| Phone tab bar | Current tab | One glass pill slides to the tab, `base` | iOS, Android |
+| Phone header | Search opens | Field slides in 16pt and fades, `base`; Cancel closes at once | iOS |
+| Settings | Update progress | Progress bar width transition 200ms | iOS, Android (OTA) |
+| Discover | Shuffle knob turned (phone) | Knob dial turns 2.5 laps (`timing`, ease-out, 1500 ms) while the globe makes one extra lap and decelerates (ease-out quartic, 1500 ms) onto a random city; light haptic on the turn, selection haptic on landing | iOS (screen recording frames) |
+| Discover | Update ready | The ready bar appears at the top of Discover with the platform's action | macOS, Android |
+| Lists | Rows | No entrance wave: lists are short and refetched often | — |
+
+## Scrolling
+
+Every scrolling surface hides its scroll indicator (`scrollbar={false}`); content edges, the floating bars' insets and
+list rhythm carry the position instead.
+
+## Interaction
+
+- Shuffle: on phones a tuning knob in the tuner header, drawn from the app icon's arcs on the dark `globe-disc`; on the
+  desktop's instrument panel a labeled instrument button beside the directory. Both play a random station of the band.
+- Updates: a release build checks once after start and only says a new version is there (a bar on Discover, the card
+  in Settings); nothing downloads until the listener taps Update. Then it downloads and verifies, and leaves the app:
+  macOS restarts into it, Android closes (the next open runs it), iOS (which forbids an app to quit) says to swipe it away.
+- Spectrum and now playing: the platform player gives no samples, so `store/tap` opens a second connection to the
+  stream (with `Icy-MetaData: 1`) 0.4 s after the player asks for it, while the app is in front (or a timer waits for
+  the track to end), and
+  analyzes it (`src/audio/stream-analyzer.ts`, minimp3's Layer III front end up to the spectrum). Its stream time is
+  mapped onto the player's by `heard = player position − (tap request − player request)`: both connections get the
+  same server burst, so a slice plays when the player has played that much; starting with the player, it has the
+  first second already. It doubles the stream's data while it runs.
+- Drops: a live stream that ends, errors on the network or waits for data over 12 s reconnects to its live point
+  (1, 2, 4 s apart, while the app is in front) before it reports a failure. On iOS a pause the system made shows as
+  paused; Android's player handles audio focus itself.
+- Background audio (`store/media.ts` over `ext/roveband-media`, where the installer has it): the playback session is
+  taken as a stream starts; Now Playing shows the track (or the station) with the station under it; remote commands
+  play, pause, toggle and step the band; a call or Siri pauses it and, when the system marks the end resumable,
+  reconnects to the live point; another app taking the audio is left alone; unplugged headphones pause it. Drops
+  reconnect in the background too. Android shows the same in a media notification from a foreground service.
+- Tuning while paused only selects; while playing it switches the stream (one `AudioPlayer` at a time).
+- Stream failures (network, decode, timeout 15s, a live stream ending) show the reason and a retry; the app keeps working.
+- Search: local band and favorites at once; Radio Browser after a 350ms pause, cached 10 min, server failover.
+- Keyboard: globe is focusable (`adjustable`), arrows step the band; every control is a `Button`/`Toggle`/`Slider`
+  with a label; tooltips on desktop icon buttons; Android back steps out of a section to Discover.
+
+## Finishing checklist (dark and light, macOS and iOS; Android dark)
+
+- Radius: panels, groups and sheets' lists 12, controls 5–9, pills full, glass bars 28 (iOS) / 18 (Android), covers 5/9/12 — consistent.
+- Typography: one scale; mono only for data. Passed.
+- Spacing and alignment: 28pt desktop margins, 12–16pt phone; rows 54–62pt. Passed.
+- Color: tokens only; instrument stays dark in light mode, phone globe sits on `globe-disc`. Passed.
+- Hover / pressed: every control (see inventory). Passed on macOS.
+- States: idle, connecting, playing, buffering, error + retry, empty favorites / history / search. Passed headless and on screen.
+- Motion: inventory above, verified lines marked.
+- Known gaps: iOS 26 Liquid Glass refracts list content under the tab bar strongly (system material); Radio Browser
+  country names come in English for API stations.

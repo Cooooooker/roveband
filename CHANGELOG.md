@@ -1,0 +1,164 @@
+# Changelog
+
+All notable changes to Roveband. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
+project uses [Semantic Versioning](https://semver.org/). Installer versions (shells) and OTA code packages share one
+build counter; OTA releases are signed packages served from a static update feed.
+
+The in-app notes for each version live in `release-notes.json`.
+
+## 1.1.17 - 2026-12-01 · OTA build 127 · iOS installer build 127
+
+### Added
+- Background audio through `ext/roveband-media`, a Rust nshm, in installers built with it (the iOS installer 1.1.17,
+  build 127, on TestFlight): playback continues with the screen locked or the app in the background; the lock screen
+  and Control Center show the station and track with play, pause and station stepping; a call or Siri pauses it and
+  it reconnects when the system marks the end resumable; unplugged headphones pause it; drops reconnect in the
+  background. Android's foreground media service and notification are built but not yet checked on a device.
+- OTA packages load the module with a dynamic import: older installers keep playing in the foreground only.
+
+## 1.1.16 - 2026-11-30 · OTA build 126
+
+### Changed
+- The player sheet keeps one height and scrolls; what's playing sits below the controls, so it opens downward when
+  the title arrives.
+- The sleep timer is a small alarm beside the favorite, with its countdown beside it. The website button is gone.
+
+### Added
+- About: each built-in station's description in four languages, with its location, style and stream.
+
+## 1.1.15 - 2026-11-30 · OTA build 125
+
+### Fixed
+- The player sheet stops under the status bar and scrolls when its content is taller; the cover sizes to the screen.
+- The spectrum moves from the first second: the second connection starts with the player (and stops in the
+  background).
+- The weather sky shows on the installed shells, which were packaged without the shader renderer: it falls back to a
+  natively animated Canvas.
+
+### Added
+- Live streams that drop, end or stall reconnect to their live point (1, 2, 4 s apart) before reporting a failure;
+  on iOS a pause the system made shows as paused.
+
+## 1.1.14 - 2026-11-30 · OTA build 124
+
+### Changed
+- Updates wait for the listener: a check only announces a new version, and Update downloads and verifies it, then
+  leaves the app (macOS restarts into it, Android closes, iOS says to swipe the app away). Nothing downloads in the
+  background any more; apps still on 1.1.13 code fetch this one as before.
+- The spectrum: 48 hairline bars on mel bands up to 12 kHz, each band on its own auto-gain mixed with a shared scale,
+  peaks over 45 ms and a faster fall, so it follows the music closely.
+
+### Added
+- The sky behind the globe shows the tuned city's weather: rain and snow in three depths leaning with the wind,
+  drifting clouds, fog, storm flashes, stars on a clear night, a warm glow on a clear day. Drawn by a shader; shells
+  packaged from now on keep the shader feature.
+
+## 1.1.13 - 2026-11-30 · OTA build 123
+
+### Added
+- A live spectrum decoded from the station's own stream on a second connection (minimp3's Layer III front end, ported):
+  MP3 stations show their frequency bands, AAC stations their level, in step with what is heard.
+- The track now playing (ICY titles), the stream's quality, the station's website, and the city's local time and
+  weather (Open-Meteo) on the player; the temperature on the globe.
+- The globe is lit by the real sun: night and twilights where they are now, a highlight and rim light toward the sun,
+  and a faint glow on stations in the dark. Phones drop the longitude ring for a thin atmosphere.
+- Sleep timer: 45 and 90 minutes and "end of track"; a pill that counts down.
+
+### Changed
+- Settings: preferences, updates, then about, without row descriptions.
+- The player drops the dial ruler and the cover's label; Discover shows one status line; no text under 12 pt.
+- Radio Paradise plays its MP3 stream.
+
+## 1.1.12 - 2026-11-30 · OTA build 122
+
+### Fixed
+- On phones the section title, the tuner, the player card and lists share one 16 pt left edge.
+
+## 1.1.11 - 2026-11-30 · OTA build 121
+
+### Changed
+- On phones, Settings → Language opens a bottom sheet of the five choices; the chosen one is checked, applies at once
+  and closes the sheet. The desktop keeps its menu.
+
+## 1.1.10 - 2026-11-30 · OTA build 120
+
+### Added
+- Simplified Chinese, Traditional Chinese, English and Japanese. The app follows the system language (Traditional
+  Chinese also when Android reports zh-TW, zh-HK or zh-MO), or the one picked in Settings → Language. Release notes
+  in Settings are translated too.
+
+## 1.1.9 - 2026-11-30 · OTA build 119
+
+### Changed
+- No app changes. Verifies the release scripts after `--channel` was removed.
+
+## 1.1.8 - 2026-11-30 · OTA build 118
+
+### Changed
+- No app changes. The first release cut entirely by the release script, from the version bump to the published
+  channel.
+
+## 1.1.7 - 2026-11-30 · OTA build 117
+
+### Changed
+- In light mode the phone globe is drawn as a light paper atlas (pale sea, sage land, dark ticks) instead of a dark
+  disc on a light page; the shuffle knob follows. The desktop instrument panel keeps its dark palette.
+
+## 1.1.6 - 2026-11-30 · OTA build 116
+
+### Changed
+- Shuffle is now a tuning knob drawn from the app icon's arcs on phones. Turning it spins the globe one extra lap
+  before it decelerates onto a random city, with a light haptic on the turn and on landing.
+
+## 1.1.5 - 2026-11-30 · OTA build 115
+
+### Added
+- An "update ready" bar on Discover once a package is downloaded and verified, with the action each platform allows:
+  restart on macOS, close the app on Android, a cold-start hint on iOS.
+- A release script: one command from a commit to a published OTA release.
+
+### Changed
+- The shuffle control moved from a banner on Discover into the tuner panel.
+- Releases are cut from `main`.
+
+## 1.1.4 - 2026-11-30 · OTA build 114
+
+### Fixed
+- The player sheet shows its grabber; the cover no longer touches the sheet's top edge.
+- The sleep timer reads as a select (current value and a downward chevron) instead of a boxed button.
+
+### Changed
+- Scroll indicators are hidden on every scrolling surface.
+
+## 1.1.3 - 2026-11-30 · OTA build 113
+
+### Added
+- Settings shows the running version's release notes, and the new version's when an update is available.
+
+### Removed
+- The update check log under the update card.
+
+## 1.1.2 - 2026-11-30 · OTA build 112
+
+### Fixed
+- A channel with nothing published (HTTP 404) reads as "up to date" instead of a failed update.
+
+## 1.1.1 - 2026-11-30 · OTA build 111
+
+### Fixed
+- The phone tab bar sits down in the home-indicator area, where iOS 26 places its floating bar.
+
+## 1.1.0 - 2026-11-30 · OTA build 110
+
+### Added
+- Shuffle: let Roveband pick a station somewhere else in the world.
+
+## 1.0.0 - 2026-11-30 · installer build 100
+
+### Added
+- Globe tuner on Natural Earth data with 1:1 drag, tilt, coasting release and keyboard stepping.
+- 21 curated HTTPS stations, Radio Browser search and browsing by country.
+- Player with live waveform, band dial, volume and sleep timer; favorites and history on the device.
+- iOS, Android and macOS shells: Liquid Glass and blur tab bar on phones, collapsible sidebar on macOS, dark and light
+  appearances.
+- Over-the-air updates: signed packages, verified download, trial run and automatic rollback.

@@ -1,0 +1,8 @@
+.nsh/
+target/
+dist/
+*.secret
+*.cert
+keys/
+.DS_Store
+__pycache__/

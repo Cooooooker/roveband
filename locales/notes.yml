@@ -1,0 +1,100 @@
+_version: 2
+
+# Release notes the app shows in Settings, per version. release-notes.json keeps the line signed into the manifest;
+# a version missing here shows that line instead.
+
+notes.1.0.0:
+  en: "First release: the world tuner, live stations, favorites and listening history, dark and light appearances."
+  zh: 首个版本：环球调谐、真实电台播放、收藏与收听历史、深浅色外观。
+  zh-Hant: 首個版本：環球調諧、真實電台播放、收藏與收聽紀錄、深淺色外觀。
+  ja: 最初のリリース：ワールドチューナー、ライブ局の再生、お気に入りと再生履歴、ダークとライトの外観。
+notes.1.1.0:
+  en: "New: Shuffle lets Roveband pick a faraway station for you. Favorites, volume and history are kept."
+  zh: 新增「随心收听」：让漫频为你随机选一个远方的电台。收藏、音量与收听历史保持不变。
+  zh-Hant: 新增「隨心收聽」：讓漫頻為你隨機選一個遠方的電台。收藏、音量與收聽紀錄保持不變。
+  ja: 新機能「シャッフル」：Roveband が遠くの局をランダムに選びます。お気に入り・音量・履歴はそのままです。
+notes.1.1.1:
+  en: The tab bar moves down to the home indicator, where the system's floating bar sits.
+  zh: 底栏下移到 Home 指示条区域，和系统浮动底栏的位置一致。
+  zh-Hant: 底欄下移到 Home 指示條區域，和系統浮動底欄的位置一致。
+  ja: タブバーをホームインジケーターの位置に下げ、システムのフローティングバーと揃えました。
+notes.1.1.2:
+  en: A channel with nothing new now reads "Up to date" instead of a failed update.
+  zh: 更新通道暂无新版本时显示「已是最新版本」，不再提示更新失败。
+  zh-Hant: 更新通道暫無新版本時顯示「已是最新版本」，不再提示更新失敗。
+  ja: 新しい版がないときは、更新失敗ではなく「最新です」と表示します。
+notes.1.1.3:
+  en: Settings shows each version's release notes instead of the check log.
+  zh: 设置页显示每个版本的更新说明，不再列出检查记录。
+  zh-Hant: 設定頁顯示每個版本的更新說明，不再列出檢查紀錄。
+  ja: 設定に各バージョンの更新内容を表示し、確認ログは表示しなくなりました。
+notes.1.1.4:
+  en: The player sheet gets a grabber, the sleep timer becomes a menu, and scroll bars are hidden.
+  zh: 播放器面板顶部加上拖动把手，定时停止改为下拉选择样式；隐藏所有滚动条。
+  zh-Hant: 播放器面板頂部加上拖動把手，定時停止改為下拉選擇樣式；隱藏所有捲軸。
+  ja: プレーヤーシートにつまみを追加し、スリープタイマーをメニュー形式に。スクロールバーは非表示にしました。
+notes.1.1.5:
+  en: Shuffle moves into the tuner. A verified update is announced on Discover, with one tap to close the app on Android or restart on the desktop.
+  zh: 「随心」收进调谐器；新版本下载校验完成后在首页提示，Android 可一键关闭应用、桌面一键重启生效。
+  zh-Hant: 「隨心」收進調諧器；新版本下載驗證完成後在首頁提示，Android 可一鍵關閉應用程式、桌面一鍵重新啟動生效。
+  ja: シャッフルをチューナーに移しました。検証済みのアップデートを発見画面でお知らせし、Android はワンタップで終了、デスクトップはワンタップで再起動できます。
+notes.1.1.6:
+  en: "Shuffle becomes a tuning knob: turn it and the globe makes an extra lap before landing on a faraway city."
+  zh: 「随心」换成调谐旋钮：转一下，地球多转一圈，落在随机的远方城市。
+  zh-Hant: 「隨心」換成調諧旋鈕：轉一下，地球多轉一圈，落在隨機的遠方城市。
+  ja: シャッフルがチューニングノブに。回すと地球が一周多く回り、遠くの都市に止まります。
+notes.1.1.7:
+  en: In light mode the globe becomes a light paper atlas, and the shuffle knob follows.
+  zh: 浅色模式下，地球改成浅色的纸质地图配色，随心旋钮也一起变浅。
+  zh-Hant: 淺色模式下，地球改成淺色的紙質地圖配色，隨心旋鈕也一起變淺。
+  ja: ライトモードでは地球が淡い紙の地図の配色になり、シャッフルノブも明るくなります。
+notes.1.1.8:
+  en: No changes. This version verifies the one-command release.
+  zh: 这一版没有功能变化，用来验证一键发布流程。
+  zh-Hant: 這一版沒有功能變化，用來驗證一鍵發布流程。
+  ja: 機能の変更はありません。ワンコマンドでのリリースを検証する版です。
+notes.1.1.9:
+  en: "No changes: verifies the reorganized release scripts."
+  zh: 没有功能变化：发布脚本整理后的验证版本。
+  zh-Hant: 沒有功能變化：發布腳本整理後的驗證版本。
+  ja: 機能の変更はありません。整理したリリーススクリプトを検証する版です。
+notes.1.1.10:
+  en: Roveband now speaks Simplified Chinese, Traditional Chinese, English and Japanese. It follows the system by default; pick a language in Settings.
+  zh: 漫频支持简体中文、繁体中文、英语和日语，默认跟随系统，也可以在设置里选择语言。
+  zh-Hant: 漫頻支援簡體中文、繁體中文、英語和日語，預設跟隨系統，也可以在設定裡選擇語言。
+  ja: Roveband が簡体字中国語・繁体字中国語・英語・日本語に対応しました。既定ではシステムに合わせ、設定で言語を選べます。
+notes.1.1.11:
+  en: On phones, Language in Settings opens a sheet of the five choices; the chosen one is checked and applies at once.
+  zh: 手机上的语言选择改为底部弹出的面板：五个选项一目了然，选中即生效。
+  zh-Hant: 手機上的語言選擇改為底部彈出的面板：五個選項一目了然，選中即生效。
+  ja: スマートフォンの言語選択が下から開くシートになりました。5 つの選択肢から選ぶとすぐに反映されます。
+notes.1.1.12:
+  en: On phones, titles, the tuner, the player card and lists now share one left edge.
+  zh: 手机上的标题、调谐器、播放卡片和列表左边对齐到同一条线。
+  zh-Hant: 手機上的標題、調諧器、播放卡片和列表左邊對齊到同一條線。
+  ja: スマートフォンでタイトル・チューナー・プレーヤーカード・リストの左端を揃えました。
+notes.1.1.13:
+  en: "The spectrum is decoded live from the station's own stream. The player shows the track now playing and the city's time and weather, the globe is lit by the real sun, and the sleep timer and Settings are clearer."
+  zh: 频谱改为从电台音频实时解码；播放页显示正在播放的曲目和当地时间、天气；地球按真实太阳光照显示昼夜；定时停止和设置页更清爽。
+  zh-Hant: 頻譜改為從電台音訊即時解碼；播放頁顯示正在播放的曲目和當地時間、天氣；地球按真實太陽光照顯示晝夜；定時停止和設定頁更清爽。
+  ja: スペクトラムを局の音声からリアルタイムに解析するようにしました。プレーヤーに再生中の曲と現地の時刻・天気を表示し、地球は実際の太陽の光で昼夜を描きます。スリープタイマーと設定も見やすくなりました。
+notes.1.1.14:
+  en: "Updates wait for you: a new version is only announced, and tapping Update gets it. The spectrum is livelier with thin bars, and the sky behind the globe shows the city's weather."
+  zh: 更新改为由你决定：有新版本只提示，点「更新」才下载。频谱更灵敏，换成细线；地球背后的天空会显示当地天气。
+  zh-Hant: 更新改為由你決定：有新版本只提示，點「更新」才下載。頻譜更靈敏，換成細線；地球背後的天空會顯示當地天氣。
+  ja: アップデートはあなたが決めます。新しいバージョンはお知らせだけで、「アップデート」をタップしたときに取得します。スペクトラムは細い線でより敏感に、地球の背後の空には現地の天気を描きます。
+notes.1.1.15:
+  en: "The spectrum moves from the first second, the player sheet stays below the status bar, dropped streams reconnect by themselves, and the weather sky now shows on every installed version."
+  zh: 频谱打开即动；播放面板不再顶到状态栏；断线会自动重连；天气背景在已安装的各版本上都能显示。
+  zh-Hant: 頻譜打開即動；播放面板不再頂到狀態列；斷線會自動重新連線；天氣背景在已安裝的各版本上都能顯示。
+  ja: スペクトラムは開いてすぐ動き、プレーヤーシートはステータスバーの下に収まります。切れたストリームは自動で再接続し、天気の空はインストール済みのどのバージョンでも表示されます。
+notes.1.1.16:
+  en: "The player keeps one height and scrolls. The sleep timer is a small alarm beside the favorite, what's playing sits below the controls, and an About section tells you about the station."
+  zh: 播放面板高度固定、内容可滚动；定时停止改成收藏旁的小闹钟；「正在播放」移到控制区下方；新增电台介绍。
+  zh-Hant: 播放面板高度固定、內容可捲動；定時停止改成收藏旁的小鬧鐘；「正在播放」移到控制區下方；新增電台介紹。
+  ja: プレーヤーの高さを固定し、内容はスクロールできるようにしました。スリープタイマーはお気に入りの横の小さな目覚ましに、再生中の曲は操作の下に移し、局の紹介を加えました。
+notes.1.1.17:
+  en: "With the new installer, Roveband keeps playing in the background and on the lock screen, with controls there and in Control Center; it resumes after a call and pauses when headphones are unplugged."
+  zh: 配合新安装包，漫频可以在后台和锁屏时继续播放，锁屏和控制中心可以控制；来电结束后自动恢复，拔掉耳机会暂停。
+  zh-Hant: 配合新安裝包，漫頻可以在背景和鎖定畫面時繼續播放，鎖定畫面和控制中心可以控制；來電結束後自動恢復，拔掉耳機會暫停。
+  ja: 新しいインストーラーと組み合わせると、Roveband はバックグラウンドやロック中も再生を続け、ロック画面とコントロールセンターから操作できます。通話が終わると再開し、ヘッドフォンを抜くと一時停止します。

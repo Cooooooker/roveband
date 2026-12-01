@@ -1,0 +1,323 @@
+_version: 2
+
+# Where the built-in stations are (`place.<slug>`, slugs in src/data/stations.ts) and the countries World offers.
+# Stations from Radio Browser keep the English names the directory gives.
+
+place.rp:
+  en: United States · California
+  zh: 美国 · 加州
+  zh-Hant: 美國 · 加州
+  ja: アメリカ · カリフォルニア
+place.soma:
+  en: United States · San Francisco
+  zh: 美国 · 旧金山
+  zh-Hant: 美國 · 舊金山
+  ja: アメリカ · サンフランシスコ
+place.drone:
+  en: United States · San Francisco
+  zh: 美国 · 旧金山
+  zh-Hant: 美國 · 舊金山
+  ja: アメリカ · サンフランシスコ
+place.kexp:
+  en: United States · Seattle
+  zh: 美国 · 西雅图
+  zh-Hant: 美國 · 西雅圖
+  ja: アメリカ · シアトル
+place.jazz:
+  en: United States · Seattle
+  zh: 美国 · 西雅图
+  zh-Hant: 美國 · 西雅圖
+  ja: アメリカ · シアトル
+place.fono:
+  en: Mexico · Mexico City
+  zh: 墨西哥 · 墨西哥城
+  zh-Hant: 墨西哥 · 墨西哥城
+  ja: メキシコ · メキシコシティ
+place.metro:
+  en: Argentina · Buenos Aires
+  zh: 阿根廷 · 布宜诺斯艾利斯
+  zh-Hant: 阿根廷 · 布宜諾斯艾利斯
+  ja: アルゼンチン · ブエノスアイレス
+place.seyd:
+  en: Iceland · Seyðisfjörður
+  zh: 冰岛 · 塞济斯菲厄泽
+  zh-Hant: 冰島 · 塞濟斯菲厄澤
+  ja: アイスランド · セイジスフィヨルズル
+place.classic:
+  en: United Kingdom · London
+  zh: 英国 · 伦敦
+  zh-Hant: 英國 · 倫敦
+  ja: イギリス · ロンドン
+place.nts:
+  en: United Kingdom · London
+  zh: 英国 · 伦敦
+  zh-Hant: 英國 · 倫敦
+  ja: イギリス · ロンドン
+place.fip:
+  en: France · Paris
+  zh: 法国 · 巴黎
+  zh-Hant: 法國 · 巴黎
+  ja: フランス · パリ
+place.dlf:
+  en: Germany · Berlin
+  zh: 德国 · 柏林
+  zh-Hant: 德國 · 柏林
+  ja: ドイツ · ベルリン
+place.r702:
+  en: South Africa · Johannesburg
+  zh: 南非 · 约翰内斯堡
+  zh-Hant: 南非 · 約翰尼斯堡
+  ja: 南アフリカ · ヨハネスブルグ
+place.oum:
+  en: Egypt · Cairo
+  zh: 埃及 · 开罗
+  zh-Hant: 埃及 · 開羅
+  ja: エジプト · カイロ
+place.cap:
+  en: Kenya · Nairobi
+  zh: 肯尼亚 · 内罗毕
+  zh-Hant: 肯亞 · 奈洛比
+  ja: ケニア · ナイロビ
+place.udaan:
+  en: India · Delhi
+  zh: 印度 · 德里
+  zh-Hant: 印度 · 德里
+  ja: インド · デリー
+place.bkk:
+  en: Thailand · Bangkok
+  zh: 泰国 · 曼谷
+  zh-Hant: 泰國 · 曼谷
+  ja: タイ · バンコク
+place.f987:
+  en: Singapore
+  zh: 新加坡
+  zh-Hant: 新加坡
+  ja: シンガポール
+place.retro:
+  en: Japan · Tokyo
+  zh: 日本 · 东京
+  zh-Hant: 日本 · 東京
+  ja: 日本 · 東京
+place.fbi:
+  en: Australia · Sydney
+  zh: 澳大利亚 · 悉尼
+  zh-Hant: 澳洲 · 雪梨
+  ja: オーストラリア · シドニー
+place.kiwi:
+  en: New Zealand · Dunedin
+  zh: 新西兰 · 达尼丁
+  zh-Hant: 紐西蘭 · 但尼丁
+  ja: ニュージーランド · ダニーデン
+
+country.US:
+  en: United States
+  zh: 美国
+  zh-Hant: 美國
+  ja: アメリカ
+country.MX:
+  en: Mexico
+  zh: 墨西哥
+  zh-Hant: 墨西哥
+  ja: メキシコ
+country.AR:
+  en: Argentina
+  zh: 阿根廷
+  zh-Hant: 阿根廷
+  ja: アルゼンチン
+country.IS:
+  en: Iceland
+  zh: 冰岛
+  zh-Hant: 冰島
+  ja: アイスランド
+country.GB:
+  en: United Kingdom
+  zh: 英国
+  zh-Hant: 英國
+  ja: イギリス
+country.FR:
+  en: France
+  zh: 法国
+  zh-Hant: 法國
+  ja: フランス
+country.DE:
+  en: Germany
+  zh: 德国
+  zh-Hant: 德國
+  ja: ドイツ
+country.ZA:
+  en: South Africa
+  zh: 南非
+  zh-Hant: 南非
+  ja: 南アフリカ
+country.EG:
+  en: Egypt
+  zh: 埃及
+  zh-Hant: 埃及
+  ja: エジプト
+country.KE:
+  en: Kenya
+  zh: 肯尼亚
+  zh-Hant: 肯亞
+  ja: ケニア
+country.IN:
+  en: India
+  zh: 印度
+  zh-Hant: 印度
+  ja: インド
+country.TH:
+  en: Thailand
+  zh: 泰国
+  zh-Hant: 泰國
+  ja: タイ
+country.SG:
+  en: Singapore
+  zh: 新加坡
+  zh-Hant: 新加坡
+  ja: シンガポール
+country.JP:
+  en: Japan
+  zh: 日本
+  zh-Hant: 日本
+  ja: 日本
+country.AU:
+  en: Australia
+  zh: 澳大利亚
+  zh-Hant: 澳洲
+  ja: オーストラリア
+country.NZ:
+  en: New Zealand
+  zh: 新西兰
+  zh-Hant: 紐西蘭
+  ja: ニュージーランド
+country.KR:
+  en: South Korea
+  zh: 韩国
+  zh-Hant: 韓國
+  ja: 韓国
+country.BR:
+  en: Brazil
+  zh: 巴西
+  zh-Hant: 巴西
+  ja: ブラジル
+country.CA:
+  en: Canada
+  zh: 加拿大
+  zh-Hant: 加拿大
+  ja: カナダ
+country.ES:
+  en: Spain
+  zh: 西班牙
+  zh-Hant: 西班牙
+  ja: スペイン
+country.IT:
+  en: Italy
+  zh: 意大利
+  zh-Hant: 義大利
+  ja: イタリア
+
+# What each built-in station is, for the player's About section.
+about.rp:
+  en: Listener-supported and free of ads since 2000, mixed by people rather than algorithms. Rock, electronica, world music and more flow from one into the next.
+  zh: 2000 年起由听众资助、没有广告，歌单由人而不是算法编排。摇滚、电子、世界音乐自然地一首接一首。
+  zh-Hant: 2000 年起由聽眾資助、沒有廣告，歌單由人而不是演算法編排。搖滾、電子、世界音樂自然地一首接一首。
+  ja: 2000 年からリスナーの支援で広告なしに続く局。選曲はアルゴリズムではなく人の手で、ロック、エレクトロニカ、ワールドミュージックが自然につながっていきます。
+about.soma:
+  en: SomaFM's first channel, listener-supported from San Francisco since 2000. A downtempo blend of ambient beats and chilled electronica.
+  zh: SomaFM 最早的频道，2000 年起在旧金山由听众资助运营。舒缓的氛围节拍与慢电子。
+  zh-Hant: SomaFM 最早的頻道，2000 年起在舊金山由聽眾資助營運。舒緩的氛圍節拍與慢電子。
+  ja: SomaFM 最初のチャンネル。2000 年からサンフランシスコでリスナーの支援により運営。アンビエントなビートとチルなエレクトロニカのダウンテンポ。
+about.drone:
+  en: Atmospheric textures with few or no beats, for deep listening, sleep or focus. One of SomaFM's longest-running channels.
+  zh: 几乎没有节拍的氛围音景，适合深度聆听、入睡或专注。SomaFM 历史最久的频道之一。
+  zh-Hant: 幾乎沒有節拍的氛圍音景，適合深度聆聽、入睡或專注。SomaFM 歷史最久的頻道之一。
+  ja: ビートのほとんどないアトモスフェリックな音の層。深く聴き込むにも、眠りにも集中にも。SomaFM で最も長く続くチャンネルのひとつ。
+about.kexp:
+  en: Seattle's listener-powered nonprofit station, known for finding new music early and for its live sessions recorded in the studio.
+  zh: 西雅图由听众支持的非营利电台，以率先发掘新音乐和录音室现场演出闻名。
+  zh-Hant: 西雅圖由聽眾支持的非營利電台，以率先發掘新音樂和錄音室現場演出聞名。
+  ja: リスナーに支えられるシアトルの非営利局。いち早く新しい音楽を見つけることと、スタジオでのライブセッションで知られています。
+about.jazz:
+  en: Jazz around the clock from the Seattle area, from the classics to new releases.
+  zh: 来自西雅图地区的全天候爵士乐，从经典到新作。
+  zh-Hant: 來自西雅圖地區的全天候爵士樂，從經典到新作。
+  ja: シアトル周辺から 24 時間ジャズを。名盤から新譜まで。
+about.fono:
+  en: Mexico City's station for the classics, playing boleros, ballads and Latin oldies around the clock.
+  zh: 墨西哥城的老歌电台，全天播放波莱罗、抒情歌与拉美老歌。
+  zh-Hant: 墨西哥城的老歌電台，全天播放波萊羅、抒情歌與拉美老歌。
+  ja: メキシコシティのオールディーズ局。ボレロやバラード、ラテンの名曲を一日中。
+about.metro:
+  en: The urban pop station of Buenos Aires, with current hits, electronic music and talk.
+  zh: 布宜诺斯艾利斯的城市流行电台，播放当下热门、电子音乐和谈话节目。
+  zh-Hant: 布宜諾斯艾利斯的城市流行電台，播放當下熱門、電子音樂和談話節目。
+  ja: ブエノスアイレスのアーバンポップ局。最新のヒット、エレクトロニックミュージック、トークを。
+about.seyd:
+  en: A small community station from a fjord town in East Iceland, made by the people who live there and the artists who pass through.
+  zh: 冰岛东部峡湾小镇的社区电台，由当地居民和路过的艺术家一起制作。
+  zh-Hant: 冰島東部峽灣小鎮的社區電台，由當地居民和路過的藝術家一起製作。
+  ja: アイスランド東部のフィヨルドの町の小さなコミュニティ局。住む人と訪れるアーティストがつくっています。
+about.classic:
+  en: The UK's best-known classical station, with much-loved repertoire and film scores presented to relax to.
+  zh: 英国最知名的古典音乐电台，播放广受喜爱的曲目和电影配乐，适合放松聆听。
+  zh-Hant: 英國最知名的古典音樂電台，播放廣受喜愛的曲目和電影配樂，適合放鬆聆聽。
+  ja: イギリスで最もよく知られるクラシック局。愛される名曲や映画音楽を、くつろいで聴ける構成で。
+about.nts:
+  en: An endless NTS mixtape of field recordings, ambient sound and found audio from around the world.
+  zh: NTS 的无尽混音带：来自世界各地的田野录音、环境声与拾得声音。
+  zh-Hant: NTS 的無盡混音帶：來自世界各地的田野錄音、環境聲與拾得聲音。
+  ja: NTS の終わりのないミックステープ。世界中のフィールドレコーディング、環境音、ファウンドサウンド。
+about.fip:
+  en: Radio France's eclectic station since 1971. Jazz, chanson, rock and world music blend into each other with very little talk.
+  zh: 法国广播电台旗下的跨界电台，1971 年开播。爵士、香颂、摇滚与世界音乐无缝衔接，很少说话。
+  zh-Hant: 法國廣播電台旗下的跨界電台，1971 年開播。爵士、香頌、搖滾與世界音樂無縫銜接，很少說話。
+  ja: 1971 年に始まったラジオ・フランスの折衷的な局。ジャズ、シャンソン、ロック、ワールドミュージックがほとんど語りなしでつながっていきます。
+about.dlf:
+  en: Germany's national public broadcaster for news, politics and culture.
+  zh: 德国全国性公共广播，播报新闻、政治与文化。
+  zh-Hant: 德國全國性公共廣播，播報新聞、政治與文化。
+  ja: ドイツの全国公共放送。ニュース、政治、文化を伝えます。
+about.r702:
+  en: Johannesburg's talk station, with news, current affairs and listeners calling in.
+  zh: 约翰内斯堡的谈话电台，播报新闻、时事，也接听听众来电。
+  zh-Hant: 約翰尼斯堡的談話電台，播報新聞、時事，也接聽聽眾來電。
+  ja: ヨハネスブルグのトーク局。ニュースや時事問題、リスナーからの電話を。
+about.oum:
+  en: A station devoted to Umm Kulthum, the voice of Egypt, and the great songs of classical Arabic music.
+  zh: 专为“埃及之声”乌姆·库勒苏姆和阿拉伯古典名曲而设的电台。
+  zh-Hant: 專為「埃及之聲」烏姆·庫勒蘇姆和阿拉伯古典名曲而設的電台。
+  ja: 「エジプトの声」ウム・クルスームと、アラブ古典音楽の名曲を届ける局。
+about.cap:
+  en: Nairobi's contemporary hits station, with urban music and news.
+  zh: 内罗毕的当代流行电台，播放都市音乐和新闻。
+  zh-Hant: 奈洛比的當代流行電台，播放都市音樂和新聞。
+  ja: ナイロビのコンテンポラリーヒット局。アーバンミュージックとニュースを。
+about.udaan:
+  en: An online station of Bollywood songs and Hindi programmes, presented by a team of visually impaired hosts.
+  zh: 播放宝莱坞歌曲和印地语节目的网络电台，由一群视障主持人主持。
+  zh-Hant: 播放寶萊塢歌曲和印地語節目的網路電台，由一群視障主持人主持。
+  ja: ボリウッドの歌とヒンディー語の番組を届けるネットラジオ。視覚障害のあるホストたちが届けています。
+about.bkk:
+  en: Bangkok's alternative station for indie, electronic and new sounds.
+  zh: 曼谷的另类电台，播放独立、电子和新鲜的声音。
+  zh-Hant: 曼谷的另類電台，播放獨立、電子和新鮮的聲音。
+  ja: バンコクのオルタナティブ局。インディー、エレクトロニック、新しい音を。
+about.f987:
+  en: Singapore's hit music station, with today's pop and the songs everyone is talking about.
+  zh: 新加坡的流行金曲电台，播放当下流行和大家都在聊的歌。
+  zh-Hant: 新加坡的流行金曲電台，播放當下流行和大家都在聊的歌。
+  ja: シンガポールのヒット曲ステーション。今のポップと話題の曲を。
+about.retro:
+  en: Retro electronics and city pop from Tokyo.
+  zh: 来自东京的复古电子与城市流行。
+  zh-Hant: 來自東京的復古電子與城市流行。
+  ja: 東京から、レトロなエレクトロニクスとシティポップを。
+about.fbi:
+  en: Sydney's independent community station, championing local music, arts and culture.
+  zh: 悉尼的独立社区电台，力推本地音乐、艺术与文化。
+  zh-Hant: 雪梨的獨立社區電台，力推本地音樂、藝術與文化。
+  ja: シドニーのインディペンデントなコミュニティ局。地元の音楽、アート、カルチャーを応援しています。
+about.kiwi:
+  en: Folk and acoustic music from New Zealand.
+  zh: 来自新西兰的民谣与原声音乐。
+  zh-Hant: 來自紐西蘭的民謠與原聲音樂。
+  ja: ニュージーランドのフォークとアコースティック。

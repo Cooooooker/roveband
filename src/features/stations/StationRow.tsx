@@ -1,0 +1,64 @@
+// A station in a list: cover, name and place, genre, favorite and play. The row keeps no state of its own.
+import { platform, Text, View } from "nsh";
+import { Button as BaseButton } from "nsh/base";
+import type { Station } from "../../data/stations";
+import { isFavorite, toggleFavorite } from "../../store/library";
+import { currentStation, isPlaying, playStation } from "../../store/player";
+import { IconButton } from "../../ui/Button";
+import { isPhone, touch } from "../../ui/motion";
+import { toast } from "../../ui/Toast";
+import { StationArt } from "./StationArt";
+import { t } from "nsh/i18n";
+import { placeOf } from "../../data/station-text";
+
+export function favoriteWithToast(station: Station) {
+  toast(toggleFavorite(station) ? t("station.added") : t("station.removed"));
+}
+
+export function StationRow(props: { station: Station; note?: string; last?: boolean }) {
+  const isCurrent = () => currentStation().id === props.station.id;
+  const playingHere = () => isCurrent() && isPlaying();
+  const saved = () => isFavorite(props.station.id);
+  const thumb = isPhone ? 44 : 40;
+  return (
+    <View
+      class={`flex-row items-center gap-2.5 py-2 ${props.last ? "" : "border-b border-border"}`}
+      style={{ minHeight: isPhone ? 62 : 56 }}
+    >
+      <StationArt station={props.station} size={thumb} />
+      <BaseButton
+        onPress={() => playStation(props.station)}
+        accessibilityLabel={t(playingHere() ? "station.pauseName" : "station.listenTo", { name: props.station.name })}
+        class="flex-1 justify-center rounded-(--radius-sm) py-1 pr-1 transition-opacity duration-150 active:opacity-70 focus-visible:ring-2 focus-visible:ring-ring"
+        style={{ minHeight: touch }}
+      >
+        <Text class={`line-clamp-1 text-sm font-semibold ${isCurrent() ? "text-primary" : "text-foreground"}`}>
+          {props.station.name}
+        </Text>
+        <Text class="line-clamp-1 mt-0.5 text-xs text-muted-foreground">
+          {props.note ?? placeOf(props.station)}
+        </Text>
+      </BaseButton>
+      <If when={platform.desktop}>
+        <Text class="line-clamp-1 text-xs text-muted-foreground">{props.station.genre}</Text>
+      </If>
+      <IconButton
+        icon={saved() ? "heart-fill" : "heart"}
+        active={saved()}
+        tone="muted"
+        label={t(saved() ? "station.unfavorite" : "station.favorite", { name: props.station.name })}
+        onPress={() => favoriteWithToast(props.station)}
+        extent={isPhone ? touch : 34}
+        size="sm"
+      />
+      <IconButton
+        icon={playingHere() ? "pause" : "play"}
+        tone={isCurrent() ? "primary" : "default"}
+        label={t(playingHere() ? "station.pauseName" : "station.playName", { name: props.station.name })}
+        onPress={() => playStation(props.station)}
+        extent={isPhone ? touch : 34}
+        size="sm"
+      />
+    </View>
+  );
+}

@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # macOS: the headless runner links ext/roveband-media, whose Apple code needs the platform SDK.
+    runs-on: macos-15
+    env:
+      NSH_VERSION: v0.7.2
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install nsh
+        run: |
+          curl -fsSL https://nsh.dev/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.nsh/builds
+            target
+          key: nsh-${{ env.NSH_VERSION }}-${{ hashFiles('nsh.lock', 'ext/**/Cargo.lock') }}
+
+      - name: Type check
+        run: nsh check
+
+      - name: Build
+        run: nsh build
+
+      - name: Test
+        run: nsh test

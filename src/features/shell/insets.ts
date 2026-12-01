@@ -1,0 +1,31 @@
+// Page margins, and the room a page leaves at its foot for the phone's floating bars.
+import { safeArea, signal } from "nsh";
+import { currentSection } from "../../store/nav";
+import { isPhone } from "../../ui/motion";
+
+/** Height of the phone's floating tab bar. */
+export const TAB_BAR = { height: 56 } as const;
+/** Height of the phone's floating mini player. */
+export const DOCK_HEIGHT = 60;
+
+/** The tab bar's distance from the screen edge: it sits down in the home-indicator area as iOS 26's floating bar does,
+ * and a little above the edge where there is no bottom inset. */
+export const tabBarBottom = () => (safeArea().bottom > 0 ? Math.max(8, safeArea().bottom - 14) : 12);
+
+const screen = signal(0);
+/** The phone's screen height in points, as the shell's root laid out (0 before its first layout). */
+export const screenHeight = () => screen();
+export const setScreenHeight = (height: number) => screen.set(height);
+
+/** The player sheet's height: up to a little under the status bar, whatever it holds; its content scrolls. */
+export const sheetMaxHeight = () => (screen() ? screen() - safeArea().top - 8 : undefined);
+
+/** Whether the mini player shows: everywhere but the tuner and the player itself. */
+export const dockShown = () => currentSection() !== "discover" && currentSection() !== "player";
+
+export function useInsets() {
+  return {
+    contentClass: isPhone ? "px-4" : "px-7",
+    bottom: () => (isPhone ? tabBarBottom() + TAB_BAR.height + 20 + (dockShown() ? DOCK_HEIGHT + 8 : 0) : 24),
+  };
+}

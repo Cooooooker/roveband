@@ -1,0 +1,32 @@
+[package]
+name = "roveband-media"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Roveband's background audio: the playback session, interruptions, lock-screen info and remote commands."
+
+[workspace]
+
+[dependencies]
+nsh-core = "0.7.2"
+log = "0.4"
+tokio = { version = "1", default-features = false, features = ["sync"] }
+
+[target.'cfg(any(target_os = "ios", target_os = "macos"))'.dependencies]
+objc2 = "0.6"
+block2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSDictionary", "NSNotification", "NSOperation", "NSString", "NSValue", "block2"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+nsh-platform-android = { version = "0.7.2", default-features = false }
+ndk-context = "0.1"
+
+# iOS keeps playing with the screen locked or the app in the background only with the audio background mode.
+[package.metadata.nsh.ios.infoPlist]
+UIBackgroundModes = ["audio"]
+
+# Android keeps playing in the background from a foreground media service, whose notification carries the controls.
+[package.metadata.nsh.android]
+permissions = ["android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"]
+application = ['<service android:name="com.roveband.media.PlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>']
+libraries = ["android/media-glue.jar"]

@@ -1,0 +1,55 @@
+{
+  "name": "Roveband",
+  "id": "user.zhipengcheng.roveband",
+  "version": "1.1.17",
+  "build": 127,
+  "icon": {
+    "ios": "assets/icon/icon.png",
+    "macos": "assets/icon/icon-macos.png",
+    "android": {
+      "foreground": "assets/icon/icon-android-foreground.png",
+      "background": "assets/icon/icon-android-background.png",
+      "monochrome": "assets/icon/icon-android-monochrome.png"
+    },
+    "web": "assets/icon/icon.png",
+    "windows": "assets/icon/icon.png",
+    "linux": "assets/icon/icon.png"
+  },
+  "features": [
+    "shader"
+  ],
+  "appearance": "dark",
+  "theme": "theme.json",
+  "window": {
+    "title": "Roveband",
+    "defaultSize": {
+      "width": 1180,
+      "height": 760
+    },
+    "minSize": {
+      "width": 860,
+      "height": 600
+    },
+    "titleBar": {
+      "style": "hidden",
+      "height": 46
+    },
+    "restoreBounds": true
+  },
+  "ios": {
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false,
+      "LSApplicationCategoryType": "public.app-category.music"
+    }
+  },
+  "macos": {
+    "infoPlist": {
+      "LSApplicationCategoryType": "public.app-category.music"
+    }
+  },
+  "dependencies": {
+    "roveband-media": {
+      "path": "ext/roveband-media"
+    }
+  }
+}

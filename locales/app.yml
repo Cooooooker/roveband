@@ -1,0 +1,772 @@
+_version: 2
+
+# Roveband's interface text. Simplified Chinese is `zh`, so zh-CN, zh-Hans and zh-SG all reach it;
+# Traditional Chinese is `zh-Hant` (src/store/language.ts maps zh-TW, zh-HK and zh-MO to it).
+
+app.name:
+  en: Roveband
+  zh: 漫频
+  zh-Hant: 漫頻
+  ja: Roveband
+
+nav.discover:
+  en: Discover
+  zh: 发现
+  zh-Hant: 探索
+  ja: 発見
+nav.world:
+  en: World
+  zh: 世界
+  zh-Hant: 世界
+  ja: 世界
+nav.favorites:
+  en: Favorites
+  zh: 收藏
+  zh-Hant: 收藏
+  ja: お気に入り
+nav.history:
+  en: History
+  zh: 历史
+  zh-Hant: 紀錄
+  ja: 履歴
+nav.settings:
+  en: Settings
+  zh: 设置
+  zh-Hant: 設定
+  ja: 設定
+nav.player:
+  en: Player
+  zh: 播放器
+  zh-Hant: 播放器
+  ja: プレーヤー
+
+common.cancel:
+  en: Cancel
+  zh: 取消
+  zh-Hant: 取消
+  ja: キャンセル
+common.retry:
+  en: Retry
+  zh: 重试
+  zh-Hant: 重試
+  ja: 再試行
+common.clear:
+  en: Clear
+  zh: 清除
+  zh-Hant: 清除
+  ja: 消去
+common.stations:
+  en: "%{count} stations"
+  zh: "%{count} 个电台"
+  zh-Hant: "%{count} 個電台"
+  ja: "%{count} 局"
+common.volume:
+  en: Volume
+  zh: 音量
+  zh-Hant: 音量
+  ja: 音量
+
+player.play:
+  en: Play
+  zh: 播放
+  zh-Hant: 播放
+  ja: 再生
+player.pause:
+  en: Pause
+  zh: 暂停
+  zh-Hant: 暫停
+  ja: 一時停止
+player.open:
+  en: "Open player: %{name}"
+  zh: "打开播放器：%{name}"
+  zh-Hant: "打開播放器：%{name}"
+  ja: "プレーヤーを開く：%{name}"
+player.nowPlaying:
+  en: "Now playing"
+  zh: "正在播放"
+  zh-Hant: "正在播放"
+  ja: "再生中"
+player.stereo:
+  en: "Stereo"
+  zh: "立体声"
+  zh-Hant: "立體聲"
+  ja: "ステレオ"
+player.mono:
+  en: "Mono"
+  zh: "单声道"
+  zh-Hant: "單聲道"
+  ja: "モノラル"
+player.about:
+  en: "About %{name}"
+  zh: "关于 %{name}"
+  zh-Hant: "關於 %{name}"
+  ja: "%{name} について"
+player.place:
+  en: "Location"
+  zh: "所在地"
+  zh-Hant: "所在地"
+  ja: "所在地"
+player.genre:
+  en: "Style"
+  zh: "风格"
+  zh-Hant: "風格"
+  ja: "ジャンル"
+player.quality:
+  en: "Stream"
+  zh: "音质"
+  zh-Hant: "音質"
+  ja: "音質"
+player.prevStation:
+  en: Previous station
+  zh: 上一个电台
+  zh-Hant: 上一個電台
+  ja: 前の局
+player.nextStation:
+  en: Next station
+  zh: 下一个电台
+  zh-Hant: 下一個電台
+  ja: 次の局
+
+status.onAir:
+  en: Listening
+  zh: 正在收听
+  zh-Hant: 正在收聽
+  ja: 受信中
+status.connecting:
+  en: Connecting
+  zh: 正在连接
+  zh-Hant: 正在連線
+  ja: 接続中
+status.buffering:
+  en: Buffering
+  zh: 缓冲中
+  zh-Hant: 緩衝中
+  ja: バッファリング中
+status.failed:
+  en: Couldn't play
+  zh: 未能播放
+  zh-Hant: 未能播放
+  ja: 再生できません
+status.paused:
+  en: Paused
+  zh: 已暂停
+  zh-Hant: 已暫停
+  ja: 一時停止中
+
+error.network:
+  en: The network dropped or the station didn't answer
+  zh: 网络中断或电台没有响应
+  zh-Hant: 網路中斷或電台沒有回應
+  ja: ネットワークが切れたか、局が応答しません
+error.format:
+  en: This station's audio format can't be played
+  zh: 这个电台的音频格式无法播放
+  zh-Hant: 這個電台的音訊格式無法播放
+  ja: この局の音声形式は再生できません
+error.notAllowed:
+  en: The system didn't allow audio playback
+  zh: 系统没有允许播放音频
+  zh-Hant: 系統沒有允許播放音訊
+  ja: システムが音声の再生を許可していません
+error.unavailable:
+  en: This device can't play audio right now
+  zh: 这台设备当前无法播放音频
+  zh-Hant: 這台裝置目前無法播放音訊
+  ja: このデバイスは現在音声を再生できません
+error.generic:
+  en: This station can't be played right now
+  zh: 暂时无法播放这个电台
+  zh-Hant: 暫時無法播放這個電台
+  ja: この局は現在再生できません
+
+search.open:
+  en: Search stations
+  zh: 搜电台
+  zh-Hant: 搜尋電台
+  ja: 局を検索
+search.placeholder:
+  en: Stations, cities or genres
+  zh: 搜电台、城市或流派
+  zh-Hant: 搜尋電台、城市或曲風
+  ja: 局名・都市・ジャンルで検索
+search.placeholderShort:
+  en: Search stations
+  zh: 搜电台
+  zh-Hant: 搜尋電台
+  ja: 局を検索
+search.clear:
+  en: Clear search
+  zh: 清除搜索
+  zh-Hant: 清除搜尋
+  ja: 検索を消去
+
+shell.backToDiscover:
+  en: Back to Discover
+  zh: 返回发现
+  zh-Hant: 返回探索
+  ja: 発見に戻る
+shell.builtIn:
+  en: "v%{version} · built in"
+  zh: "v%{version} · 内置"
+  zh-Hant: "v%{version} · 內建"
+  ja: "v%{version} · 内蔵"
+shell.collapseSidebar:
+  en: Collapse sidebar
+  zh: 收起侧栏
+  zh-Hant: 收合側欄
+  ja: サイドバーを閉じる
+shell.expandSidebar:
+  en: Expand sidebar
+  zh: 展开侧栏
+  zh-Hant: 展開側欄
+  ja: サイドバーを開く
+
+tuner.title:
+  en: World tuner
+  zh: 环球调谐
+  zh-Hant: 環球調諧
+  ja: ワールドチューナー
+tuner.directory:
+  en: Directory
+  zh: 电台目录
+  zh-Hant: 電台目錄
+  ja: 局一覧
+tuner.hint:
+  en: Drag the globe or tap a city
+  zh: 拖动地球或点选城市
+  zh-Hant: 拖動地球或點選城市
+  ja: 地球をドラッグするか都市をタップ
+tuner.globe:
+  en: World radio globe. Drag it or use the arrow keys to change stations
+  zh: 世界电台地球，拖动或用方向键切换频道
+  zh-Hant: 世界電台地球，拖動或用方向鍵切換頻道
+  ja: 世界のラジオ地球儀。ドラッグするか矢印キーで局を切り替えます
+tuner.globeValue:
+  en: "%{name}, %{city}"
+  zh: "%{name}，%{city}"
+  zh-Hant: "%{name}，%{city}"
+  ja: "%{name}、%{city}"
+tuner.prevChannel:
+  en: Previous channel
+  zh: 上一个频道
+  zh-Hant: 上一個頻道
+  ja: 前のチャンネル
+tuner.nextChannel:
+  en: Next channel
+  zh: 下一个频道
+  zh-Hant: 下一個頻道
+  ja: 次のチャンネル
+tuner.tuneTo:
+  en: "Tune to %{name}"
+  zh: "调到 %{name}"
+  zh-Hant: "調到 %{name}"
+  ja: "%{name} に合わせる"
+tuner.neighbors:
+  en: Nearby channels
+  zh: 相邻频道
+  zh-Hant: 相鄰頻道
+  ja: 近くのチャンネル
+
+shuffle.label:
+  en: "Shuffle: spin the globe and land on a random station"
+  zh: 随心收听：转一圈地球，随机选一个电台
+  zh-Hant: 隨心收聽：轉一圈地球，隨機選一個電台
+  ja: シャッフル：地球を回してランダムな局へ
+shuffle.knob:
+  en: SHUFFLE
+  zh: 随心
+  zh-Hant: 隨心
+  ja: シャッフル
+shuffle.button:
+  en: Shuffle
+  zh: 随心收听
+  zh-Hant: 隨心收聽
+  ja: シャッフル
+
+station.listenTo:
+  en: "Listen to %{name}"
+  zh: "收听 %{name}"
+  zh-Hant: "收聽 %{name}"
+  ja: "%{name} を聴く"
+station.pauseName:
+  en: "Pause %{name}"
+  zh: "暂停 %{name}"
+  zh-Hant: "暫停 %{name}"
+  ja: "%{name} を一時停止"
+station.playName:
+  en: "Play %{name}"
+  zh: "播放 %{name}"
+  zh-Hant: "播放 %{name}"
+  ja: "%{name} を再生"
+station.favorite:
+  en: "Add %{name} to favorites"
+  zh: "收藏 %{name}"
+  zh-Hant: "收藏 %{name}"
+  ja: "%{name} をお気に入りに追加"
+station.unfavorite:
+  en: "Remove %{name} from favorites"
+  zh: "取消收藏 %{name}"
+  zh-Hant: "取消收藏 %{name}"
+  ja: "%{name} をお気に入りから削除"
+station.added:
+  en: Added to favorites
+  zh: 已添加到收藏
+  zh-Hant: 已加入收藏
+  ja: お気に入りに追加しました
+station.removed:
+  en: Removed from favorites
+  zh: 已取消收藏
+  zh-Hant: 已取消收藏
+  ja: お気に入りから削除しました
+
+rb.unavailable:
+  en: Radio Browser is unreachable right now. Showing built-in stations only.
+  zh: Radio Browser 暂时无法访问，仅显示本地电台。
+  zh-Hant: Radio Browser 暫時無法存取，僅顯示本機電台。
+  ja: Radio Browser に接続できません。内蔵の局のみ表示しています。
+
+discover.results:
+  en: Search results
+  zh: 搜索结果
+  zh-Hant: 搜尋結果
+  ja: 検索結果
+discover.searching:
+  en: Searching Radio Browser…
+  zh: 正在搜索 Radio Browser…
+  zh-Hant: 正在搜尋 Radio Browser…
+  ja: Radio Browser を検索中…
+discover.emptyTitle:
+  en: No matching stations
+  zh: 没有匹配的电台
+  zh-Hant: 沒有符合的電台
+  ja: 一致する局はありません
+discover.emptyHint:
+  en: Try other words, or browse by country in World.
+  zh: 换个关键词，或在「世界」里按国家浏览。
+  zh-Hant: 換個關鍵字，或在「世界」裡按國家瀏覽。
+  ja: 別のキーワードを試すか、「世界」で国別に探してください。
+
+world.all:
+  en: All
+  zh: 全部
+  zh-Hant: 全部
+  ja: すべて
+world.titleAll:
+  en: Stations worldwide
+  zh: 全球电台
+  zh-Hant: 全球電台
+  ja: 世界の局
+world.titleCountry:
+  en: "Stations in %{country}"
+  zh: "%{country}电台"
+  zh-Hant: "%{country}電台"
+  ja: "%{country}の局"
+world.loading:
+  en: Loading from Radio Browser…
+  zh: 正在从 Radio Browser 读取…
+  zh-Hant: 正在從 Radio Browser 讀取…
+  ja: Radio Browser から読み込み中…
+world.browse:
+  en: Browse by country or region
+  zh: 按国家 / 地区浏览
+  zh-Hant: 按國家 / 地區瀏覽
+  ja: 国・地域から探す
+world.countryLabel:
+  en: Country or region
+  zh: 国家或地区
+  zh-Hant: 國家或地區
+  ja: 国または地域
+world.emptyTitle:
+  en: No stations here yet
+  zh: 这里还没有电台
+  zh-Hant: 這裡還沒有電台
+  ja: ここにはまだ局がありません
+world.emptyHint:
+  en: Try another country or other words.
+  zh: 试试其他国家或关键词。
+  zh-Hant: 試試其他國家或關鍵字。
+  ja: 別の国やキーワードを試してください。
+
+favorites.title:
+  en: Saved
+  zh: 已收藏
+  zh-Hant: 已收藏
+  ja: 保存済み
+favorites.noMatch:
+  en: No matching favorites
+  zh: 没有匹配的收藏
+  zh-Hant: 沒有符合的收藏
+  ja: 一致するお気に入りはありません
+favorites.empty:
+  en: No favorites yet
+  zh: 还没有收藏
+  zh-Hant: 還沒有收藏
+  ja: お気に入りはまだありません
+favorites.emptyHint:
+  en: Tap the heart on the tuner or in a list. Stations you love stay here, even offline.
+  zh: 在调谐器或列表里点心形，喜欢的电台会留在这里，离线也能看到。
+  zh-Hant: 在調諧器或列表裡點心形，喜歡的電台會留在這裡，離線也能看到。
+  ja: チューナーや一覧でハートをタップすると、好きな局がここに残ります。オフラインでも見られます。
+favorites.goTune:
+  en: Start tuning
+  zh: 去调谐
+  zh-Hant: 去調諧
+  ja: チューニングする
+
+history.recent:
+  en: Recently played
+  zh: 最近收听
+  zh-Hant: 最近收聽
+  ja: 最近聴いた局
+history.clearTitle:
+  en: Clear listening history?
+  zh: 清除收听历史？
+  zh-Hant: 清除收聽紀錄？
+  ja: 再生履歴を消去しますか？
+history.clearBody:
+  en: Only this device's history is cleared. Favorites stay.
+  zh: 只清除这台设备上的记录，收藏不受影响。
+  zh-Hant: 只清除這台裝置上的紀錄，收藏不受影響。
+  ja: このデバイスの履歴だけを消去します。お気に入りはそのままです。
+history.emptyTitle:
+  en: Nothing played yet
+  zh: 还没有收听记录
+  zh-Hant: 還沒有收聽紀錄
+  ja: まだ再生履歴はありません
+history.emptyHint:
+  en: Stations you listen to appear here, newest first.
+  zh: 开始收听后，电台会按时间出现在这里。
+  zh-Hant: 開始收聽後，電台會按時間出現在這裡。
+  ja: 聴いた局が新しい順にここに表示されます。
+
+time.justNow:
+  en: just now
+  zh: 刚刚
+  zh-Hant: 剛剛
+  ja: たった今
+time.minutesAgo:
+  en: "%{count} min ago"
+  zh: "%{count} 分钟前"
+  zh-Hant: "%{count} 分鐘前"
+  ja: "%{count} 分前"
+time.hoursAgo:
+  en: "%{count} h ago"
+  zh: "%{count} 小时前"
+  zh-Hant: "%{count} 小時前"
+  ja: "%{count} 時間前"
+time.daysAgo:
+  en: "%{count} d ago"
+  zh: "%{count} 天前"
+  zh-Hant: "%{count} 天前"
+  ja: "%{count} 日前"
+
+timer.label:
+  en: Sleep timer
+  zh: 定时停止
+  zh-Hant: 定時停止
+  ja: スリープタイマー
+timer.off:
+  en: "Off"
+  zh: 关闭
+  zh-Hant: 關閉
+  ja: オフ
+timer.minutes:
+  en: "%{count} min"
+  zh: "%{count} 分钟"
+  zh-Hant: "%{count} 分鐘"
+  ja: "%{count} 分"
+timer.track:
+  en: "End of track"
+  zh: "播完这首"
+  zh-Hant: "播完這首"
+  ja: "この曲の終わり"
+timer.left:
+  en: "%{time} left"
+  zh: "还剩 %{time}"
+  zh-Hant: "還剩 %{time}"
+  ja: "残り %{time}"
+timer.set:
+  en: "Stops in %{count} min"
+  zh: "%{count} 分钟后停止收听"
+  zh-Hant: "%{count} 分鐘後停止收聽"
+  ja: "%{count} 分後に停止します"
+timer.setTrack:
+  en: "Stops when this track ends"
+  zh: "播完这首后停止收听"
+  zh-Hant: "播完這首後停止收聽"
+  ja: "この曲が終わったら停止します"
+timer.cleared:
+  en: Sleep timer off
+  zh: 已关闭定时停止
+  zh-Hant: 已關閉定時停止
+  ja: スリープタイマーをオフにしました
+
+update.restart:
+  en: Restart
+  zh: 重启应用
+  zh-Hant: 重新啟動
+  ja: 再起動
+update.closeApp:
+  en: Close app
+  zh: 关闭应用
+  zh-Hant: 關閉應用程式
+  ja: アプリを閉じる
+update.hintRestart:
+  en: Downloaded and verified. Restart to use it.
+  zh: 已下载并通过校验，重启后生效。
+  zh-Hant: 已下載並通過驗證，重新啟動後生效。
+  ja: ダウンロードと検証が完了しました。再起動すると反映されます。
+update.hintClose:
+  en: Downloaded and verified. Close the app and open it again to use it.
+  zh: 已下载并通过校验，关闭应用后再打开即可使用。
+  zh-Hant: 已下載並通過驗證，關閉應用程式後再打開即可使用。
+  ja: ダウンロードと検証が完了しました。アプリを閉じて開き直すと使えます。
+update.hintColdStart:
+  en: Downloaded and verified. Swipe Roveband away and open it again to use it.
+  zh: 已下载并通过校验，从后台划掉漫频后再打开即可使用。
+  zh-Hant: 已下載並通過驗證，從背景滑掉漫頻後再打開即可使用。
+  ja: ダウンロードと検証が完了しました。Roveband をスワイプして終了し、開き直すと使えます。
+update.ready:
+  en: "Version %{version} is ready"
+  zh: "新版本 %{version} 已就绪"
+  zh-Hant: "新版本 %{version} 已就緒"
+  ja: "バージョン %{version} の準備ができました"
+update.checkingTitle:
+  en: Checking for updates
+  zh: 正在检查更新
+  zh-Hant: 正在檢查更新
+  ja: アップデートを確認中
+update.checkingBody:
+  en: Reading and verifying the signed manifest.
+  zh: 读取并校验签名的发布清单。
+  zh-Hant: 讀取並驗證簽署的發布清單。
+  ja: 署名付きのマニフェストを読み込んで検証しています。
+update.currentTitle:
+  en: Up to date
+  zh: 已是最新版本
+  zh-Hant: 已是最新版本
+  ja: 最新です
+update.currentBody:
+  en: No code package newer than this one.
+  zh: 没有比当前更新的代码包。
+  zh-Hant: 沒有比目前更新的程式碼套件。
+  ja: これより新しいコードパッケージはありません。
+update.currentBodyDev:
+  en: A development run, or no update root configured. Packages aren't checked.
+  zh: 开发运行或未配置更新信任根，不检查代码包。
+  zh-Hant: 開發執行或未設定更新信任根，不檢查程式碼套件。
+  ja: 開発実行中か、更新の信頼ルートが未設定のため、パッケージを確認しません。
+update.availableTitle:
+  en: "Version %{version} is available"
+  zh: "版本 %{version} 可用"
+  zh-Hant: "版本 %{version} 可用"
+  ja: "バージョン %{version} が利用可能"
+update.availableBody:
+  en: "Tap Update to get it. The app closes when it is ready; open it again to use the new version."
+  zh: "点「更新」下载，完成后应用会关闭，重新打开即是新版本。"
+  zh-Hant: "點「更新」下載，完成後應用程式會關閉，重新開啟即是新版本。"
+  ja: "「アップデート」をタップすると取得します。準備ができるとアプリが閉じるので、もう一度開くと新しいバージョンになります。"
+update.availableBodyIos:
+  en: "Tap Update to get it, then swipe Roveband away and open it again to use the new version."
+  zh: "点「更新」下载，完成后从后台划掉漫频，重新打开即是新版本。"
+  zh-Hant: "點「更新」下載，完成後從背景劃掉漫頻，重新開啟即是新版本。"
+  ja: "「アップデート」をタップして取得したら、Roveband を上にスワイプして閉じ、もう一度開くと新しいバージョンになります。"
+update.downloadingTitle:
+  en: Downloading the update
+  zh: 正在下载更新包
+  zh-Hant: 正在下載更新套件
+  ja: アップデートをダウンロード中
+update.downloadingBody:
+  en: Size, SHA-256 and signature are checked after download.
+  zh: 下载后校验大小、SHA-256 与签名。
+  zh-Hant: 下載後驗證大小、SHA-256 與簽章。
+  ja: ダウンロード後にサイズ、SHA-256、署名を検証します。
+update.errorTitle:
+  en: Update not finished
+  zh: 更新未完成
+  zh-Hant: 更新未完成
+  ja: アップデートが完了しませんでした
+update.idleTitle:
+  en: "Version %{version}"
+  zh: "当前版本 %{version}"
+  zh-Hant: "目前版本 %{version}"
+  ja: "現在のバージョン %{version}"
+update.idleBody:
+  en: "New features arrive as small code updates, no reinstall needed."
+  zh: "新功能以代码包形式送达，无需重新安装。"
+  zh-Hant: "新功能以程式碼包形式送達，無需重新安裝。"
+  ja: "新機能は小さなコード更新で届きます。再インストールは不要です。"
+update.checking:
+  en: Checking
+  zh: 检查中
+  zh-Hant: 檢查中
+  ja: 確認中
+update.downloading:
+  en: "Downloading %{percent}%"
+  zh: "下载中 %{percent}%"
+  zh-Hant: "下載中 %{percent}%"
+  ja: "ダウンロード中 %{percent}%"
+update.recheck:
+  en: Check again
+  zh: 重新检查
+  zh-Hant: 重新檢查
+  ja: 再確認
+update.check:
+  en: Check for updates
+  zh: 检查更新
+  zh-Hant: 檢查更新
+  ja: アップデートを確認
+update.install:
+  en: "Update"
+  zh: "更新"
+  zh-Hant: "更新"
+  ja: "アップデート"
+update.progress:
+  en: Download progress
+  zh: 下载进度
+  zh-Hant: 下載進度
+  ja: ダウンロードの進捗
+update.nextNotes:
+  en: "What's new in %{version}"
+  zh: "%{version} 更新内容"
+  zh-Hant: "%{version} 更新內容"
+  ja: "%{version} の新機能"
+update.currentNotes:
+  en: "What's new in this version (%{version})"
+  zh: "当前版本 %{version} 更新内容"
+  zh-Hant: "目前版本 %{version} 更新內容"
+  ja: "このバージョン（%{version}）の新機能"
+update.refused:
+  en: The update failed verification and wasn't installed. This version stays.
+  zh: 更新包校验未通过，已拒绝安装，当前版本不变。
+  zh-Hant: 更新套件驗證未通過，已拒絕安裝，目前版本不變。
+  ja: アップデートの検証に失敗したため、インストールしませんでした。現在のバージョンのままです。
+update.networkFailed:
+  en: The network dropped before the update finished. This version keeps working.
+  zh: 网络中断，更新未完成。当前版本仍可正常使用。
+  zh-Hant: 網路中斷，更新未完成。目前版本仍可正常使用。
+  ja: ネットワークが切れたため、アップデートが完了しませんでした。現在のバージョンは引き続き使えます。
+update.failed:
+  en: The update didn't finish. This version keeps working.
+  zh: 更新未完成，当前版本仍可正常使用。
+  zh-Hant: 更新未完成，目前版本仍可正常使用。
+  ja: アップデートが完了しませんでした。現在のバージョンは引き続き使えます。
+
+settings.shellVersion:
+  en: App version
+  zh: 应用版本
+  zh-Hant: 應用程式版本
+  ja: アプリのバージョン
+settings.code:
+  en: Running code
+  zh: 当前代码包
+  zh-Hant: 目前程式碼套件
+  ja: 実行中のコード
+settings.builtIn:
+  en: "built in"
+  zh: "内置"
+  zh-Hant: "內建"
+  ja: "内蔵"
+settings.runtime:
+  en: "Runtime"
+  zh: "运行时"
+  zh-Hant: "執行環境"
+  ja: "ランタイム"
+settings.updates:
+  en: Software update
+  zh: 软件更新
+  zh-Hant: 軟體更新
+  ja: ソフトウェアアップデート
+settings.preferences:
+  en: Preferences
+  zh: 偏好
+  zh-Hant: 偏好設定
+  ja: 環境設定
+settings.appearance:
+  en: Appearance
+  zh: 外观
+  zh-Hant: 外觀
+  ja: 外観
+settings.language:
+  en: Language
+  zh: 语言
+  zh-Hant: 語言
+  ja: 言語
+settings.about:
+  en: About
+  zh: 关于
+  zh-Hant: 關於
+  ja: このアプリについて
+settings.credits:
+  en: "Stations come from the community-run Radio Browser directory and play straight from each broadcaster. The map uses Natural Earth public-domain data. Favorites and history stay on this device."
+  zh: "电台目录来自社区维护的 Radio Browser，音频由各电台直接播出；地图使用 Natural Earth 公共领域数据。收藏和收听历史只保存在这台设备上。"
+  zh-Hant: "電台目錄來自社群維護的 Radio Browser，音訊由各電台直接播出；地圖使用 Natural Earth 公共領域資料。收藏和收聽紀錄只保存在這台裝置上。"
+  ja: "局の一覧はコミュニティが運営する Radio Browser から、音声は各局から直接届きます。地図は Natural Earth のパブリックドメインデータです。お気に入りと履歴はこの端末にだけ保存されます。"
+
+appearance.system:
+  en: System
+  zh: 跟随系统
+  zh-Hant: 跟隨系統
+  ja: システム
+appearance.dark:
+  en: Dark
+  zh: 深色
+  zh-Hant: 深色
+  ja: ダーク
+appearance.light:
+  en: Light
+  zh: 浅色
+  zh-Hant: 淺色
+  ja: ライト
+
+language.system:
+  en: System
+  zh: 跟随系统
+  zh-Hant: 跟隨系統
+  ja: システムに合わせる
+
+weather.clear:
+  en: "Clear"
+  zh: "晴"
+  zh-Hant: "晴"
+  ja: "晴れ"
+weather.partly:
+  en: "Partly cloudy"
+  zh: "多云"
+  zh-Hant: "多雲"
+  ja: "晴れ時々曇り"
+weather.cloudy:
+  en: "Overcast"
+  zh: "阴"
+  zh-Hant: "陰"
+  ja: "曇り"
+weather.fog:
+  en: "Fog"
+  zh: "雾"
+  zh-Hant: "霧"
+  ja: "霧"
+weather.drizzle:
+  en: "Drizzle"
+  zh: "毛毛雨"
+  zh-Hant: "毛毛雨"
+  ja: "霧雨"
+weather.rain:
+  en: "Rain"
+  zh: "雨"
+  zh-Hant: "雨"
+  ja: "雨"
+weather.snow:
+  en: "Snow"
+  zh: "雪"
+  zh-Hant: "雪"
+  ja: "雪"
+weather.storm:
+  en: "Thunderstorm"
+  zh: "雷雨"
+  zh-Hant: "雷雨"
+  ja: "雷雨"
+weather.local:
+  en: "%{time} there"
+  zh: "当地 %{time}"
+  zh-Hant: "當地 %{time}"
+  ja: "現地 %{time}"
