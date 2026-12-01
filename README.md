@@ -26,7 +26,8 @@ It is a standalone [NSH](https://nsh.dev) app: one TypeScript codebase rendered 
 installed once per platform and updated over the air with signed code packages from a static update feed.
 
 **Download:** macOS and Android installers are on the [Releases](https://github.com/Cooooooker/roveband/releases/latest)
-page; iOS installs through [TestFlight](https://testflight.apple.com/join/fUEkuXrv).
+page; iOS installs through [TestFlight](https://testflight.apple.com/join/fUEkuXrv). The released installers take their
+updates from [roveband-updates](https://github.com/Cooooooker/roveband-updates), a public repository of signed files.
 
 <p align="center">
   <img src="docs/screenshots/ios-discover.jpg" width="23%" alt="Discover: the globe tuner on iPhone">
@@ -240,13 +241,19 @@ release key for the app id). Never commit or print a `.secret`.
 
 ### Ship code (OTA)
 
+Roveband's own feed is a public GitHub repository served by `raw.githubusercontent.com`:
+
 ```sh
-export ROVEBAND_FEED_URL=https://updates.example.com/roveband/latest.json
-export ROVEBAND_PACKAGE_BASE_URL=https://updates.example.com/roveband
-export ROVEBAND_UPLOAD='aws s3 cp "$FILE" "s3://example-bucket/roveband/$DEST"'   # any copy command
+export ROVEBAND_FEED_URL=https://raw.githubusercontent.com/Cooooooker/roveband-updates/main/latest.json
+export ROVEBAND_PACKAGE_BASE_URL=https://raw.githubusercontent.com/Cooooooker/roveband-updates/main
+export ROVEBAND_FEED_REPO=~/code/roveband-updates                       # a clone of that repository
+export ROVEBAND_UPLOAD='scripts/upload-git.sh "$FILE" "$DEST"'
 
 scripts/release.sh -m "What changed" --push
 ```
+
+Any other static host works the same way with its own copy command, for example
+`ROVEBAND_UPLOAD='aws s3 cp "$FILE" "s3://example-bucket/roveband/$DEST"'`.
 
 `release.sh` raises the patch version and the build, records the notes, runs `nsh check` and `nsh test`, commits,
 signs the package and the manifest, uploads the package before the manifest, reads the feed back and pushes the
@@ -276,7 +283,7 @@ Roveband's OTA pipeline is not tied to radio; another standalone NSH app can tak
 | --- | --- |
 | Create and certify signing keys | `scripts/keys.sh` |
 | Bake the update trust into installers | `scripts/package.sh`, `scripts/inject-updater.py`, `scripts/env.sh` |
-| Build, sign and publish an OTA release | `scripts/release.sh`, `scripts/ota.sh` |
+| Build, sign and publish an OTA release | `scripts/release.sh`, `scripts/ota.sh`, `scripts/upload-git.sh` |
 | Check, download and apply updates in the app, and treat 404 as up to date | `src/store/updates.ts` |
 | Tell the user a new version is there, per platform | `src/features/shell/UpdateReady.tsx` (swap in your own `Button` and copy) |
 | One set of release notes for the app and the manifest | `release-notes.json`, `src/features/pages/Settings.tsx` |
@@ -315,6 +322,7 @@ own installers. A build without `--updater` (or `nsh run`) checks for nothing, a
 | `ROVEBAND_PACKAGE_BASE_URL` | (required for releases) | the URL the package directories sit under |
 | `ROVEBAND_PACKAGE_ROOT` | `$ROVEBAND_KEYS/root.pub` | the package root baked into installers |
 | `ROVEBAND_UPLOAD` | (none) | copy command `release.sh` runs with `$FILE` and `$DEST` |
+| `ROVEBAND_FEED_REPO` | (none) | the clone `scripts/upload-git.sh` publishes into |
 | `DIST` | `./dist` | build output |
 
 ## Design

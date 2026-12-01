@@ -6,7 +6,8 @@
 # With ROVEBAND_UPLOAD set it also uploads: a shell command run with $FILE (the local file) and $DEST (its path under
 # the feed's base: the package at <version>/<file> under ROVEBAND_PACKAGE_BASE_URL, latest.json and its .sig next to
 # ROVEBAND_FEED_URL; simplest when both share one base). The package goes first, the manifest last, so no manifest
-# ever names a package that is not there yet. Example: ROVEBAND_UPLOAD='aws s3 cp "$FILE" "s3://my-bucket/roveband/$DEST"'.
+# ever names a package that is not there yet. Examples: ROVEBAND_UPLOAD='aws s3 cp "$FILE" "s3://my-bucket/roveband/$DEST"',
+# or for a feed kept in a Git repository: ROVEBAND_UPLOAD='scripts/upload-git.sh "$FILE" "$DEST"' (see that script).
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 check_nsh
@@ -70,8 +71,14 @@ if [ -n "${ROVEBAND_UPLOAD:-}" ]; then
   upload "$pkg" "$version/$(basename "$pkg")"
   upload "$feed/latest.json" "latest.json"
   upload "$feed/latest.json.sig" "latest.json.sig"
-  served="$(curl -fsS "$FEED_URL" | python3 -c 'import json,sys;d=json.load(sys.stdin);print(d["version"], d["package"]["build"])')"
-  [ "$served" = "$version $build" ] || { echo "error: the feed serves $served, expected $version $build" >&2; exit 1; }
+  # Static hosts and CDNs cache for a while (raw.githubusercontent.com about five minutes): wait for the new manifest.
+  served=""
+  for _ in $(seq 1 24); do
+    served="$(curl -fsS -H 'Cache-Control: no-cache' "$FEED_URL" | python3 -c 'import json,sys;d=json.load(sys.stdin);print(d["version"], d["package"]["build"])' 2>/dev/null || true)"
+    [ "$served" = "$version $build" ] && break
+    sleep 15
+  done
+  [ "$served" = "$version $build" ] || { echo "error: the feed serves ${served:-nothing readable}, expected $version $build" >&2; exit 1; }
   echo "the feed serves $served: installed apps find it at their next check"
 else
   echo "upload the package first, then latest.json and latest.json.sig (or set ROVEBAND_UPLOAD)"

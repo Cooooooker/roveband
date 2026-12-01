@@ -24,7 +24,8 @@
 静态更新源下发的签名代码包在线更新（OTA）。
 
 **下载：** macOS 和 Android 安装包在 [Releases](https://github.com/Cooooooker/roveband/releases/latest) 页面；iOS 通过
-[TestFlight](https://testflight.apple.com/join/fUEkuXrv) 安装。
+[TestFlight](https://testflight.apple.com/join/fUEkuXrv) 安装。Release 里的安装包从
+[roveband-updates](https://github.com/Cooooooker/roveband-updates) 接收更新，那是一个只放签名文件的公开仓库。
 
 <p align="center">
   <img src="docs/screenshots/ios-discover.jpg" width="23%" alt="发现：iPhone 上的地球调谐器">
@@ -230,13 +231,19 @@ flowchart TD
 
 ### 发布代码（OTA）
 
+漫频自己的更新源是一个公开的 GitHub 仓库，通过 `raw.githubusercontent.com` 提供：
+
 ```sh
-export ROVEBAND_FEED_URL=https://updates.example.com/roveband/latest.json
-export ROVEBAND_PACKAGE_BASE_URL=https://updates.example.com/roveband
-export ROVEBAND_UPLOAD='aws s3 cp "$FILE" "s3://example-bucket/roveband/$DEST"'   # 任意复制命令
+export ROVEBAND_FEED_URL=https://raw.githubusercontent.com/Cooooooker/roveband-updates/main/latest.json
+export ROVEBAND_PACKAGE_BASE_URL=https://raw.githubusercontent.com/Cooooooker/roveband-updates/main
+export ROVEBAND_FEED_REPO=~/code/roveband-updates                       # 这个仓库的本地副本
+export ROVEBAND_UPLOAD='scripts/upload-git.sh "$FILE" "$DEST"'
 
 scripts/release.sh -m "改了什么" --push
 ```
+
+换成其他静态托管也一样，换一条复制命令就行，比如
+`ROVEBAND_UPLOAD='aws s3 cp "$FILE" "s3://example-bucket/roveband/$DEST"'`。
 
 `release.sh` 会提升 patch 版本号和 build、记录更新说明、跑 `nsh check` 和 `nsh test`、提交、给代码包和清单签名、先上传
 代码包再上传清单、读回更新源核对，最后推送提交。工作区不干净时它会拒绝执行。没设置 `ROVEBAND_UPLOAD` 时，它签完名就停下，
@@ -266,7 +273,7 @@ Google Play 或你自己的网站分发。
 | --- | --- |
 | 生成并认证签名密钥 | `scripts/keys.sh` |
 | 把更新信任写进安装包 | `scripts/package.sh`、`scripts/inject-updater.py`、`scripts/env.sh` |
-| 构建、签名并发布 OTA | `scripts/release.sh`、`scripts/ota.sh` |
+| 构建、签名并发布 OTA | `scripts/release.sh`、`scripts/ota.sh`、`scripts/upload-git.sh` |
 | 在 App 里检查、下载、应用更新，并把 404 当作「已是最新」 | `src/store/updates.ts` |
 | 按平台告诉用户有新版本 | `src/features/shell/UpdateReady.tsx`（换成你自己的 `Button` 和文案） |
 | App 和更新清单共用一份更新说明 | `release-notes.json`、`src/features/pages/Settings.tsx` |
@@ -302,6 +309,7 @@ Google Play 或你自己的网站分发。
 | `ROVEBAND_PACKAGE_BASE_URL` | （发布时必填） | 代码包目录所在的根地址 |
 | `ROVEBAND_PACKAGE_ROOT` | `$ROVEBAND_KEYS/root.pub` | 写进安装包的包根公钥 |
 | `ROVEBAND_UPLOAD` | （无） | `release.sh` 用 `$FILE` 和 `$DEST` 执行的复制命令 |
+| `ROVEBAND_FEED_REPO` | （无） | `scripts/upload-git.sh` 发布到的本地仓库副本 |
 | `DIST` | `./dist` | 构建输出目录 |
 
 ## 设计
