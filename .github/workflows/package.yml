@@ -2,7 +2,7 @@ name: Package
 
 # Builds the installers once per platform, unsigned, and checks what comes out: the native module is compiled for
 # iOS and Android only here (CI's check job builds it for macOS). Runs when the native side or packaging changes,
-# and by hand; macOS minutes are dear on a private repository, so not on every push.
+# and by hand; packaging takes long, so not on every push.
 
 on:
   push:
