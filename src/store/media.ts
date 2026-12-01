@@ -1,7 +1,7 @@
 // The platform around the stream (roveband-media, in shells built with it): the playback session so iOS keeps
 // playing in the background, Now Playing on the lock screen and in Control Center with its buttons, and what a radio
 // app does when the system interrupts it. Older shells have no such module: the import fails and nothing changes.
-import { effect, untracked } from "nsh";
+import { effect, signal, untracked } from "nsh";
 import type { MediaModule } from "roveband-media";
 import { placeOf } from "../data/station-text";
 import { tuningBand } from "./band";
@@ -61,20 +61,24 @@ function connect(media: MediaModule) {
     if (isPlaying()) pause();
   });
 
-  // The session is taken as a stream starts; Now Playing follows the station, its track and play / pause.
+  // The session is taken as a stream starts; Now Playing follows the station, its track and play / pause from the
+  // first play on (before it the app shows nothing outside itself, and Android starts no service).
   let active = false;
+  const played = signal(false);
   effect(() => {
     const wants = isPlaying();
     const connecting = playbackStatus() === "connecting";
     untracked(() => {
       if (wants && connecting && !active) {
         active = true;
+        played.set(true);
         media.activate();
       }
       if (!wants) active = false;
     });
   });
   effect(() => {
+    if (!played()) return;
     const station = currentStation();
     const track = nowPlaying();
     const playing = isPlaying();

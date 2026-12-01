@@ -280,6 +280,11 @@ Steps: put your app id in `nsh.json` (it also scopes `Storage`, so changing it l
 `scripts/` and rename the `ROVEBAND_*` variables if you like, run `scripts/keys.sh` once, build the baseline installers
 with `scripts/package.sh <target> --updater`, then ship every later code change with `scripts/release.sh`.
 
+**Why there is no update address to type in Settings.** An installer trusts what it was built with: the manifest key
+and the package root decide what it runs, not the address it fetches from. An address entered at run time could only
+point at another copy of the same developer's feed, signed by the same keys; a fork brings its own keys and builds its
+own installers. A build without `--updater` (or `nsh run`) checks for nothing, and Settings says so.
+
 ### Pitfalls
 
 - **A wrong feed URL or package root fails silently until it is too late.** Installers built with them reject or never

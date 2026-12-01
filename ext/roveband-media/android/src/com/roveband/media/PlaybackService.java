@@ -53,7 +53,9 @@ public final class PlaybackService extends Service {
         super.onCreate();
         NotificationManager manager = getSystemService(NotificationManager.class);
         if (manager != null && manager.getNotificationChannel(CHANNEL) == null) {
-            NotificationChannel channel = new NotificationChannel(CHANNEL, getString(getApplicationInfo().labelRes), NotificationManager.IMPORTANCE_LOW);
+            // The app's name is a plain string in an NSH package, not a resource: read it through the package manager.
+            CharSequence name = getPackageManager().getApplicationLabel(getApplicationInfo());
+            NotificationChannel channel = new NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_LOW);
             channel.setShowBadge(false);
             manager.createNotificationChannel(channel);
         }
