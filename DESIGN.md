@@ -24,7 +24,12 @@ GPUI is out of scope for 1.0 (no standalone audio/OTA host there yet).
   `atlas-target`, `atlas-target-label`, `atlas-tick`, `atlas-tick-major`, `atlas-ring`, `atlas-knob-face`,
   `atlas-knob-face-hi`, `atlas-knob-tick`. Dark values equal the instrument globe; light values are a paper atlas.
   The globe takes `palette="instrument" | "atlas"` and reads every color from that set; `globe-night` / `atlas-night`
-  tint the night side. Phones draw no longitude dial (a thin atmosphere instead); the desktop's instrument keeps it.
+  tint the night side of the Canvas-only globe. Every platform draws the same globe, with no longitude dial.
+- **Earth** (the dark appearance's orbital globe, `src/features/tuner/earth.ts`): `earth-ocean`, `earth-deep`,
+  `earth-glint`, `earth-land`, `earth-land-lit`, `earth-ice`, `earth-night`, `earth-dusk`, `earth-cloud`, `earth-air`,
+  all drawn from the brand's ink-teal and sage rather than photographic blues. The light appearance keeps the atlas
+  under the same light shader (`atlas-night`, `atlas-dusk`, white clouds). `atlas-city` / `globe-city` are the city
+  lights.
 - **Glass**: `glass`, `glass-edge`, `glass-selected`, `scrim`.
 - **Radii**: `radius-sm` 5, `radius` 9, `radius-lg` 12, `radius-xl` 18, `radius-pill` 28.
 - **Art palettes** are data (`ART_PALETTES` in `src/data/stations.ts`): each station's generated cover picks one by its id.
@@ -67,6 +72,8 @@ Reduced motion: every line lands at its end state at once unless noted.
 | Discover | Drag the globe | 1:1 under the finger (57.3/R °/pt), longitude and tilt (±65°); no easing while held | iOS (held drag screenshot), macOS 59 fps |
 | Discover | Release a drag | Coasts with the gesture's velocity (0.22s worth, ≤90°) and settles on the nearest station, 240–720ms by distance | iOS, Android, macOS |
 | Discover | Tap a city | Tunes it; globe turns as above | headless |
+| Discover | City lights | Night-side cities breathe on one native loop (`AnimatedValue`, 9 s linear) read through six phases; large cities steadier, small towns quicker and deeper; still under reduced motion | iOS, macOS |
+| Discover | Clouds and daylight | The light shader turns the clouds with the globe and drifts them east (`nsh.time`, very slow); night and the twilights follow the real sun per pixel; clouds hold still under reduced motion | iOS, macOS |
 | Discover | Night moves | The night caps and the sun's highlight follow the real sun, redrawn on the minute; no tween (it moves 0.25° a minute) | iOS |
 | Discover | City name changes | Rises 8pt and fades in, `base` | macOS |
 | Discover | Rail moves to the new station | Rail slides by the slot count toward the move, `base`, ease-in-out | macOS |
@@ -95,7 +102,7 @@ list rhythm carry the position instead.
 ## Interaction
 
 - Shuffle: on phones a tuning knob in the tuner header, drawn from the app icon's arcs on the dark `globe-disc`; on the
-  desktop's instrument panel a labeled instrument button beside the directory. Both play a random station of the band.
+  desktop a labeled button beside the directory. Both play a random station of the band.
 - Updates: a release build checks once after start and only says a new version is there (a bar on Discover, the card
   in Settings); nothing downloads until the listener taps Update. Then it downloads and verifies, and leaves the app:
   macOS restarts into it, Android closes (the next open runs it), iOS (which forbids an app to quit) says to swipe it away.
@@ -125,7 +132,7 @@ list rhythm carry the position instead.
 - Radius: panels, groups and sheets' lists 12, controls 5–9, pills full, glass bars 28 (iOS) / 18 (Android), covers 5/9/12 — consistent.
 - Typography: one scale; mono only for data. Passed.
 - Spacing and alignment: 28pt desktop margins, 12–16pt phone; rows 54–62pt. Passed.
-- Color: tokens only; instrument stays dark in light mode, phone globe sits on `globe-disc`. Passed.
+- Color: tokens only; the tuner and its globe follow the appearance on every platform. Passed.
 - Hover / pressed: every control (see inventory). Passed on macOS.
 - States: idle, connecting, playing, buffering, error + retry, empty favorites / history / search. Passed headless and on screen.
 - Motion: inventory above, verified lines marked.

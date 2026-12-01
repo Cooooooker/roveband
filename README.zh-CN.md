@@ -29,7 +29,7 @@
 
 <p align="center">
   <img src="docs/screenshots/ios-dark.jpg" height="380" alt="iPhone 上的发现页">
-  <img src="docs/screenshots/macos.jpg" height="380" alt="macOS 窗口和仪器面板">
+  <img src="docs/screenshots/macos.jpg" height="380" alt="macOS 上的发现页">
 </p>
 
 https://github.com/user-attachments/assets/03873122-59a4-48e9-8f11-ce85eb76b078
@@ -52,11 +52,11 @@ https://github.com/user-attachments/assets/03873122-59a4-48e9-8f11-ce85eb76b078
 
 ## 功能
 
-- **地球调谐器。** Natural Earth 海岸线（90 个多边形、3,206 个点）加点阵纹理，正射投影，在 Canvas 上原生绘制，约 60 fps。
-  拖动时经度和倾角 1:1 跟手；甩出后会惯性滑行并停在最近的电台；方向键和读屏软件可以逐台切换。地球按真实的太阳位置打光：
-  夜半球和晨昏线就在它们此刻所在的位置，夜里的电台会留一点微光。
+- **地球调谐器。** Natural Earth 1:50m 海岸线，正射投影，约 60 fps。深色模式下是从太空看到的地球：GPU 着色器画出海洋和
+  海面反光、大气层、随地球转动的云层，并按真实的太阳位置逐像素画出夜晚和晨昏线；浅色模式是同样光照下的纸质地图集。
+  夜里的城市灯火会闪烁。拖动时经度和倾角 1:1 跟手；甩出后会惯性滑行并停在最近的电台；方向键和读屏软件可以逐台切换。
 - **随心旋钮。** 用应用图标的弧线画成的调谐旋钮：转一下，地球多转一圈，再减速落到一座随机的城市。
-- **真实电台。** 精选的 21 个 HTTPS 直播流，分布在六大洲；还可以通过 Radio Browser 实时搜索、按国家浏览，带服务器故障
+- **真实电台。** 精选的 37 个 HTTPS 直播流，分布在六大洲，其中 16 个在中国；还可以通过 Radio Browser 实时搜索、按国家浏览，带服务器故障
   切换和缓存。连接中、缓冲、超时和播放出错都有对应的状态和重试。
 - **播放器。** 从电台音频本身实时解码的频谱、正在播放的曲目、电台所在地的当地时间和天气、上一个 / 下一个、音量、定时停止
   （到点停或播完这首停），以及电台介绍。
@@ -130,7 +130,7 @@ locales/                 翻译：界面、电台地点和介绍、更新说明
 theme.json               语义色板，深色和浅色
 release-notes.json       每个版本一行说明：App 里显示，也签进更新清单
 scripts/                 密钥、打包、OTA 构建和发布
-tools/extract-land.mjs   从 Natural Earth 陆地数据重新生成 src/geo/land.ts
+tools/build-geo.mjs      从 Natural Earth 数据重新生成 src/geo/land.ts 和 cities.ts
 DESIGN.md                视觉语言、色板、动效清单
 ```
 

@@ -119,7 +119,7 @@ function lineSamples(): [number, number][][] {
   const lines: [number, number][][] = [];
   for (let lon = -180; lon < 180; lon += 15) {
     const line: [number, number][] = [];
-    for (let lat = -84; lat <= 84; lat += 4) line.push([lon, lat]);
+    for (let lat = -72; lat <= 72; lat += 4) line.push([lon, lat]);
     lines.push(line);
   }
   for (let lat = -75; lat <= 75; lat += 15) {

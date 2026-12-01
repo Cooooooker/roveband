@@ -93,8 +93,8 @@ function ShuffleKnob() {
   );
 }
 
-/** The phone gets the knob; the desktop's instrument panel keeps a labeled control beside Directory. */
+/** The phone gets the knob; the desktop keeps a labeled control beside Directory. */
 export function RandomTuneButton(props: { framed: boolean }) {
   if (!props.framed) return <ShuffleKnob />;
-  return <Button label={t("shuffle.button")} icon="shuffle" variant="instrument" size="sm" onPress={pickRandom} testID="random-play" />;
+  return <Button label={t("shuffle.button")} icon="shuffle" size="sm" onPress={pickRandom} testID="random-play" />;
 }

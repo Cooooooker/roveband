@@ -1,5 +1,5 @@
-// The world tuner: the city tuned, its coordinates, the globe and the rail. On the desktop it is an instrument panel;
-// on phones it sits on the page itself.
+// The world tuner: the city tuned, its coordinates, the globe and the rail. On the desktop it sits in a card; on phones
+// on the page itself. Both follow the appearance, with the same globe.
 import { createMotion, effect, reduceMotion, Text, untracked, View } from "nsh";
 import type { Station } from "../../data/stations";
 import { tuningBand } from "../../store/band";
@@ -49,17 +49,17 @@ export function TunerPanel(props: { globeSize: number }) {
   return (
     <View
       testID="tuner"
-      class={framed ? "relative gap-1 overflow-hidden rounded-(--radius-lg) border border-instrument-edge bg-instrument px-5 pb-3 pt-5" : "relative gap-1 pt-1.5"}
+      class={framed ? "relative gap-1 overflow-hidden rounded-(--radius-lg) border border-border bg-raised px-5 pb-3 pt-5" : "relative gap-1 pt-1.5"}
     >
       {/* On phones the sky runs to the screen's edges, past the page's 16 pt margin. */}
       <WeatherSky station={station()} style={framed ? undefined : { left: -16, right: -16 }} />
       <View class={`flex-row items-start justify-between gap-2`}>
         <View class="flex-1">
-          <Text class={`text-xs font-medium ${framed ? "text-instrument-muted" : "text-muted-foreground"}`}>{t("tuner.title")}</Text>
+          <Text class="text-xs font-medium text-muted-foreground">{t("tuner.title")}</Text>
           <View style={title.style}>
             <Text
               role="header"
-              class={`line-clamp-1 font-medium tracking-tighter ${framed ? "text-instrument-foreground" : "text-foreground"}`}
+              class="line-clamp-1 font-medium tracking-tighter text-foreground"
               style={{ fontSize: framed ? 46 : 36, lineHeight: framed ? 52 : 42 }}
             >
               {station().city}
@@ -75,21 +75,21 @@ export function TunerPanel(props: { globeSize: number }) {
             }
           >
             <View class="gap-1">
-              <Text class="line-clamp-1 font-mono text-xs text-instrument-muted">{coordinates(station())}</Text>
-              <LocalSky station={station()} tone="instrument" testID="local-sky" />
+              <Text class="line-clamp-1 font-mono text-xs text-muted-foreground">{coordinates(station())}</Text>
+              <LocalSky station={station()} testID="local-sky" />
             </View>
           </If>
         </View>
         <View class="flex-row items-center gap-2">
           <RandomTuneButton framed={framed} />
           <If when={framed}>
-            <Button label={t("tuner.directory")} icon="directory" variant="instrument" size="sm" onPress={() => go("world")} />
+            <Button label={t("tuner.directory")} icon="directory" size="sm" onPress={() => go("world")} />
           </If>
         </View>
       </View>
-      <Globe band={tuningBand()} current={station()} onTune={tune} maxSize={props.globeSize} dial={framed} palette={framed ? "instrument" : "atlas"} note={temperature()} testID="globe" />
-      <Text class={`mb-2 self-center text-xs ${framed ? "-mt-2 text-instrument-muted" : "mt-1 text-muted-foreground"}`}>{t("tuner.hint")}</Text>
-      <TuningRail band={tuningBand()} current={station()} onTune={tune} tone={framed ? "instrument" : "app"} />
+      <Globe band={tuningBand()} current={station()} onTune={tune} maxSize={props.globeSize} palette="atlas" note={temperature()} testID="globe" />
+      <Text class="mb-2 mt-1 self-center text-xs text-muted-foreground">{t("tuner.hint")}</Text>
+      <TuningRail band={tuningBand()} current={station()} onTune={tune} tone="app" />
     </View>
   );
 }

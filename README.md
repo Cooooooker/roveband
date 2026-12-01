@@ -31,7 +31,7 @@ updates from [roveband-updates](https://github.com/Cooooooker/roveband-updates),
 
 <p align="center">
   <img src="docs/screenshots/ios-dark.jpg" height="380" alt="Discover on iPhone">
-  <img src="docs/screenshots/macos.jpg" height="380" alt="macOS window with the instrument panel">
+  <img src="docs/screenshots/macos.jpg" height="380" alt="Discover on macOS">
 </p>
 
 https://github.com/user-attachments/assets/03873122-59a4-48e9-8f11-ce85eb76b078
@@ -54,13 +54,14 @@ https://github.com/user-attachments/assets/03873122-59a4-48e9-8f11-ce85eb76b078
 
 ## Features
 
-- **Globe tuner.** Natural Earth coastlines (90 rings, 3,206 points) and a dot texture, projected orthographically and
-  drawn natively on a Canvas at ~60 fps. Drag follows the finger 1:1 in longitude and tilt; a throw coasts and settles
-  on the nearest station; arrow keys and screen readers step through the band. Lit by the real sun: night and the
-  twilights fall where they are now, and stations in the dark keep a faint glow.
+- **Globe tuner.** Natural Earth 1:50m coastlines, projected orthographically at ~60 fps. In dark mode it is the
+  Earth seen from orbit: GPU shaders light the sea and its glint, draw the atmosphere, clouds that turn with the
+  globe, and night and the twilights pixel by pixel where the real sun puts them now. Light mode keeps a paper atlas
+  under the same light. City lights twinkle on the night side. Drag follows the finger 1:1 in longitude and tilt; a
+  throw coasts and settles on the nearest station; arrow keys and screen readers step through the band.
 - **Shuffle knob.** A tuning knob drawn from the app icon's arcs: turn it and the globe makes one extra lap before it
   decelerates onto a random city.
-- **Real stations.** 21 curated HTTPS streams across six continents, plus live search and browsing by country through
+- **Real stations.** 37 curated HTTPS streams across six continents, 16 of them in China, plus live search and browsing by country through
   Radio Browser with server failover and caching. Connecting, buffering, timeouts and stream errors each have a state
   and a retry.
 - **Player.** A live spectrum decoded from the stream itself, the track now playing, the station's local time and
@@ -138,7 +139,7 @@ locales/                 translations: interface, station places and description
 theme.json               semantic color tokens, light and dark
 release-notes.json       one line per version: shown in the app and signed into the manifest
 scripts/                 keys, packaging, OTA build and release
-tools/extract-land.mjs   regenerates src/geo/land.ts from the Natural Earth mask
+tools/build-geo.mjs      regenerates src/geo/land.ts and cities.ts from Natural Earth
 DESIGN.md                visual language, tokens, motion inventory
 ```
 

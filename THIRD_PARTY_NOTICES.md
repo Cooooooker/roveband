@@ -30,6 +30,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ## Data
 
-- Land outlines: [Natural Earth](https://www.naturalearthdata.com/), public domain.
+- Land outlines (1:50m land) and city lights (populated places): [Natural Earth](https://www.naturalearthdata.com/),
+  public domain. The land comes as TopoJSON from [world-atlas](https://github.com/topojson/world-atlas) (ISC).
 - Station directory: [Radio Browser](https://www.radio-browser.info/), community-maintained.
 - Weather and local time: [Open-Meteo](https://open-meteo.com/), CC BY 4.0.
