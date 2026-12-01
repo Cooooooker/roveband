@@ -20,6 +20,7 @@ import { LanguageSheet } from "./LanguageSheet";
 import { useInsets } from "../shell/insets";
 import { applyAction, applyHint } from "../shell/UpdateReady";
 import { useMinute } from "../../store/weather";
+import { noteScroll } from "../../store/scrolling";
 import { t } from "nsh/i18n";
 import { currentLanguage, type Language, languageChoices, languageLabel, setLanguage } from "../../store/language";
 
@@ -159,7 +160,7 @@ export function Settings() {
   const runtimeLabel = () => `NSH ${shell?.nshVersion ?? "—"} · ${PLATFORM_NAMES[platform.os] ?? platform.os}`;
   return (
     <>
-      <Scroll class="flex-1" contentClass={insets.contentClass} scrollbar={false} testID="settings">
+      <Scroll class="flex-1" contentClass={insets.contentClass} scrollbar={false} onScroll={noteScroll} testID="settings">
         <View class="gap-6" style={{ maxWidth: 620 }}>
           <Section title={t("settings.preferences")}>
             <Group>

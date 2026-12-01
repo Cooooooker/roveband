@@ -1,6 +1,7 @@
 // A page of stations: a virtualized list that owns the page's scrolling, with the page's own header above the rows.
 import { List, View, type JSX } from "nsh";
 import type { Station } from "../../data/stations";
+import { noteScroll } from "../../store/scrolling";
 import { useInsets } from "../shell/insets";
 import { StationRow } from "./StationRow";
 
@@ -21,6 +22,7 @@ export function StationList(props: {
       testID={props.testID}
       class="flex-1"
       scrollbar={false}
+      onScroll={noteScroll}
       contentClass={insets.contentClass}
       header={props.header ? <View class="gap-3 pb-2">{props.header}</View> : undefined}
       empty={props.empty}

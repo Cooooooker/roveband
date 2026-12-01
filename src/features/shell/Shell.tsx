@@ -35,6 +35,10 @@ import {
   setSearchText,
 } from "../../store/nav";
 import { StationDetail } from "../stations/StationDetail";
+import { isScrolling } from "../../store/scrolling";
+
+/** The folded mini player's side. */
+const DISC = 56;
 import { runningCode } from "../../store/updates";
 import { Button, IconButton } from "../../ui/Button";
 import { SearchField } from "../../ui/Controls";
@@ -357,26 +361,38 @@ export function MobileShell() {
   BackHandler.on("press", () => {
     if (currentSection() !== "discover") go("discover");
   });
+  // While a page scrolls the mini player folds into a disc, and opens again once it rests.
+  const folded = signal(false);
+  effect(() => {
+    const fold = isScrolling();
+    untracked(() => {
+      if (fold === folded()) return;
+      LayoutAnimation.configureNext(LayoutAnimation.create(reduceMotion() ? 0 : duration.slow, "easeInEaseOut"));
+      folded.set(fold);
+    });
+  });
   return (
     <View class="flex-1 bg-background" style={{ paddingTop: safeArea().top }} onLayout={({ bounds }) => setScreenHeight(bounds.size.height)}>
       <Header />
       <Pages />
       <If when={dockShown()}>
         <View
-          class="absolute justify-center border border-glass-edge px-2.5"
+          class={`absolute justify-center overflow-hidden border border-glass-edge ${folded() ? "" : "px-2.5"}`}
           style={{
-            left: TAB_BAR.side,
+            // Folded it keeps its right edge and shrinks to a disc; the frame's change is animated natively.
+            left: folded() ? undefined : TAB_BAR.side,
             right: TAB_BAR.side,
+            width: folded() ? DISC : undefined,
             bottom: tabBarBottom() + TAB_BAR.height + 8,
-            height: DOCK_HEIGHT,
-            borderRadius: 18,
+            height: folded() ? DISC : DOCK_HEIGHT,
+            borderRadius: folded() ? DISC / 2 : 18,
             borderCurve: "continuous",
             glassEffect: "regular",
             backdropFilter: "blur(22px)",
             backgroundColor: platform.os === "ios" ? undefined : String(token("glass")),
           }}
         >
-          <Dock />
+          <Dock folded={folded()} />
         </View>
       </If>
       <TabBar />
