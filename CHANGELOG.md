@@ -6,6 +6,12 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.22 - 2026-12-01 · OTA build 132
+
+### Changed
+- The phone's mini player rests as a turning disc in the corner; a tap opens the full row, which folds again when a
+  page scrolls or the section changes.
+
 ## 1.1.21 - 2026-12-01 · OTA build 131 · iOS installer build 131
 
 ### Changed
