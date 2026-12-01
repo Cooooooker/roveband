@@ -8,7 +8,7 @@ amber for what is tuned, fine ticks and mono coordinates. This file records how 
 | Family | Platforms | Shell |
 | --- | --- | --- |
 | Desktop | macOS (AppKit) | Hidden title bar (46pt) with the sidebar toggle; icon sidebar 68pt, expanded 155pt; header with title and search; pages; dock (mini player) on every page but Discover and Player |
-| Mobile | iOS 26 (Liquid Glass), Android API 31+ (backdrop blur) | Page header (title + search glyph that opens a full-row field); floating glass tab bar sitting in the home-indicator area; floating glass dock above it; player as a bottom sheet with a grabber |
+| Mobile | iOS 26 (Liquid Glass), Android API 31+ (backdrop blur) | Page header (title + search glyph that opens a full-row field); floating glass tab bar sitting in the home-indicator area; above it the mini player resting as a turning glass disc at the right edge, opening into the full row on a tap; player and station details as bottom sheets with a grabber |
 
 GPUI is out of scope for 1.0 (no standalone audio/OTA host there yet).
 
@@ -57,10 +57,14 @@ variant (the desktop's sleep-timer alarm). Each wraps its `nsh/base` counterpart
 
 `instant` 120 · `fast` 160 · `base` 240 · `slow` 360 · `globe` 480 ms; easings enter (ease-out cubic), move
 (ease-in-out cubic), leave (ease-in quad), settle (0.22, 1, 0.36, 1); distances 4 / 8 / 16; scales press 0.97, icon 0.95.
+Playback loops (`motionBeat`, half-periods): on air 900, waiting for sound 700, the disc's ring 1100 ms; the folded
+record turns once in `recordTurn` 12 s. `touch` is the phone target (44pt / 48dp); `reach(side)` widens presses past a
+smaller control to it.
 
 ## Motion inventory
 
-Reduced motion: every line lands at its end state at once unless noted.
+Reduced motion: lines land at their end state at once unless noted. Known gaps: the spectrum keeps updating, the
+weather sky's fade and some press transitions are not yet guarded.
 
 | Screen | Change | Tool and tokens | Verified |
 | --- | --- | --- | --- |
@@ -110,8 +114,16 @@ list rhythm carry the position instead.
 - Shuffle: on phones a tuning knob in the tuner header, drawn from the app icon's arcs on the dark `globe-disc`; on the
   desktop a labeled button beside the directory. Both play a random station of the band.
 - Updates: a release build checks once after start and only says a new version is there (a bar on Discover, the card
-  in Settings); nothing downloads until the listener taps Update. Then it downloads and verifies, and leaves the app:
-  macOS restarts into it, Android closes (the next open runs it), iOS (which forbids an app to quit) says to swipe it away.
+  in Settings, with when it last checked); nothing downloads until the listener taps Update. Then it downloads and
+  verifies: macOS restarts into it; phones that can quit (iOS installers from 1.1.20, Android from 1.1.21) do so once
+  the app is in the background with nothing playing, so the next open runs it; older Android installers close at once,
+  older iOS ones say to swipe the app away.
+- First launch: the device's approximate location (or the network address's) tunes the nearest station once, and a
+  locate mark sits before its city while it is the nearest.
+- Stations in lists open their details (cover, place, local sky, Play, favorite, about); Play there closes them and
+  leaves the station to the mini player.
+- Live Activity (iOS 16.2+, `store/media.ts`): follows the play state from the first play; a pause stays 10 min and a
+  failure 1 min before it ends; quitting for an update ends it, and one left by a killed run is cleared at launch.
 - Spectrum and now playing: the platform player gives no samples, so `store/tap` opens a second connection to the
   stream (with `Icy-MetaData: 1`) 0.4 s after the player asks for it, while the app is in front (or a timer waits for
   the track to end), and

@@ -49,16 +49,22 @@
   海面反光、大气层、随地球转动的云层，并按真实的太阳位置逐像素画出夜晚和晨昏线；浅色模式是同样光照下的纸质地图集。
   夜里的城市灯火会闪烁。拖动时经度和倾角 1:1 跟手；甩出后会惯性滑行并停在最近的电台；方向键和读屏软件可以逐台切换。
 - **随心旋钮。** 用应用图标的弧线画成的调谐旋钮：转一下，地球多转一圈，再减速落到一座随机的城市。
-- **真实电台。** 精选的 37 个 HTTPS 直播流，分布在六大洲，其中 16 个在中国；还可以通过 Radio Browser 实时搜索、按国家浏览，带服务器故障
-  切换和缓存。连接中、缓冲、超时和播放出错都有对应的状态和重试。
+- **真实电台。** 精选的 37 个 HTTPS 直播流，分布在六大洲，其中 16 个在中国内地和香港；还可以通过 Radio Browser 实时搜索、
+  按国家浏览（左右滑动切换国家），带服务器故障切换和缓存。在任何地方点电台都能看详情。
+- **先调到最近的电台。** 首次打开时调到离你最近的电台并做标记：iOS 和 Android 在你允许时用设备的大致位置，否则按网络地址估算
+  （macOS 只用网络地址）。
+- **统一的播放状态。** 所有播放界面说法一致：等待出声（连接、重连、缓冲）是琥珀色，正在收听是绿色，失败时变红并给出原因和
+  重试。
 - **播放器。** 从电台音频本身实时解码的频谱、正在播放的曲目、电台所在地的当地时间和天气、上一个 / 下一个、音量、定时停止
   （到点停或播完这首停），以及电台介绍。
-- **后台播放。** 锁屏或退到后台时继续播放；锁屏和控制中心（Android 上是媒体通知）显示电台和曲目，可以直接控制；来电或
+- **后台播放。** 锁屏或退到后台时继续播放；锁屏和控制中心（macOS 是「正在播放」，Android 是媒体通知）显示电台、封面和
+  曲目，可以直接控制；来电或
   Siri 结束后，在系统允许时自动恢复；拔掉耳机会暂停；断线会自动重连。原生代码在 Rust nshm `ext/roveband-media` 里（见
   [原生模块](#原生模块)）。
+- **实时活动。** iPhone（iOS 16.2+）的锁屏和灵动岛上会显示正在收听的电台：一张电台配色的唱片，加上台名和播放状态。
 - **资料库。** 收藏和收听历史保存在设备上，更新不会动它们。
 - **各平台原生。** iOS 26 的 Liquid Glass 底栏、Android 12+ 的背景模糊、macOS 上可折叠的图标侧栏和隐藏标题栏；深色和浅色
-  外观共用一套语义色板。
+  外观共用一套语义色板。手机上的迷你播放条平时是角落里一张转动的唱片，点一下展开。
 - **四种语言。** 简体中文、繁体中文、英语和日语，默认跟随系统，也可以在设置里选择。翻译在 `locales/` 里，随 OTA 包一起下发。
 - **OTA 更新。** 代码改动不经过应用商店就能送到已安装的 App：启动时检查，用户点「更新」后才下载，下载后校验签名，下次启动
   生效；新代码启动失败会自动回滚。
@@ -118,7 +124,8 @@ src/
   audio/                 音频流分析器（移植自 minimp3 的 Layer III 前端）
   geo/                   投影和生成的陆地数据
   data/stations.ts       精选电台
-ext/roveband-media/      原生模块：Rust（iOS、macOS、Android）和 Android 服务（android/）
+ext/roveband-media/      原生模块：Rust（iOS、macOS、Android）、实时活动的 Swift（swift/）和 Android 服务（android/）
+ios/RovebandActivity/    实时活动的 Widget 扩展（SwiftUI，由 scripts/build-activity.sh 编译）
 locales/                 翻译：界面、电台地点和介绍、更新说明
 theme.json               语义色板，深色和浅色
 release-notes.json       每个版本一行说明：App 里显示，也签进更新清单
@@ -210,8 +217,8 @@ flowchart TD
 | 平台 | 包下载并校验完成后 |
 | --- | --- |
 | macOS | App 直接重启进入新版本 |
-| Android | App 关闭，下次打开就是新版本 |
-| iOS | 下次冷启动时生效：App 会提示从后台划掉（iOS 不允许 App 自己退出） |
+| Android | 1.1.21 起的安装包在 App 退到后台且没在播放时退出，下次打开就是新版本；更早的安装包会直接关闭 App |
+| iOS | 1.1.20 起的安装包在 App 退到后台且没在播放时退出，下次打开就是新版本；更早的安装包会提示从后台划掉 |
 
 ## 发布
 
@@ -287,7 +294,8 @@ Google Play 或你自己的网站分发。
 - **安装包和代码包共用一个 NSH 运行时和一个 build 计数。** 锁定 NSH 版本，并且每个 OTA 包的 build 都要高于安装包的。
 - **安装包里定下的东西就定死了：** 更新地址、清单公钥、包的根公钥、运行时、原生代码、权限和图标。改其中任何一项都需要新的
   安装包。
-- **iOS 不能自己退出。** 下载好的包要到下次冷启动才生效，所以要在 App 里告诉用户。
+- **iOS 没有办法重启 App。** 下载好的包要到下次冷启动才生效；漫频只在退到后台且没在播放时退出（iOS 本来也会结束这样的
+  App），并在 App 里告诉用户下次打开就是新版本。
 
 ## 配置
 
@@ -313,9 +321,13 @@ NSH 0.7.2 的 `AudioPlayer` 负责播放音频流，但不管它周边的平台�
 所以 App 自带了 `ext/roveband-media`，一个从 `roveband-media` 导入的 Rust nshm：
 
 - **iOS / macOS**（`src/apple.rs`）：`playback` 音频会话和 `UIBackgroundModes = audio`（在这个 crate 的 `Cargo.toml` 里
-  声明）、`AVAudioSession` 的打断和线路变化通知、`MPNowPlayingInfoCenter` 和 `MPRemoteCommandCenter`。
+  声明）、`AVAudioSession` 的打断和线路变化通知、带电台封面的 `MPNowPlayingInfoCenter` 和 `MPRemoteCommandCenter`；iOS 上
+  还有大致位置（Core Location）和为更新退出。
+- **实时活动**（iOS 16.2+）：ActivityKit 只有 Swift 接口，所以 `swift/` 由 crate 的 `build.rs` 编成静态库，负责开始、更新和
+  结束实时活动；画它的 Widget 扩展在 `ios/RovebandActivity`（由 `scripts/build-activity.sh` 编译，经 `nsh.json` 的
+  `ios.extensions` 打进安装包）。两边编译同一个 `RovebandActivityAttributes.swift`。
 - **Android**（`src/android.rs` 和 `android/src/…/PlaybackService.java`）：`mediaPlayback` 类型的前台服务，带
-  `MediaSession` 通知；通知按钮和「音频将变嘈杂」（拔耳机）通过 JNI 传回来。NSH 不编译 Java：改了 Java 之后运行
+  `MediaSession` 通知和电台封面；通知按钮和「音频将变嘈杂」（拔耳机）通过 JNI 传回来；还有粗略定位权限和最近一次的位置。NSH 不编译 Java：改了 Java 之后运行
   `ext/roveband-media/android/build.sh`，并提交生成的 jar。
 
 `src/store/media.ts` 用动态 `import()` 加载它，所以 OTA 包在没有这个模块的旧安装包上照样能跑：那里 import 会失败，App 只在
@@ -326,6 +338,8 @@ NSH 0.7.2 的 `AudioPlayer` 负责播放音频流，但不管它周边的平台�
 
 - 后台播放需要带 `ext/roveband-media` 的安装包（从 1.1.17 的原生构建开始）；更早的安装包只能前台播放。Android 后台服务已在
   Android 15 模拟器上验证（前台服务、在后台持续播放一分钟、媒体会话控制）；拔耳机和来电还需要真机验证。
+- 原生功能随安装包而不是 OTA 包到达：实时活动需要 1.1.23 的安装包和 iOS 16.2；macOS 的「正在播放」封面和 Android 为更新
+  退出需要 1.1.21；定位和 iOS 为更新退出需要 1.1.20。更早的安装包会跳过它们。
 - 只提供 MP3 或 AAC 编码的 HTTPS 流。来自 Radio Browser 的电台，国家名是英文。
 - `scripts/package.sh` 给 macOS 用临时签名；分发版本请传入你自己的证书和描述文件。
 

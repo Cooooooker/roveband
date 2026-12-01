@@ -1,8 +1,9 @@
 //! Roveband's background audio, imported from `roveband-media`. NSH's `AudioPlayer` plays the stream; this module
 //! gives it what a radio app needs around it on the platform: the playback audio session (so iOS keeps playing in
 //! the background), interruptions (a call, Siri) and unplugged headphones as events, and the lock screen's and
-//! Control Center's Now Playing with their remote commands. It also finds the device's approximate location (iOS and
-//! Android) and lets the phones quit from the background once an update is ready. Elsewhere its calls do nothing.
+//! Control Center's Now Playing with their remote commands. It also shows the stream as a Live Activity (iOS 16.2+),
+//! finds the device's approximate location (iOS and Android) and lets the phones quit from the background once an
+//! update is ready. Calls a platform has no part for do nothing there.
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};

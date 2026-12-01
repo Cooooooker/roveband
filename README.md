@@ -13,7 +13,7 @@ English | [简体中文](README.zh-CN.md)
 [![OTA](https://img.shields.io/badge/updates-signed%20OTA-4f7a6c?style=flat-square)](#over-the-air-updates)
 [![CI](https://github.com/Cooooooker/roveband/actions/workflows/ci.yml/badge.svg)](https://github.com/Cooooooker/roveband/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-1a2425?style=flat-square)](LICENSE)
-[![Latest](https://img.shields.io/badge/latest%20OTA-1.1.18-ffb86d?style=flat-square)](CHANGELOG.md)
+[![Latest](https://img.shields.io/badge/latest%20OTA-1.1.23-ffb86d?style=flat-square)](CHANGELOG.md)
 
 </div>
 
@@ -54,18 +54,26 @@ updates from [roveband-updates](https://github.com/Cooooooker/roveband-updates),
   throw coasts and settles on the nearest station; arrow keys and screen readers step through the band.
 - **Shuffle knob.** A tuning knob drawn from the app icon's arcs: turn it and the globe makes one extra lap before it
   decelerates onto a random city.
-- **Real stations.** 37 curated HTTPS streams across six continents, 16 of them in China, plus live search and browsing by country through
-  Radio Browser with server failover and caching. Connecting, buffering, timeouts and stream errors each have a state
-  and a retry.
+- **Real stations.** 37 curated HTTPS streams across six continents, 16 of them in mainland China and Hong Kong, plus
+  live search and browsing by country (swipe between countries) through Radio Browser with server failover and
+  caching. Tap a station anywhere for its details.
+- **Nearest station first.** On the first launch Roveband tunes the station nearest to you and marks it: the device's
+  approximate location on iOS and Android when allowed, the network address's otherwise (macOS uses that only).
+- **One stream state.** Every player surface says the same thing: amber while waiting for sound (connecting,
+  reconnecting, buffering), sage on air, red with the reason and a retry on a failure.
 - **Player.** A live spectrum decoded from the stream itself, the track now playing, the station's local time and
   weather, previous / next, volume, a sleep timer (to a time or the end of the track), and what the station is.
-- **Background audio.** Keeps playing with the screen locked or the app in the background, shows the station and track
-  on the lock screen and in Control Center (Android: a media notification) with their buttons, resumes after a call
+- **Background audio.** Keeps playing with the screen locked or the app in the background, shows the station, its
+  cover and the track on the lock screen and in Control Center (macOS: Now Playing; Android: a media notification)
+  with their buttons, resumes after a call
   or Siri when the system allows, pauses when headphones are unplugged, and reconnects a dropped stream. Native code
   in `ext/roveband-media`, a Rust nshm (see [Native module](#native-module)).
+- **Live Activity.** On iPhone (iOS 16.2+) the station shows on the lock screen and in the Dynamic Island as a record
+  in its cover colors, with its name and the stream's state.
 - **Library.** Favorites and listening history, kept on the device and untouched by updates.
 - **Native on every platform.** Liquid Glass tab bar on iOS 26, backdrop blur on Android 12+, a collapsible icon
-  sidebar and hidden title bar on macOS, dark and light appearances from one set of semantic tokens.
+  sidebar and hidden title bar on macOS, dark and light appearances from one set of semantic tokens. On phones the
+  mini player rests as a turning record in the corner and opens on a tap.
 - **Four languages.** Simplified Chinese, Traditional Chinese, English and Japanese, following the system or the
   language picked in Settings. Translations live in `locales/` and ship with OTA packages.
 - **Over-the-air updates.** Code changes reach installed apps without a store release: checked on start, downloaded
@@ -127,7 +135,9 @@ src/
   audio/                 stream analyzer (minimp3's Layer III front end, ported)
   geo/                   projection and the generated land data
   data/stations.ts       the curated band
-ext/roveband-media/      the native module: Rust (iOS, macOS, Android) and the Android service (android/)
+ext/roveband-media/      the native module: Rust (iOS, macOS, Android), the Live Activity's Swift (swift/) and the
+                         Android service (android/)
+ios/RovebandActivity/    the Live Activity's widget extension (SwiftUI, built by scripts/build-activity.sh)
 locales/                 translations: interface, station places and descriptions, release notes
 theme.json               semantic color tokens, light and dark
 release-notes.json       one line per version: shown in the app and signed into the manifest
@@ -221,8 +231,8 @@ A check only says a new version is there; nothing downloads until the listener t
 | Platform | After the package is downloaded and verified |
 | --- | --- |
 | macOS | the app restarts into it |
-| Android | the app closes; the next open runs it |
-| iOS | runs from the next cold start: the app says to swipe it away (iOS gives apps no way to quit themselves) |
+| Android | installers from 1.1.21 quit once the app is in the background with nothing playing, and the next open runs it; older ones close the app at once |
+| iOS | installers from 1.1.20 quit once the app is in the background with nothing playing, and the next open runs it; older ones say to swipe the app away |
 
 ## Releasing
 
@@ -302,7 +312,8 @@ own installers. A build without `--updater` (or `nsh run`) checks for nothing, a
   package a build above the installer's.
 - **What an installer fixes stays fixed:** the feed URL, the manifest public key, the package root, the runtime,
   native code, permissions and the icon. Changing any of them needs a new installer.
-- **iOS cannot quit itself.** A downloaded package runs from the next cold start, so say so in the app.
+- **iOS has no way to restart an app.** A downloaded package runs from the next cold start; Roveband quits only from
+  the background with nothing playing, where iOS ends apps anyway, and says in the app that the next open uses it.
 
 ## Configuration
 
@@ -330,11 +341,16 @@ playback and Now Playing as non-goals), so the app carries `ext/roveband-media`,
 `roveband-media`:
 
 - **iOS / macOS** (`src/apple.rs`): the `playback` audio session and `UIBackgroundModes = audio` (declared in the
-  crate's `Cargo.toml`), `AVAudioSession` interruption and route-change notifications, `MPNowPlayingInfoCenter` and
-  `MPRemoteCommandCenter`.
+  crate's `Cargo.toml`), `AVAudioSession` interruption and route-change notifications, `MPNowPlayingInfoCenter` with
+  the station's cover and `MPRemoteCommandCenter`; on iOS the approximate location (Core Location) and quitting for a
+  downloaded update.
+- **Live Activity** (iOS 16.2+): ActivityKit is Swift-only, so `swift/` is built by the crate's `build.rs` into a
+  static library that starts, updates and ends the activity, and the widget extension that draws it lives in
+  `ios/RovebandActivity` (built by `scripts/build-activity.sh`, carried through `nsh.json` `ios.extensions`). Both
+  compile the same `RovebandActivityAttributes.swift`.
 - **Android** (`src/android.rs` and `android/src/…/PlaybackService.java`): a foreground service of type
-  `mediaPlayback` with a `MediaSession` notification; buttons and "audio becoming noisy" come back through JNI. NSH
-  compiles no Java: after changing it run `ext/roveband-media/android/build.sh` and commit the jar.
+  `mediaPlayback` with a `MediaSession` notification and the station's cover; buttons and "audio becoming noisy" come
+  back through JNI; the coarse location permission and the last known location. NSH compiles no Java: after changing it run `ext/roveband-media/android/build.sh` and commit the jar.
 
 `src/store/media.ts` loads it with a dynamic `import()`, so an OTA package still runs on installers built before the
 module: there the import rejects and the app plays in the foreground only. The behavior follows the platforms' rules
@@ -347,6 +363,9 @@ system marks it resumable, never take the audio back from another app, pause whe
   installers play in the foreground only. Android's background service was verified on an Android 15 emulator
   (foreground service, a minute in the background, media session commands); unplugged headphones and calls still
   need a device.
+- Native features arrive with installers, not OTA packages: the Live Activity needs a 1.1.23 installer and iOS 16.2;
+  the macOS Now Playing cover and Android's quit for an update need 1.1.21; location and iOS's quit need 1.1.20.
+  Older installers skip them.
 - Only HTTPS streams in MP3 or AAC are offered. Stations from Radio Browser report their country in English.
 - `scripts/package.sh` signs macOS ad hoc; pass your own identity and profile for distribution builds.
 

@@ -1,5 +1,4 @@
-// Whether a page is scrolling: the phone's mini player folds into a disc out of the way while it does, and opens
-// again once the page has rested a moment.
+// Whether a page is scrolling: the phone's mini player, opened from its disc, folds back into it as a page scrolls.
 import { signal } from "nsh";
 
 const REST_MS = 700;

@@ -5,8 +5,8 @@ there. UI changes follow the NSH Design Guides and this app's `DESIGN.md` (its t
 
 ## Done means
 
-- `nsh check`, `nsh build` and `nsh test` pass with the pinned 0.7.2 (`~/.nsh-releases/v0.7.2/nsh/bin/nsh`), plus the
-  Rust checks for a change under `ext/`.
+- `nsh check`, `nsh build` and `nsh test` pass with NSH 0.7.2 (the version `nsh.lock` pins), plus the Rust checks
+  for a change under `ext/`.
 - A visible change was looked at in the running app, light and dark.
 
 ## Gotchas

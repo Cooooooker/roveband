@@ -3,7 +3,7 @@ name = "roveband-media"
 version = "0.1.0"
 edition = "2024"
 publish = false
-description = "Roveband's background audio: the playback session, interruptions, lock-screen info and remote commands."
+description = "Roveband's platform side: background audio, Now Playing and remote commands, the Live Activity, approximate location and quitting for an update."
 
 [workspace]
 
