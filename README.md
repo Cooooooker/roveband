@@ -30,8 +30,8 @@ page; iOS installs through [TestFlight](https://testflight.apple.com/join/fUEkuX
 updates from [roveband-updates](https://github.com/Cooooooker/roveband-updates), a public repository of signed files.
 
 <p align="center">
-  <img src="docs/screenshots/ios-dark.jpg" width="36%" alt="Discover on iPhone">
-  <img src="docs/screenshots/ios-flow.gif" width="36%" alt="On an iPhone: spinning the globe, the player, browsing, switching appearance and checking for updates">
+  <img src="docs/screenshots/ios-dark.jpg" height="380" alt="Discover on iPhone">
+  <img src="docs/screenshots/macos.jpg" height="380" alt="macOS window with the instrument panel">
 </p>
 
 https://github.com/user-attachments/assets/03873122-59a4-48e9-8f11-ce85eb76b078
