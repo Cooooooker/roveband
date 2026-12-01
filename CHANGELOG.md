@@ -6,6 +6,20 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.19 - 2026-12-01 · OTA build 129 · iOS installer build 129
+
+### Added
+- Sixteen stations across China and Hong Kong, first in the list (Beijing, Shanghai, Guangzhou, Hong Kong, Chengdu,
+  Wuhan, Xi'an, Changsha, Xiamen, Harbin, Chongqing, Nanjing, Dalian, Zhengzhou, Ürümqi, Sanya); China and Hong Kong
+  lead the World tab's countries.
+- City lights that twinkle on the night side, from Natural Earth's populated places.
+
+### Changed
+- The globe: in dark mode the Earth seen from orbit, drawn by shaders (the sea and its glint, the atmosphere, clouds
+  that turn with it, night and the twilight per pixel) in the brand's ink-teal and sage; in light mode the paper atlas
+  under the same light. Natural Earth 1:50m coastlines replace the traced mask.
+- The desktop drops its longitude dial and follows the appearance like the phones.
+
 ## 1.1.18 - 2026-12-01 · OTA build 128
 
 ### Fixed
