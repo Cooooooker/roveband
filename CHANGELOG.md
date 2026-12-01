@@ -6,6 +6,18 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.21 - 2026-12-01 · OTA build 131 · iOS installer build 131
+
+### Changed
+- One stream state across every player surface: amber while waiting for sound (connecting, reconnecting, buffering),
+  sage on air, red with the reason and Retry on a failure; a failure ends playback, so Play retries. The phone's dock
+  and the current row say it, and the folded record turns only while sound plays, keeping its angle across pauses.
+- Phone controls drawn smaller than the touch target take presses at 44pt (iOS) / 48dp (Android).
+
+### Added
+- macOS Now Playing shows the station's cover (installer).
+- Android quits for a downloaded update in the background while nothing plays, so the next open runs it (installer).
+
 ## 1.1.20 - 2026-12-01 · OTA build 130 · iOS installer build 130
 
 ### Added
