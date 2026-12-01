@@ -6,6 +6,23 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.20 - 2026-12-01 · OTA build 130 · iOS installer build 130
+
+### Added
+- First launch tunes to the nearest station: the device's coarse location on iOS and Android (asked once), the IP's
+  otherwise. A locate mark shows before the city when the tuned station is the nearest.
+- Station details: tapping a row opens them (cover, place, local sky, play, favorite, about) in a sheet.
+- The World tab pages between countries with a swipe; the pills follow and fill the selected one.
+- The tuning rail drags like a dial.
+- The lock screen and Android's media notification show each station's cover.
+- Checking for updates shows its progress and when it last looked; on iOS a downloaded update applies by quitting in
+  the background while nothing plays.
+
+### Changed
+- The phone's mini player folds into a turning record while a page scrolls and opens again when it rests.
+- A taller tab bar at the system's size and position; refined icons, spacing and sizes of the player, rows and
+  settings. The globe's drag hint is gone and the globe sits centered.
+
 ## 1.1.19 - 2026-12-01 · OTA build 129 · iOS installer build 129
 
 ### Added
