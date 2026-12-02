@@ -28,5 +28,6 @@
   "1.1.25": "搜索和按国家浏览时，不再显示政治宣传类电台；漫频只收录音乐、文化和城市电台。",
   "1.1.26": "地球像调谐旋钮一样用了：拖动只是四处看看，准星会标出下面的电台；按住不动就锁定它，或者点它的名字。转远了有一条点线连回正在播的电台。扎堆的城市会散开，双指捏合或双击可以放大。调台音效可以在设置里关掉。",
   "1.1.27": "Tuning the globe is quieter: no more static while you sweep it, and the station keeps its volume. A pinch to zoom no longer turns the globe or locks a station by accident.",
-  "1.1.28": "Roveband uses much less battery: animations and live skies rest while the app is in the background or covered by the player, the globe's clouds and lights draw far less often, and nothing you can see looks different."
+  "1.1.28": "Roveband uses much less battery: animations and live skies rest while the app is in the background or covered by the player, the globe's clouds and lights draw far less often, and nothing you can see looks different.",
+  "1.1.29": "The globe's twinkling city lights now use a fraction of the battery they did. On short phones the globe sizes itself so Play always stays above the tab bar."
 }
