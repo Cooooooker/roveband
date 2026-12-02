@@ -13,6 +13,7 @@ import {
   type CanvasRenderingContext2D,
   cleanup,
   colorScheme,
+  computed,
   createAnimatedValue,
   Easing,
   effect,
@@ -69,6 +70,8 @@ const NIGHT_ALPHA = { dark: 0.06, light: 0.032 };
 /** City lights twinkle in this many phases; a city's is fixed, so neighbors rarely flicker together. */
 const PHASES = 6;
 const TWINKLE_MS = 9000;
+/** Over the shaders each size flickers in this many phases, a layer each: fewer layers, less memory. */
+const LAYER_PHASES = 2;
 
 const TAP_SLOP = 7;
 const MAX_TILT = 50;
@@ -195,6 +198,7 @@ export function Globe(props: {
   // 1:1 under the finger: near the middle the land stays under the fingertip, zoomed in too.
   const degreesPerPoint = () => 57.3 / (Math.max(60, Math.min(width(), props.maxSize + HALO * 2) / 2 - HALO) * zoom());
   const radiusOf = (C: number) => (C - HALO) * zoom();
+  const side = () => Math.min(width(), props.maxSize + HALO * 2);
 
   /** The station closest to the middle of `v` on the sphere: what the reticle points at. */
   const underOf = (v: GlobeView) => {
@@ -416,7 +420,7 @@ export function Globe(props: {
   // Large cities glow steadily, small towns flicker faster and deeper.
   const twinkle = new AnimatedValue(0);
   effect(() => {
-    if (reduceMotion() || resting()) return;
+    if (reduceMotion() || resting() || !lit()) return;
     const loop = Animated.loop(Animated.timing(twinkle, { toValue: 1, duration: TWINKLE_MS, easing: Easing.linear, frameRate: loopRate.twinkle }));
     loop.start();
     cleanup(() => loop.stop());
@@ -531,9 +535,9 @@ export function Globe(props: {
     cx.restore();
   };
 
-  /** City lights, stations and the tuned city's label: above the night, so it never dims them. */
-  const marks = (cx: CanvasRenderingContext2D, C: number, R: number, f: Frame, paint: (name: string) => string) => {
-    const { sunAt, nightCities } = skyFor(now());
+  /** City lights on the night side, for the Canvas globe: above the night, so it never dims them. */
+  const lights = (cx: CanvasRenderingContext2D, C: number, R: number, f: Frame, paint: (name: string) => string) => {
+    const { nightCities } = skyFor(now());
     const city = paint("city");
     const buckets = new Map<number, number[]>();
     for (let i = 0; i < nightCities.length; i += 5) {
@@ -567,6 +571,72 @@ export function Globe(props: {
       }
     }
     cx.globalAlpha = 1;
+  };
+
+  /**
+   * The lights facing the viewer as canvas points, by group (`size - 1`, then phase) and level: one projection per
+   * view, shared by the group layers.
+   */
+  const lightGroups = computed(() => {
+    const C = side() / 2;
+    const R = radiusOf(C);
+    const f = frameOf(view());
+    const { nightCities } = skyFor(now());
+    const groups = [1, 2, 3].map(() => Array.from({ length: LAYER_PHASES }, () => [[], [], []] as number[][]));
+    let any = false;
+    if (R > 10) {
+      for (let i = 0; i < nightCities.length; i += 5) {
+        const p = project(f, nightCities[i], nightCities[i + 1]);
+        if (p.z < 0.08) continue;
+        const level = Math.min(3, Math.ceil(nightCities[i + 3] * Math.min(1, (p.z - 0.08) * 4) * 3));
+        if (level < 1) continue;
+        groups[nightCities[i + 2] - 1][nightCities[i + 4] % LAYER_PHASES][level - 1].push(C + p.x * R, C + p.y * R);
+        any = true;
+      }
+    }
+    return { groups, any };
+  });
+  // With the night side turned away the loop stops, as it would move nothing.
+  const lit = computed(() => lightGroups().any);
+
+  /** One group's lights at full strength; its layer's opacity carries the flicker. */
+  const drawLightGroup = (cx: CanvasRenderingContext2D, size: number, phase: number) => {
+    const levels = lightGroups().groups[size - 1][phase];
+    const spread = colorScheme() === "dark" ? 1.2 : 0.4;
+    const haloShare = reduceMotion() ? 0.22 : 0.24;
+    cx.fillStyle = markColor("city");
+    for (let level = 1; level <= 3; level++) {
+      const pts = levels[level - 1];
+      if (!pts.length) continue;
+      const k = level / 3;
+      for (const [radius, a] of [
+        [1.6 + size * spread, haloShare * k],
+        [0.5 + size * 0.32, k],
+      ] as const) {
+        cx.globalAlpha = a;
+        cx.beginPath();
+        for (let i = 0; i < pts.length; i += 2) {
+          cx.moveTo(pts[i] + radius, pts[i + 1]);
+          cx.arc(pts[i], pts[i + 1], radius, 0, Math.PI * 2);
+        }
+        cx.fill();
+      }
+    }
+    cx.globalAlpha = 1;
+  };
+  /** A group's flicker, 0..1 of its full strength: the same curve the lights' alpha follows on the Canvas globe. */
+  const groupGlow = (size: number, phase: number) => {
+    if (reduceMotion()) return 1;
+    const low = [0.35, 0.55, 0.75][size - 1];
+    const wave = twinkle.mul([5, 9][phase] + (3 - size) * 2).add(phase / LAYER_PHASES + size / 7).mod(1);
+    return wave.interpolate({ inputRange: [0, 0.5, 1], outputRange: [low, 1, low], easing: Easing.inOut(Easing.sin) });
+  };
+  const LIGHT_GROUPS = [1, 2, 3].flatMap((size) => Array.from({ length: LAYER_PHASES }, (_, phase) => ({ size, phase })));
+
+  /** Stations, the tuned city's label and what looking around draws: above the lights. */
+  const marks = (cx: CanvasRenderingContext2D, C: number, R: number, f: Frame, paint: (name: string) => string) => {
+    const { sunAt } = skyFor(now());
+    const city = paint("city");
 
     // Stations: a dot per city facing the viewer, named when near the middle. While dragged, the cursor's station
     // takes the tuned one's ring and name; its temperature is only known once tuned.
@@ -990,12 +1060,14 @@ export function Globe(props: {
     cx.lineWidth = 1;
     cx.stroke();
 
-    if (whole) marks(cx, C, R, f, c);
+    if (whole) {
+      lights(cx, C, R, f, c);
+      marks(cx, C, R, f, c);
+    }
   };
   const drawFlat = (cx: CanvasRenderingContext2D, size: { width: number; height: number }) => drawAtlas(cx, size, true);
   const drawAtlasBase = (cx: CanvasRenderingContext2D, size: { width: number; height: number }) => drawAtlas(cx, size, false);
 
-  const side = () => Math.min(width(), props.maxSize + HALO * 2);
   const layer = { position: "absolute" as const, left: 0, top: 0, right: 0, bottom: 0, pointerEvents: "none" as const };
   return (
     <View class="w-full items-center" onLayout={({ bounds }) => width.set(bounds.size.width)}>
@@ -1068,6 +1140,11 @@ export function Globe(props: {
             accessibilityElementsHidden
             style={layer}
           />
+          {/* A layer per group of lights: the flicker moves their opacity, so the compositor plays it and no frame
+              redraws a light, a station or a label. */}
+          {LIGHT_GROUPS.map(({ size, phase }) => (
+            <Canvas style={[layer, { opacity: groupGlow(size, phase) }]} draw={(cx) => drawLightGroup(cx, size, phase)} />
+          ))}
           <Canvas style={layer} draw={drawMarks} />
         </If>
         </View>
