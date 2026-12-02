@@ -31,6 +31,17 @@ builds, 60 s per phase, each foreground phase recorded twice (the two agreed wit
 | Discover, playing: GPU impact | 0.90 | 0.89 |
 | Discover, playing: display impact | 1.84 | 1.82 |
 
+The weather sky on a rainy city (Discover, same station, 60 s each):
+
+| Build | Roveband CPU | GPU impact |
+| --- | --- | --- |
+| 1.1.32, rain at 20 Hz | 16.4% | 0.91 |
+| 1.1.32, Reduce Motion on (the sky still) | 7.1% | 0.00 |
+| 1.1.33, the sky drawn at half size | 16.1% | 0.47 |
+
+Drawing a quarter of the pixels halved the GPU's share; the CPU's stayed, as most of it is the cost of each frame
+(buffers, submission, compositing) rather than of its pixels.
+
 In the background (1.1.31, Settings in front, the station heard playing the whole minute) Roveband used 0.4% CPU with
 CPU, GPU and display impact at 0.00: the stream is fetched and decoded by the system's media service, not by the app.
 Earlier background figures are left out: in 1.1.26–1.1.30 a tuning click could leave the audio session ambient, which

@@ -6,6 +6,20 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.33 - 2026-12-02 · OTA build 143
+
+### Changed
+- The weather sky draws at half size and is scaled up: a quarter of the pixels. On an iPhone 13 a rainy sky's GPU
+  impact went from 0.91 to 0.47; the app's CPU stayed about 16%, the per-frame cost being in the shader path.
+- The tuning sounds are made at 48 kHz, the output's rate, so NSH's sound engine does not resample them on every
+  cycle (the engine keeps running from the first click until the app quits).
+
+## 1.1.32 - 2026-12-02 · OTA build 142
+
+### Changed
+- Rain and snow fall at 20 Hz instead of 30, and the sky skips the clouds' noise and the falling layers where its fade
+  would hide them. Measured on the device, neither changed the cost noticeably.
+
 ## 1.1.31 - 2026-12-02 · OTA build 141
 
 ### Fixed
