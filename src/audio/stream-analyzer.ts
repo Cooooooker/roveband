@@ -318,6 +318,8 @@ class BandMap {
 }
 
 export class StreamAnalyzer {
+  /** Decode MP3 spectra; off, only the frames' times are kept, which costs next to nothing. */
+  spectra = true;
   private readonly bandCount: number;
 
   // Input buffer: bytes [rd, wr) are pending; `base` is the stream offset of buf[0].
@@ -581,6 +583,11 @@ export class StreamAnalyzer {
     this.setFormat("mp3", rate, nch, MP3_BITRATE[mpeg1 ? 1 : 0][h2 >> 4] * 1000);
     const frameTime = this.time;
     this.time += (576 * ngr) / rate;
+    if (!this.spectra) {
+      // The reservoir fills again from the next frames once spectra are asked for.
+      this.reservLen = 0;
+      return;
+    }
 
     const hb = this.hb;
     hb.pos = (pos + 4) * 8;

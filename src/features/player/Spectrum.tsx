@@ -1,7 +1,7 @@
 // The live spectrum: what the station plays now, from its own stream (store/tap). MP3 stations show their frequency
 // bands as thin bars; streams that give only a level (AAC) show that level's last seconds moving left.
 import { AnimatedValue, Canvas, type CanvasRenderingContext2D, cleanup, effect, Easing, reduceMotion, token, View } from "nsh";
-import { BAND_COUNT, heardBands, heardLevels, streamFormat } from "../../store/tap";
+import { BAND_COUNT, heardBands, heardLevels, streamFormat, watchSpectrum } from "../../store/tap";
 import { isOnAir } from "../../store/player";
 import { duration, unseen } from "../../ui/motion";
 import { SpectrumDynamics } from "./spectrum-dynamics";
@@ -43,6 +43,7 @@ export function Spectrum(props: { height: number; testID?: string }) {
     }
     // The tap stops behind the app too, so there is nothing to draw until it comes back.
     if (unseen()) return;
+    cleanup(watchSpectrum());
     let frame = 0;
     const loop = (time: number) => {
       if (time - lastTick >= FRAME_MS - 2) {

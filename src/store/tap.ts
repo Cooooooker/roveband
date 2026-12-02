@@ -16,6 +16,20 @@ const title = signal<string | null>(null);
 const format = signal<StreamFormat | null>(null);
 
 export const nowPlaying = () => title();
+
+// Decoding the spectrum is most of the tap's cost, and only a spectrum on screen shows it: without one the tap reads
+// the title alone.
+const watchers = signal(0);
+/** A spectrum on screen asks for the bands until the returned function is called. */
+export function watchSpectrum(): () => void {
+  watchers.update((n) => n + 1);
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    watchers.update((n) => n - 1);
+  };
+}
 export const streamFormat = () => format();
 
 interface Tap {
@@ -161,6 +175,7 @@ async function run(t: Tap): Promise<boolean> {
     return audio.length === 1 ? audio[0] : concat(audio);
   };
   const feed = (chunk: Uint8Array) => {
+    analyzer.spectra = watchers() > 0;
     const slices = analyzer.push(metaint ? strip(chunk) : chunk);
     if (!slices.length) return;
     for (const s of slices) t.slices.push(s);
