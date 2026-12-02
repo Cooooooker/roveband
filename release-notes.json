@@ -33,5 +33,6 @@
   "1.1.30": "An update that can't download over a flaky connection now says so, and tries again on its own, instead of reporting a failed verification.",
   "1.1.31": "A station keeps playing in the background after you tune the globe. The weather behind the globe uses less battery.",
   "1.1.32": "Rain and snow behind the globe use noticeably less battery, and look the same.",
-  "1.1.33": "Rain and snow behind the globe now use far less battery; the streaks are a touch softer."
+  "1.1.33": "Rain and snow behind the globe now use far less battery; the streaks are a touch softer.",
+  "1.1.34": "Playing in front now uses about a third of the battery it did: the spectrum is worked out only while the player is open."
 }
