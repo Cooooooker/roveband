@@ -6,6 +6,16 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.30 - 2026-12-02 · OTA build 140
+
+### Fixed
+- An update download that breaks off on the network (the runtime reports it as "package refused: <network error>")
+  says the network dropped and is tried again twice, instead of reading as a failed verification.
+
+### Added
+- docs/performance.md: what keeps the app light on the battery, with real-device measurements (iPhone 13: Discover
+  playing 37% → 15% CPU, background playing 12% → 0.3%).
+
 ## 1.1.29 - 2026-12-02 · OTA build 139
 
 ### Changed
