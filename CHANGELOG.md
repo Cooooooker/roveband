@@ -6,6 +6,16 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.29 - 2026-12-02 · OTA build 139
+
+### Changed
+- The city lights flicker by the opacity of six Canvas layers drawn once per view instead of redrawing every frame;
+  the loop stops while no light in the round view faces the viewer. Night scenes on the simulator went from about
+  19–25% CPU to 7–8%.
+
+### Fixed
+- On short phones the tuner's globe sizes itself to the screen, so Play stays clear of the tab bar.
+
 ## 1.1.28 - 2026-12-02 · OTA build 138
 
 ### Changed
