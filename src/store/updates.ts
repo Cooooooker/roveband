@@ -75,12 +75,20 @@ export const takesPackages = () => !!shell?.packages;
 /** Desktop apps restart into a package; phones run it from the next cold start. */
 export const restartsInPlace = () => canRestart && platform.desktop;
 
+// The runtime reports a download that broke off as "package refused: <the system's network error>", so the network
+// is read first: a dropped TLS connection is not a package that failed verification.
+const NETWORK = /fetch|network|timed out|timeout|connect|TLS|SSL|socket|offline|网络|網路|连接|連線|超时|逾時/i;
+const isNetwork = (error: unknown) => NETWORK.test(String((error as Error)?.message ?? error));
+
 function reason(error: unknown): string {
   const text = String((error as Error)?.message ?? error);
+  if (isNetwork(error)) return "update.networkFailed";
   if (text.includes("package refused")) return "update.refused";
-  if (/fetch|network|timed out|connect/i.test(text)) return "update.networkFailed";
   return "update.failed";
 }
+
+/** A download that breaks off on the network is tried again this many times, a little later each time. */
+const DOWNLOAD_RETRIES = 2;
 
 export async function checkForUpdates() {
   const now = state().kind;
@@ -153,17 +161,26 @@ async function downloadUpdate() {
   const update = current.update;
   state.set({ kind: "downloading", update, progress: 0 });
   log("downloading the package");
-  try {
-    await downloadPackage(({ received, total }) => {
-      const size = total ?? update.size ?? 0;
-      state.set({ kind: "downloading", update, progress: size ? Math.min(1, received / size) : 0 });
-    });
-    log("size, SHA-256 and signature verified");
-    state.set({ kind: "ready", update });
-  } catch (error) {
-    console.warn("package download failed:", error);
-    log(`download failed: ${String((error as Error)?.message ?? error)}`);
-    state.set({ kind: "error", reason: reason(error) });
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await downloadPackage(({ received, total }) => {
+        const size = total ?? update.size ?? 0;
+        state.set({ kind: "downloading", update, progress: size ? Math.min(1, received / size) : 0 });
+      });
+      log("size, SHA-256 and signature verified");
+      state.set({ kind: "ready", update });
+      return;
+    } catch (error) {
+      log(`download failed: ${String((error as Error)?.message ?? error)}`);
+      if (isNetwork(error) && attempt < DOWNLOAD_RETRIES) {
+        await new Promise((resolve) => setTimeout(resolve, 2000 * (attempt + 1)));
+        state.set({ kind: "downloading", update, progress: 0 });
+        continue;
+      }
+      console.warn("package download failed:", error);
+      state.set({ kind: "error", reason: reason(error) });
+      return;
+    }
   }
 }
 
