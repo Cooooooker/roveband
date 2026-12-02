@@ -3,7 +3,9 @@
 import { signal, Sound, Storage } from "nsh";
 
 const KEY = "roveband.tuningSounds";
-const RATE = 22050;
+// The output's own rate: NSH's sound engine runs from the first click until the app quits, and a sound at another
+// rate is resampled on every one of its cycles.
+const RATE = 48000;
 
 const on = signal(true);
 const ready = signal(false);
