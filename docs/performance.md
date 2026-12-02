@@ -10,6 +10,9 @@ What Roveband does to stay light on the battery, and how it was measured.
   breath, a turning record and the city lights look the same as at 60 or 120 Hz.
 - **Shaders draw at the scene's rate, not the display's.** The weather sky reads a clock the app runs natively at
   20 Hz for rain, snow and storms and 15 Hz for drifting clouds, fog and stars, instead of `nsh.time`.
+- **A soft scene draws at a lower resolution.** Each shader frame is drawn at the screen's scale, so its pixels are
+  its cost, more than its frame rate: on the device, lowering the rain from 30 to 20 Hz changed nothing measurable.
+  The weather sky draws at half size and is scaled up twice, a quarter of the pixels.
 - **Draw once, move by the compositor.** The globe's clouds step once a second through a uniform instead of reading
   `nsh.time` every frame; the city lights are six Canvas layers drawn once per view whose opacity a native loop
   moves, so the flicker redraws nothing. The loop stops while no light in the round view faces the viewer.

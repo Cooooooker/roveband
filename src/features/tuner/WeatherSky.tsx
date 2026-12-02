@@ -62,6 +62,7 @@ struct Uniforms {
   wind: f32,
   presence: f32,
   clock: f32,
+  upscale: f32,
 }
 
 fn hash(c: vec2i) -> f32 {
@@ -146,7 +147,7 @@ fn stars(p: vec2f, t: f32) -> f32 {
 fn scene(uv: vec2f, t: f32) -> vec4f {
   let fade = smoothstep(1.0, 0.62, uv.y) * smoothstep(0.0, 0.08, uv.y) * uniforms.presence;
   if (fade <= 0.0) { return vec4f(0.0); }
-  let p = uv * nsh.size;
+  let p = uv * nsh.size * uniforms.upscale;
   let kind = i32(uniforms.kind + 0.5);
   // Where the fade leaves under a hundredth, falling rain and snow would not show: their layers are skipped there.
   let falls = fade > 0.01;
@@ -240,6 +241,8 @@ function seeded(seed: number) {
 }
 
 const CLOCK_LAP = 3600;
+/** How much the sky is scaled up from the size it draws at. */
+const UPSCALE = 2;
 const RAIN_LOOP_MS = 6000;
 const SLOW_LOOP_MS = 40000;
 
@@ -490,9 +493,21 @@ export function WeatherSky(props: { station: Station; style?: ViewStyle }) {
       wind: w?.windEast ?? 0,
       presence,
       clock,
+      upscale: UPSCALE,
     };
   };
   const box = [{ position: "absolute" as const, left: 0, right: 0, top: 0, bottom: 0 }, props.style ?? {}];
+  // Every frame is drawn at the screen's scale and handed to the compositor, so its pixels are the cost: the sky draws
+  // at half size and is scaled up, a quarter of the pixels for a soft sky that looks the same.
+  const halfBox: ViewStyle = {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    width: `${100 / UPSCALE}%` as `${number}%`,
+    height: `${100 / UPSCALE}%` as `${number}%`,
+    scale: UPSCALE,
+    transformOrigin: "top left",
+  };
   return (
     <If when={shown()}>
       {(w) => (
@@ -504,7 +519,9 @@ export function WeatherSky(props: { station: Station; style?: ViewStyle }) {
             </View>
           }
         >
-          <Shader source={moving() ? MOVING : STILL} uniforms={uniforms()} paused={resting()} accessibilityElementsHidden style={box} />
+          <View style={box} accessibilityElementsHidden>
+            <Shader source={moving() ? MOVING : STILL} uniforms={uniforms()} paused={resting()} style={halfBox} />
+          </View>
         </If>
       )}
     </If>
