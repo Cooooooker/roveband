@@ -332,6 +332,9 @@ own installers. A build without `--updater` (or `nsh run`) checks for nothing, a
 
 ## Design
 
+Battery use, what the app does to keep it low and real-device measurements are in
+[docs/performance.md](docs/performance.md).
+
 The interface is a "global tuner": deep ink-teal instrument panels, a low-saturation globe,
 amber for what is tuned, fine ticks and mono coordinates. Tokens, components, the motion inventory and the finishing
 checklist are in [DESIGN.md](DESIGN.md).
