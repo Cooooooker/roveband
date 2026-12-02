@@ -6,6 +6,13 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.34 - 2026-12-02 · OTA build 144
+
+### Changed
+- The second stream decodes the MP3 spectrum only while a spectrum is on screen (the player); otherwise it reads the
+  station's title alone and keeps about 20 s of frames, decoded from the listener's position when the player opens.
+  On an iPhone 13, a page without the spectrum went from about 9% CPU to about 3%.
+
 ## 1.1.33 - 2026-12-02 · OTA build 143
 
 ### Changed

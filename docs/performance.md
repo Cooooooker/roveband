@@ -42,6 +42,15 @@ The weather sky on a rainy city (Discover, same station, 60 s each):
 Drawing a quarter of the pixels halved the GPU's share; the CPU's stayed, as most of it is the cost of each frame
 (buffers, submission, compositing) rather than of its pixels.
 
+The station's second stream (for the spectrum and the title) was the largest steady cost in front: its MP3
+spectrum is decoded in the JS engine, which runs on an efficiency core. Since 1.1.34 it is decoded only while the
+player shows the spectrum. Settings page, the same station, 60 s each:
+
+| Build | Roveband CPU |
+| --- | --- |
+| 1.1.33 | 8.85% |
+| 1.1.34 (spectrum decoded only in the player) | 3.18% |
+
 In the background (1.1.31, Settings in front, the station heard playing the whole minute) Roveband used 0.4% CPU with
 CPU, GPU and display impact at 0.00: the stream is fetched and decoded by the system's media service, not by the app.
 Earlier background figures are left out: in 1.1.26–1.1.30 a tuning click could leave the audio session ambient, which

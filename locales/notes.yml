@@ -178,3 +178,8 @@ notes.1.1.33:
   zh: 地球背后的雨雪动画大幅省电，雨丝会稍微柔和一些。
   zh-Hant: 地球背後的雨雪動畫大幅省電，雨絲會稍微柔和一些。
   ja: 地球の背景の雨と雪のアニメーションの電池消費を大きく減らしました。雨筋は少しやわらかく見えます。
+notes.1.1.34:
+  en: "Playing in front now uses about a third of the battery it did: the spectrum is worked out only while the player is open."
+  zh: 前台播放时耗电降到原来的三分之一左右：只有打开播放面板时才计算频谱。
+  zh-Hant: 前景播放時耗電降到原來的三分之一左右：只有打開播放面板時才計算頻譜。
+  ja: 前面で再生しているときの電池消費が約3分の1になりました。スペクトラムはプレーヤーを開いているときだけ計算します。
