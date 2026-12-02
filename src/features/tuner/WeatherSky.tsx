@@ -144,29 +144,34 @@ fn stars(p: vec2f, t: f32) -> f32 {
 }
 
 fn scene(uv: vec2f, t: f32) -> vec4f {
+  let fade = smoothstep(1.0, 0.62, uv.y) * smoothstep(0.0, 0.08, uv.y) * uniforms.presence;
+  if (fade <= 0.0) { return vec4f(0.0); }
   let p = uv * nsh.size;
   let kind = i32(uniforms.kind + 0.5);
+  // Where the fade leaves under a hundredth, falling rain and snow would not show: their layers are skipped there.
+  let falls = fade > 0.01;
   var ink = 0.0;
   var flake = 0.0;
   var haze = 0.0;
   var glow = 0.0;
   let wet = kind == 4 || kind == 6;
-  if (wet) {
+  if (wet && falls) {
     let lean = clamp(uniforms.wind / 60.0, -0.45, 0.45);
     let a = uniforms.amount;
     ink = rain(p, t, 0.15, a * 0.9, lean) * 0.16 + rain(p, t, 0.5, a * 0.7, lean) * 0.26 + rain(p, t, 1.0, a * 0.5, lean) * 0.4;
   }
-  if (kind == 5) {
+  if (kind == 5 && falls) {
     let drift = clamp(uniforms.wind / 30.0, -1.0, 1.0);
     let a = uniforms.amount;
     flake = snow(p, t, 0.15, a * 0.8, drift) * 0.45 + snow(p, t, 0.5, a * 0.6, drift) * 0.7 + snow(p, t, 1.0, a * 0.45, drift) * 0.95;
   }
-  if (kind == 1) {
+  if (kind == 1 && uv.y < 0.8) {
     flake = stars(p, t) * (1.0 - uniforms.cloud) * smoothstep(0.8, 0.15, uv.y);
   }
   // Clouds drift with the wind; fog lies in low bands.
   let cover = select(uniforms.cloud, max(uniforms.cloud, 0.8), kind == 2 || wet || kind == 5);
-  if (cover > 0.05 || kind == 3) {
+  // The clouds' noise is the dearest work here, and their haze is gone below 0.9.
+  if ((cover > 0.05 || kind == 3) && uv.y < 0.9) {
     let q = p / 150.0 + vec2f(t * 0.012 * (1.0 + uniforms.wind / 20.0), 0.0);
     let c = clouds(q);
     haze = smoothstep(1.0 - cover * 0.75, 1.15, c + 0.25) * 0.22 * smoothstep(0.9, 0.0, uv.y);
@@ -190,7 +195,6 @@ fn scene(uv: vec2f, t: f32) -> vec4f {
   if (wet || kind == 5) { tone = 0.18; }
   if (kind == 2 || kind == 3) { tone = 0.1; }
   let wash = tone * uniforms.wash.a * smoothstep(0.95, 0.0, uv.y);
-  let fade = smoothstep(1.0, 0.62, uv.y) * smoothstep(0.0, 0.08, uv.y) * uniforms.presence;
   // Layers over each other, back to front: wash, haze, glow, rain, flakes.
   var rgb = uniforms.wash.rgb;
   var a = wash;
@@ -212,7 +216,7 @@ fn scene(uv: vec2f, t: f32) -> vec4f {
 `;
 
 /**
- * Weather that moves reads a clock the app runs natively at the scene's rate (rain and snow 30 Hz, drifting clouds,
+ * Weather that moves reads a clock the app runs natively at the scene's rate (rain and snow 20 Hz, drifting clouds,
  * fog and stars 15 Hz) rather than `nsh.time`, which would draw at the display's 60 or 120; a still sky draws once.
  */
 const MOVING = `${COMMON}
