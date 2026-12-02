@@ -47,7 +47,7 @@ fn session() -> Option<Retained<AnyObject>> {
     Some(unsafe { msg_send![cls, sharedInstance] })
 }
 
-/// The playback category, set and activated. Set again on each play: NSH's `Sound` (unused here) or `<Video>`
+/// The playback category, set and activated. Set again on each play: NSH's `Sound` (the tuning clicks) or `<Video>`
 /// would change it.
 pub(crate) fn activate() {
     let Some(session) = session() else { return };

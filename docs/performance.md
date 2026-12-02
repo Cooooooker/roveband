@@ -27,11 +27,10 @@ builds, 60 s per phase, each foreground phase recorded twice (the two agreed wit
 | Discover, playing: CPU impact | 1.42 | 0.10 |
 | Discover, playing: GPU impact | 0.90 | 0.89 |
 | Discover, playing: display impact | 1.84 | 1.82 |
-| Background, playing: Roveband CPU | 12% | 0.3% |
-| Background, playing: CPU impact | 0.05 | 0.01 |
 
-Background playback now costs Roveband almost nothing beyond the audio the system decodes. In front, the display is
-the screen's own cost; the GPU (the globe's and the weather's shaders, the tab bar's and the mini player's glass) is
+The background phases are left out: in those builds a tuning click could leave the audio session ambient, which iOS
+silences in the background, so they may have measured a station that had stopped. In front, the display is the
+screen's own cost; the GPU (the globe's and the weather's shaders, the tab bar's and the mini player's glass) is
 what is left to work on.
 
 ## Simulator measurement

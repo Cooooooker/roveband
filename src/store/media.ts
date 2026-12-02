@@ -8,6 +8,7 @@ import { coverColors, coverPng } from "../features/stations/StationArt";
 import { t } from "nsh/i18n";
 import { tuningBand } from "./band";
 import { nowPlaying } from "./tap";
+import { tuningSoundsReady } from "./tuning-sound";
 import { neighbor } from "../features/tuner/TuningRail";
 import {
   currentStation,
@@ -100,6 +101,11 @@ function connect(media: MediaModule) {
       }
       if (!wants) active = false;
     });
+  });
+  // NSH's `Sound` sets the session to ambient on its first load, and iOS silences an ambient app in the background:
+  // a station that was playing when the first tuning click loaded takes the playback session back.
+  effect(() => {
+    if (tuningSoundsReady() && active) media.activate();
   });
   // The station's cover, drawn off screen once per station, for the lock screen and the notification. Only shells
   // from 1.1.20 (the ones that can locate) take it: older ones would refuse the unknown field and lose Now Playing.

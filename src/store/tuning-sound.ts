@@ -6,11 +6,14 @@ const KEY = "roveband.tuningSounds";
 const RATE = 22050;
 
 const on = signal(true);
+const ready = signal(false);
 Storage.getItem(KEY)
   .then((value) => value === "off" && on.set(false))
   .catch(() => {});
 
 export const tuningSoundsOn = () => on();
+/** The sounds have loaded: NSH's `Sound` has set the audio session to ambient by then. */
+export const tuningSoundsReady = () => ready();
 export function setTuningSounds(value: boolean) {
   on.set(value);
   Storage.setItem(KEY, value ? "on" : "off").catch((error) => console.warn("could not keep the tuning sounds:", error));
@@ -52,7 +55,10 @@ type Sounds = { click: Sound; clunk: Sound };
 let loading: Promise<Sounds | null> | null = null;
 const sounds = () =>
   (loading ??= Promise.all([Sound.load(click()), Sound.load(clunk())])
-    .then(([c, k]) => ({ click: c, clunk: k }))
+    .then(([c, k]) => {
+      ready.set(true);
+      return { click: c, clunk: k };
+    })
     .catch((error) => {
       console.warn("tuning sounds unavailable:", error);
       return null;
