@@ -28,9 +28,12 @@ builds, 60 s per phase, each foreground phase recorded twice (the two agreed wit
 | Discover, playing: GPU impact | 0.90 | 0.89 |
 | Discover, playing: display impact | 1.84 | 1.82 |
 
-The background phases are left out: in those builds a tuning click could leave the audio session ambient, which iOS
-silences in the background, so they may have measured a station that had stopped. In front, the display is the
-screen's own cost; the GPU (the globe's and the weather's shaders, the tab bar's and the mini player's glass) is
+In the background (1.1.31, Settings in front, the station heard playing the whole minute) Roveband used 0.4% CPU with
+CPU, GPU and display impact at 0.00: the stream is fetched and decoded by the system's media service, not by the app.
+Earlier background figures are left out: in 1.1.26–1.1.30 a tuning click could leave the audio session ambient, which
+iOS silences in the background, so they may have measured a station that had stopped.
+
+In front, the display is the screen's own cost; the GPU (the globe's and the weather's shaders, the tab bar's and the mini player's glass) is
 what is left to work on.
 
 ## Simulator measurement

@@ -6,6 +6,19 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.31 - 2026-12-02 · OTA build 141
+
+### Fixed
+- A station kept playing in the background only until the first tuning click: NSH's `Sound` sets the audio session to
+  ambient when it first loads, and iOS silences an ambient app in the background. A playing station now takes the
+  playback session back once the clicks have loaded. The bug came with the tuning sounds in 1.1.26.
+
+### Changed
+- The weather sky's shader reads a clock the app runs natively at 30 Hz for rain, snow and storms and 15 Hz for
+  clouds, fog and stars, instead of drawing at the display's rate.
+- docs/performance.md: the background measurement is redone on 1.1.31 with the station heard playing (0.4% CPU);
+  the earlier 12% → 0.3% figure is withdrawn.
+
 ## 1.1.30 - 2026-12-02 · OTA build 140
 
 ### Fixed
