@@ -31,5 +31,6 @@
   "1.1.28": "Roveband uses much less battery: animations and live skies rest while the app is in the background or covered by the player, the globe's clouds and lights draw far less often, and nothing you can see looks different.",
   "1.1.29": "The globe's twinkling city lights now use a fraction of the battery they did. On short phones the globe sizes itself so Play always stays above the tab bar.",
   "1.1.30": "An update that can't download over a flaky connection now says so, and tries again on its own, instead of reporting a failed verification.",
-  "1.1.31": "A station keeps playing in the background after you tune the globe. The weather behind the globe uses less battery."
+  "1.1.31": "A station keeps playing in the background after you tune the globe. The weather behind the globe uses less battery.",
+  "1.1.32": "Rain and snow behind the globe use noticeably less battery, and look the same."
 }
