@@ -72,6 +72,8 @@ const PHASES = 6;
 const TWINKLE_MS = 9000;
 /** Over the shaders each size flickers in this many phases, a layer each: fewer layers, less memory. */
 const LAYER_PHASES = 2;
+/** The widest a light draws past its point (a large city's halo in the dark), in points. */
+const LIGHT_REACH = 6;
 
 const TAP_SLOP = 7;
 const MAX_TILT = 50;
@@ -420,7 +422,7 @@ export function Globe(props: {
   // Large cities glow steadily, small towns flicker faster and deeper.
   const twinkle = new AnimatedValue(0);
   effect(() => {
-    if (reduceMotion() || resting() || !lit()) return;
+    if (reduceMotion() || resting() || (shadersAvailable() && !lit())) return;
     const loop = Animated.loop(Animated.timing(twinkle, { toValue: 1, duration: TWINKLE_MS, easing: Easing.linear, frameRate: loopRate.twinkle }));
     loop.start();
     cleanup(() => loop.stop());
@@ -578,16 +580,20 @@ export function Globe(props: {
    * view, shared by the group layers.
    */
   const lightGroups = computed(() => {
+    const groups = [1, 2, 3].map(() => Array.from({ length: LAYER_PHASES }, () => [[], [], []] as number[][]));
+    // The Canvas-only globe draws its lights itself, light by light.
+    if (!shadersAvailable()) return { groups, any: false };
     const C = side() / 2;
     const R = radiusOf(C);
     const f = frameOf(view());
     const { nightCities } = skyFor(now());
-    const groups = [1, 2, 3].map(() => Array.from({ length: LAYER_PHASES }, () => [[], [], []] as number[][]));
+    // Zoomed in, lights outside the round view are left out, so an empty view does not keep the loop running.
+    const reach = C + LIGHT_REACH;
     let any = false;
     if (R > 10) {
       for (let i = 0; i < nightCities.length; i += 5) {
         const p = project(f, nightCities[i], nightCities[i + 1]);
-        if (p.z < 0.08) continue;
+        if (p.z < 0.08 || Math.hypot(p.x * R, p.y * R) > reach) continue;
         const level = Math.min(3, Math.ceil(nightCities[i + 3] * Math.min(1, (p.z - 0.08) * 4) * 3));
         if (level < 1) continue;
         groups[nightCities[i + 2] - 1][nightCities[i + 4] % LAYER_PHASES][level - 1].push(C + p.x * R, C + p.y * R);
