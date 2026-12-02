@@ -183,6 +183,9 @@ const PREAMP = new Uint8Array([
 
 const MAX_RESERVOIR = 511;
 const MAX_L3_FRAME = 2304;
+/** Seconds of frames kept while spectra are off: the player plays that far behind the stream, so a spectrum that
+ * comes back has bands for what is heard at once. */
+const BACKLOG_SECONDS = 10;
 const FLOOR_DB = -80;
 // Bytes scanned without finding a frame of the locked codec before accepting any codec again.
 const RELOCK_BYTES = 65536;
@@ -321,6 +324,9 @@ export class StreamAnalyzer {
   /** Decode MP3 spectra; off, only the frames' times are kept, which costs next to nothing. */
   spectra = true;
   private readonly bandCount: number;
+  private backlog: { bytes: Uint8Array; time: number }[] = [];
+  private backBuf = new Uint8Array(MAX_L3_FRAME + 16);
+  private backHb = new Bits(this.backBuf);
 
   // Input buffer: bytes [rd, wr) are pending; `base` is the stream offset of buf[0].
   private buf = new Uint8Array(16384);
@@ -575,21 +581,40 @@ export class StreamAnalyzer {
     const b = this.buf;
     const h1 = b[pos + 1];
     const h2 = b[pos + 2];
+    const mpeg1 = (h1 & 8) !== 0;
+    const rate = mp3Rate(h1, h2);
+    this.setFormat("mp3", rate, (b[pos + 3] & 0xc0) === 0xc0 ? 1 : 2, MP3_BITRATE[mpeg1 ? 1 : 0][h2 >> 4] * 1000);
+    const frameTime = this.time;
+    this.time += (576 * (mpeg1 ? 2 : 1)) / rate;
+    if (!this.spectra) {
+      // Kept, not decoded: the reservoir fills again from the backlog once spectra are asked for.
+      this.reservLen = 0;
+      this.backlog.push({ bytes: b.slice(pos, pos + len), time: frameTime });
+      let drop = 0;
+      while (drop < this.backlog.length && this.backlog[drop].time < frameTime - BACKLOG_SECONDS) drop++;
+      if (drop) this.backlog.splice(0, drop);
+      return;
+    }
+    if (this.backlog.length) {
+      this.reservLen = 0;
+      for (const f of this.backlog) {
+        this.backBuf.set(f.bytes, 0);
+        this.layer3(this.backBuf, this.backHb, 0, f.bytes.length, f.time, out);
+      }
+      this.backlog = [];
+    }
+    this.layer3(b, this.hb, pos, len, frameTime, out);
+  }
+
+  private layer3(b: Uint8Array, hb: Bits, pos: number, len: number, frameTime: number, out: Slice[]): void {
+    const h1 = b[pos + 1];
+    const h2 = b[pos + 2];
     const h3 = b[pos + 3];
     const mpeg1 = (h1 & 8) !== 0;
     const nch = (h3 & 0xc0) === 0xc0 ? 1 : 2;
     const rate = mp3Rate(h1, h2);
     const ngr = mpeg1 ? 2 : 1;
-    this.setFormat("mp3", rate, nch, MP3_BITRATE[mpeg1 ? 1 : 0][h2 >> 4] * 1000);
-    const frameTime = this.time;
-    this.time += (576 * ngr) / rate;
-    if (!this.spectra) {
-      // The reservoir fills again from the next frames once spectra are asked for.
-      this.reservLen = 0;
-      return;
-    }
 
-    const hb = this.hb;
     hb.pos = (pos + 4) * 8;
     hb.limit = (pos + len) * 8;
     if ((h1 & 1) === 0) hb.get(16); // CRC
