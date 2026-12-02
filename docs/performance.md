@@ -8,6 +8,8 @@ What Roveband does to stay light on the battery, and how it was measured.
   clock and weather polling rest; under the phone's player sheet the globe and the weather sky rest too.
 - **Slow motion asks for a slow frame rate.** Endless loops request 15–30 Hz (`loopRate` in `src/ui/motion.ts`): a
   breath, a turning record and the city lights look the same as at 60 or 120 Hz.
+- **Shaders draw at the scene's rate, not the display's.** The weather sky reads a clock the app runs natively at
+  30 Hz for rain, snow and storms and 15 Hz for drifting clouds, fog and stars, instead of `nsh.time`.
 - **Draw once, move by the compositor.** The globe's clouds step once a second through a uniform instead of reading
   `nsh.time` every frame; the city lights are six Canvas layers drawn once per view whose opacity a native loop
   moves, so the flicker redraws nothing. The loop stops while no light in the round view faces the viewer.

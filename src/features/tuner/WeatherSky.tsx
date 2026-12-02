@@ -7,6 +7,7 @@ import {
   Canvas,
   type CanvasRenderingContext2D,
   cleanup,
+  createAnimatedValue,
   Easing,
   effect,
   reduceMotion,
@@ -21,7 +22,7 @@ import {
 import type { Station } from "../../data/stations";
 import { useWeather, type Weather } from "../../store/weather";
 import { isPlayerSheetOpen } from "../../store/nav";
-import { duration, unseen } from "../../ui/motion";
+import { duration, loopRate, unseen } from "../../ui/motion";
 
 /** Nothing shows the tuner: the app is in the background, or the phone's player sheet covers the page. */
 const resting = () => unseen() || isPlayerSheetOpen();
@@ -60,6 +61,7 @@ struct Uniforms {
   cloud: f32,
   wind: f32,
   presence: f32,
+  clock: f32,
 }
 
 fn hash(c: vec2i) -> f32 {
@@ -209,9 +211,12 @@ fn scene(uv: vec2f, t: f32) -> vec4f {
 }
 `;
 
-/** Weather that moves reads `nsh.time` and draws every frame; a still sky draws once. */
+/**
+ * Weather that moves reads a clock the app runs natively at the scene's rate (rain and snow 30 Hz, drifting clouds,
+ * fog and stars 15 Hz) rather than `nsh.time`, which would draw at the display's 60 or 120; a still sky draws once.
+ */
 const MOVING = `${COMMON}
-fn shade(uv: vec2f) -> vec4f { return scene(uv, nsh.time); }`;
+fn shade(uv: vec2f) -> vec4f { return scene(uv, uniforms.clock); }`;
 const STILL = `${COMMON}
 fn shade(uv: vec2f) -> vec4f { return scene(uv, 0.0); }`;
 
@@ -230,6 +235,7 @@ function seeded(seed: number) {
   };
 }
 
+const CLOCK_LAP = 3600;
 const RAIN_LOOP_MS = 6000;
 const SLOW_LOOP_MS = 40000;
 
@@ -452,6 +458,18 @@ export function WeatherSky(props: { station: Station; style?: ViewStyle }) {
     const s = scene();
     return !!s && s.kind !== KIND.day && !reduceMotion();
   };
+  // One hour of seconds per lap: the loop jumps back once an hour, unseen among the drops.
+  const clock = createAnimatedValue(0);
+  effect(() => {
+    const s = scene();
+    if (!moving() || resting() || !s) return;
+    const falling = s.kind === KIND.rain || s.kind === KIND.snow || s.kind === KIND.storm;
+    const loop = Animated.loop(
+      Animated.timing(clock, { toValue: CLOCK_LAP, duration: CLOCK_LAP * 1000, easing: Easing.linear, frameRate: falling ? loopRate.weather : loopRate.drift }),
+    );
+    loop.start();
+    cleanup(() => loop.stop());
+  });
   const uniforms = () => {
     const w = shown();
     const s = scene();
@@ -467,6 +485,7 @@ export function WeatherSky(props: { station: Station; style?: ViewStyle }) {
       cloud: w?.cloud ?? 0,
       wind: w?.windEast ?? 0,
       presence,
+      clock,
     };
   };
   const box = [{ position: "absolute" as const, left: 0, right: 0, top: 0, bottom: 0 }, props.style ?? {}];
