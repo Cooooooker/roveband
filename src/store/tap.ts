@@ -175,7 +175,9 @@ async function run(t: Tap): Promise<boolean> {
     return audio.length === 1 ? audio[0] : concat(audio);
   };
   const feed = (chunk: Uint8Array) => {
-    analyzer.spectra = watchers() > 0;
+    const watched = watchers() > 0;
+    if (watched && !analyzer.spectra) analyzer.resumeSpectra(heardAt(t));
+    else if (!watched) analyzer.spectra = false;
     const slices = analyzer.push(metaint ? strip(chunk) : chunk);
     if (!slices.length) return;
     for (const s of slices) t.slices.push(s);

@@ -183,9 +183,13 @@ const PREAMP = new Uint8Array([
 
 const MAX_RESERVOIR = 511;
 const MAX_L3_FRAME = 2304;
-/** Seconds of frames kept while spectra are off: the player plays that far behind the stream, so a spectrum that
+/** Frames kept while spectra are off, about 20 s: the player plays seconds behind the stream, so a spectrum that
  * comes back has bands for what is heard at once. */
-const BACKLOG_SECONDS = 10;
+const BACKLOG_FRAMES = 768;
+/** A slot of the backlog, the largest Layer III frame there is (320 kbps at 32 kHz, padded). */
+const BACKLOG_SLOT = 1448;
+/** Frames decoded before the first wanted one, so the bit reservoir holds what that one refers to. */
+const WARMUP_SECONDS = 0.3;
 const FLOOR_DB = -80;
 // Bytes scanned without finding a frame of the locked codec before accepting any codec again.
 const RELOCK_BYTES = 65536;
@@ -321,10 +325,22 @@ class BandMap {
 }
 
 export class StreamAnalyzer {
-  /** Decode MP3 spectra; off, only the frames' times are kept, which costs next to nothing. */
+  /** Decode MP3 spectra; off, only the frames are kept, which costs next to nothing. */
   spectra = true;
+
+  /** Decodes spectra again, from the kept frames at stream time `from` on (where the listener is). */
+  resumeSpectra(from: number): void {
+    this.spectra = true;
+    this.backFrom = from;
+  }
   private readonly bandCount: number;
-  private backlog: { bytes: Uint8Array; time: number }[] = [];
+  // A ring of fixed slots, made at the first frame kept: no allocation per frame while spectra are off.
+  private backlog: Uint8Array | null = null;
+  private backLen = new Uint16Array(BACKLOG_FRAMES);
+  private backTime = new Float64Array(BACKLOG_FRAMES);
+  private backHead = 0;
+  private backCount = 0;
+  private backFrom = 0;
   private backBuf = new Uint8Array(MAX_L3_FRAME + 16);
   private backHb = new Bits(this.backBuf);
 
@@ -589,19 +605,28 @@ export class StreamAnalyzer {
     if (!this.spectra) {
       // Kept, not decoded: the reservoir fills again from the backlog once spectra are asked for.
       this.reservLen = 0;
-      this.backlog.push({ bytes: b.slice(pos, pos + len), time: frameTime });
-      let drop = 0;
-      while (drop < this.backlog.length && this.backlog[drop].time < frameTime - BACKLOG_SECONDS) drop++;
-      if (drop) this.backlog.splice(0, drop);
+      if (len > BACKLOG_SLOT) return;
+      this.backlog ??= new Uint8Array(BACKLOG_FRAMES * BACKLOG_SLOT);
+      const slot = (this.backHead + this.backCount) % BACKLOG_FRAMES;
+      this.backlog.set(b.subarray(pos, pos + len), slot * BACKLOG_SLOT);
+      this.backLen[slot] = len;
+      this.backTime[slot] = frameTime;
+      if (this.backCount < BACKLOG_FRAMES) this.backCount++;
+      else this.backHead = (this.backHead + 1) % BACKLOG_FRAMES;
       return;
     }
-    if (this.backlog.length) {
+    if (this.backCount) {
       this.reservLen = 0;
-      for (const f of this.backlog) {
-        this.backBuf.set(f.bytes, 0);
-        this.layer3(this.backBuf, this.backHb, 0, f.bytes.length, f.time, out);
+      const backlog = this.backlog!;
+      for (let k = 0; k < this.backCount; k++) {
+        const slot = (this.backHead + k) % BACKLOG_FRAMES;
+        if (this.backTime[slot] < this.backFrom - WARMUP_SECONDS) continue;
+        const n = this.backLen[slot];
+        this.backBuf.set(backlog.subarray(slot * BACKLOG_SLOT, slot * BACKLOG_SLOT + n), 0);
+        this.layer3(this.backBuf, this.backHb, 0, n, this.backTime[slot], out);
       }
-      this.backlog = [];
+      this.backHead = 0;
+      this.backCount = 0;
     }
     this.layer3(b, this.hb, pos, len, frameTime, out);
   }
