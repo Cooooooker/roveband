@@ -6,6 +6,29 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.2.0 - 2026-12-03 · OTA build 146
+
+### Changed
+- Phones take the night sail too (DESIGN.md, Phone layout): every page draws one header (a mono eyebrow, the title,
+  its search and actions as glass buttons); Discover's title is the city, the globe takes the screen's width and the
+  station's card at the foot opens upward into the neighboring channels. The player is a glass capsule above the tab
+  bar, its cover turning as a record while sound plays, instead of the folding disc.
+- World chooses a country on the time band, which scrolls sideways on phones and opens on the tuned station;
+  Favorites are the sky windows, History the star chart over the listens by day, Settings glass cards with
+  appearance previews; the player sheet turns the cover as a record.
+- Content panels on phones take the blurred fill, not Liquid Glass, whose lens refracted the page's title into
+  their edges; the tab bar, the capsule and round buttons keep the glass.
+
+### Fixed
+- The desktop globe starts under the city's header as it lays out: a larger window grew it into the place line.
+- The time band and the favorites' windows ran their own minute timers in the background; they read the shared
+  clock, which rests there.
+
+### Performance
+- The desktop's weather sky stays over the globe's column. With fixed weather on macOS, Discover measured about
+  5% CPU on 1.1.34 and about 6% now (rain about 14.5% and 15.5%); on the iPhone 17 Pro simulator Discover, rain and
+  Settings stayed within half a point of 1.1.34. GPU on a device is still to measure.
+
 ## 1.1.35 - 2026-12-03 · OTA build 145
 
 ### Changed
