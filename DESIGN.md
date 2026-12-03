@@ -182,7 +182,9 @@ list rhythm carry the position instead.
 - Stations in lists open their details (cover, place, local sky, Play, favorite, about); Play there closes them and
   leaves the station to the mini player.
 - Live Activity (iOS 16.2+, `store/media.ts`): follows the play state from the first play; a pause stays 10 min and a
-  failure 1 min before it ends; quitting for an update ends it, and one left by a killed run is cleared at launch.
+  failure 1 min before it ends, timed by the system (the card ends at once and stays up that long, so a suspended app
+  cannot leave it); swiping the app away while it plays ends it (installers built after 1.2.1); quitting for an
+  update ends it, and one left by a killed run is cleared at launch.
 - Spectrum and now playing: the platform player gives no samples, so `store/tap` opens a second connection to the
   stream (with `Icy-MetaData: 1`) 0.4 s after the player asks for it, while the app is in front (or a timer waits for
   the track to end), and
