@@ -24,12 +24,14 @@ export function DeskPage(props: {
   headerOver?: boolean;
   /** With `headerOver`: the width the floating header leaves free at the trailing end (a column it must not cover). */
   headerClear?: number;
+  /** With `headerOver`: where the floating header ends, from the window's top, as it lays out (text size, wrapping). */
+  onHeaderBottom?: (y: number) => void;
   children: JSX.Element;
   testID?: string;
 }) {
   const bottom = () => (dockShown() ? deskContent.bottom : DESK.edge);
   const header = (
-    <View class="gap-1" style={{ pointerEvents: "box-none" }}>
+    <View class="gap-1" style={{ pointerEvents: "box-none" }} onLayout={({ bounds }) => props.onHeaderBottom?.(DESK.header + bounds.size.height)}>
       <If when={props.eyebrow}>{(text) => <Eyebrow testID="eyebrow">{text()}</Eyebrow>}</If>
       <View class="flex-row items-center gap-2" style={props.titleStyle}>
         {props.lead}

@@ -81,8 +81,6 @@ function SearchResults() {
 
 /** The desktop's Discover: the tuned city over its sky, the globe as large as the window allows, the rail under it and
  * the station's card beside it. */
-/** Where the desktop globe's region starts: under the eyebrow and the display title. */
-const GLOBE_TOP = DESK.header + 84;
 /** The station card's width beside the globe. */
 const CARD = 280;
 
@@ -95,6 +93,8 @@ function DeskDiscover() {
   };
   const title = useRisingTitle(() => station().city);
   const region = signal({ width: 0, height: 0 });
+  // The globe starts under the header as it laid out, so its rim never runs through the place line.
+  const headerBottom = signal(DESK.header + 120);
   // The sphere fills the region's shorter side, past its halo (Globe adds 16 on each side).
   const globeSize = () => Math.max(240, Math.floor(Math.min(region().width, region().height)) - 32);
   return (
@@ -122,10 +122,10 @@ function DeskDiscover() {
         search
         headerOver
         headerClear={CARD + 16}
+        onHeaderBottom={(y) => headerBottom.set(y)}
       >
         <View class="flex-1 flex-row gap-4">
-          {/* The globe starts under the city's title so its rim never runs through the place line. */}
-          <View class="flex-1" style={{ paddingTop: GLOBE_TOP }}>
+          <View class="flex-1" style={{ paddingTop: headerBottom() + 8 }}>
             <View class="flex-1 items-center justify-center" onLayout={({ bounds }) => region.set({ width: bounds.size.width, height: bounds.size.height })}>
               <If when={region().height > 0}>
                 <Globe band={tuningBand()} current={station()} onTune={tune} maxSize={globeSize()} palette="atlas" note={temperature()} testID="globe" />
