@@ -183,3 +183,8 @@ notes.1.1.34:
   zh: 前台播放时耗电降到原来的三分之一左右：只有打开播放面板时才计算频谱。
   zh-Hant: 前景播放時耗電降到原來的三分之一左右：只有打開播放面板時才計算頻譜。
   ja: 前面で再生しているときの電池消費が約3分の1になりました。スペクトラムはプレーヤーを開いているときだけ計算します。
+notes.1.1.35:
+  en: "A new look on the Mac: navigation and the player float over a night sky, World shows where it is day and night now, Favorites open a window on each city's sky, and History charts where you listened."
+  zh: Mac 版换上全新界面：导航和播放器浮在星空之上；世界页按此刻的昼夜排开各国，收藏页能看到每座城市此刻的天空，历史页画出你的收听航迹。
+  zh-Hant: Mac 版換上全新介面：導航和播放器浮在星空之上；世界頁按此刻的晝夜排開各國，收藏頁能看到每座城市此刻的天空，歷史頁畫出你的收聽航跡。
+  ja: Mac 版のデザインを一新しました。ナビゲーションとプレーヤーは星空の上に浮かび、世界ではいまの昼と夜で国が並び、お気に入りでは各都市のいまの空が、履歴では聴いた場所の航跡が見られます。
