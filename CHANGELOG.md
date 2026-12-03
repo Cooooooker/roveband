@@ -6,6 +6,19 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.1.35 - 2026-12-03 · OTA build 145
+
+### Changed
+- The desktop is a night sky ("night sail", DESIGN.md): no drawn title bar or sidebar; a navigation capsule and the
+  player capsule float as Liquid Glass (macOS 26; a blurred fill on earlier systems). Every page shares one grid and
+  a mono eyebrow over its title.
+- Discover gives the globe the window under the city's display title, with the station's card beside it (its state,
+  what it plays now, the neighboring channels and their distance). World chooses a country on a time band shaded by
+  where it is day, dusk and night now. Favorites are windows on each city's sky (local time, the sun's height, the
+  weather), earliest morning first. History is a polar star chart of the listens beside the list by day. Settings
+  takes two columns of cards with appearance previews; Player turns the cover as a record while sound plays.
+- The live spectrum stays on Player only, so the player capsule keeps 1.1.34's saving. Phones are unchanged.
+
 ## 1.1.34 - 2026-12-02 · OTA build 144
 
 ### Changed
