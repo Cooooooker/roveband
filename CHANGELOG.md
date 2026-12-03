@@ -6,6 +6,24 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.2.1 - 2026-12-03 · OTA build 147 · macOS and Android installers
+
+### Changed
+- One 16-point margin on phones: the header, panels, the station's card, the player capsule and the tab bar share
+  both edges.
+- World's time band has no "All" pill: pressing the chosen country again goes back to every country, as does an
+  "All" button beside the list's title.
+
+### Fixed
+- The phone's station card grows upward at once and its neighbors rise in; a frame animation stretched it downward
+  first. Its toggle is drawn 28 tall, so less room is left under it.
+- The time band's labels are measured generously: neighbors such as Spain and Germany no longer overlap.
+- Navigation items, rows and sky windows keep their hover styles: switching them with the selection left a stale
+  wash on the item left.
+
+### Installers
+- macOS (universal, Developer ID, notarized) and Android installers of 1.2.1 on the Releases page.
+
 ## 1.2.0 - 2026-12-03 · OTA build 146
 
 ### Changed
