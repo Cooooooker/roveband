@@ -16,6 +16,10 @@
 
 </div>
 
+<p align="center">
+  <img src="docs/screenshots/macos-discover.png" width="880" alt="漫频 macOS 版：地球仪调到成都，右侧是电台卡片和相邻频道，底部是播放器">
+</p>
+
 漫频是一台做成仪器模样的世界收音机。正射投影的 Natural Earth 地球就是调谐器：按经度拖动它、点选一座城市，或者转一下
 随心旋钮，让地球替你挑一个地方。它播放 [Radio Browser](https://www.radio-browser.info/) 目录里的真实直播电台，收藏和
 收听历史只保存在设备上，不需要账号。

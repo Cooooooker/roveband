@@ -13,9 +13,13 @@ English | [简体中文](README.zh-CN.md)
 [![OTA](https://img.shields.io/badge/updates-signed%20OTA-4f7a6c?style=flat-square)](#over-the-air-updates)
 [![CI](https://github.com/Cooooooker/roveband/actions/workflows/ci.yml/badge.svg)](https://github.com/Cooooooker/roveband/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-1a2425?style=flat-square)](LICENSE)
-[![Latest](https://img.shields.io/badge/latest%20OTA-1.1.23-ffb86d?style=flat-square)](CHANGELOG.md)
+[![Latest](https://img.shields.io/badge/latest%20OTA-1.2.1-ffb86d?style=flat-square)](CHANGELOG.md)
 
 </div>
+
+<p align="center">
+  <img src="docs/screenshots/macos-discover.png" width="880" alt="Roveband on macOS: Chengdu tuned on the globe, the station's card and its nearby channels beside it, the player along the foot">
+</p>
 
 Roveband is a world radio receiver built as an instrument. An orthographic Natural Earth globe is the tuner: drag it
 by longitude, tap a city, or turn the shuffle knob and let the world spin. It plays live stations from the
