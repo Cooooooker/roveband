@@ -202,7 +202,7 @@ function PhoneDiscover() {
         </If>
       </PhonePage>
       <If when={!searching()}>
-        <View class="absolute" style={{ left: 12, right: 12, bottom: phoneBottom() }} onLayout={({ bounds }) => setPhoneCardHeight(bounds.size.height)}>
+        <View class="absolute" style={{ left: 16, right: 16, bottom: phoneBottom() }} onLayout={({ bounds }) => setPhoneCardHeight(bounds.size.height)}>
           <CompactReceiver />
         </View>
       </If>

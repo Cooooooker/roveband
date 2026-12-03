@@ -38,8 +38,8 @@ capsule is on screen all the time.
 
 ## Phone layout ("night sail")
 
-Page margins 16; panels inset 12 from the screen's edges, `radius-xl` (iOS 24 on screen: 18 + the capsule language),
-rows 60 tall with 44pt / 48dp targets. The header starts under the status bar: eyebrow (`text-xs` mono, `primary`),
+One 16-point margin on phones: the header, panels, the station's card, the player capsule and the tab bar share
+its two edges. Panels take `radius-xl`; rows 60 tall with 44pt / 48dp targets. The header starts under the status bar: eyebrow (`text-xs` mono, `primary`),
 title (`text-3xl` bold; Discover's city `text-5xl`), glass buttons (40) on its trailing edge. Content ends above the
 player capsule (56 tall, 8 above the tab bar), so nothing scrolls out from under it unseen.
 
@@ -155,7 +155,7 @@ record, 15 Hz for the city lights.
 | Player (desktop) | Sound plays | The record turns (12 s a lap, 30 Hz) only on air and stops where it is on a pause; still under reduced motion | — |
 | Phone tab bar | Current tab | One glass pill slides to the tab, `base` | iOS, Android |
 | Phone player capsule | Sound plays | The cover in it turns as a record (12 s a lap, 30 Hz) only on air and stops where it is; still under reduced motion | — |
-| Discover (phone) | The station card opens / closes | `LayoutAnimation` (`slow`, ease-in-out) as the neighbors come in under it; its chevron turns 180°, `base` | — |
+| Discover (phone) | The station card opens / closes | The card, anchored at its foot, grows upward at once; the neighbors rise 8pt and fade in (`base`, enter), and leave at once; its chevron turns 180°, 200 ms; instant under reduced motion | — |
 | World (phone) | A country chosen | The band scrolls to center it (animated `scrollTo`, still under reduced motion); its mark fills amber, `fast`; it opens centered on the tuned station | iOS (positions) |
 | Phone header | Search opens | Field slides in 16pt and fades, `base`; Cancel closes at once | iOS |
 | Settings | Update progress | Progress bar width transition 200ms | iOS, Android (OTA) |

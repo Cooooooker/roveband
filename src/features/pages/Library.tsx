@@ -39,7 +39,7 @@ export function Favorites() {
   return (
     <If when={isPhone} else={<DeskPage eyebrow={eyebrow()} title={t("nav.favorites")} search>{windows}</DeskPage>}>
       <PhonePage eyebrow={eyebrow()} title={t("nav.favorites")} search>
-        <View class="flex-1 px-3">{windows}</View>
+        <View class="flex-1 px-4">{windows}</View>
       </PhonePage>
     </If>
   );
@@ -116,8 +116,8 @@ export function History() {
   if (isPhone) {
     return (
       <PhonePage eyebrow={t("common.stations", { count: stations() })} title={t("nav.history")} actions={clear} search>
-        <If when={entries().length} else={<View class="px-3">{empty}</View>}>
-          <Scroll class="flex-1" scrollbar={false} contentClass="gap-3 px-3" testID="history">
+        <If when={entries().length} else={<View class="px-4">{empty}</View>}>
+          <Scroll class="flex-1" scrollbar={false} contentClass="gap-3 px-4" testID="history">
             <Glass class="aspect-square p-1">{chart()}</Glass>
             <Glass class="px-2 pb-2">
               <HistoryDays entries={entries()} />

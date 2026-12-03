@@ -25,7 +25,7 @@ export function StationRow(props: { station: Station; note?: string }) {
   const thumb = isPhone ? 44 : 36;
   return (
     <View
-      class={`flex-row items-center gap-3 rounded-(--radius-lg) px-2 py-1 transition-colors duration-100 ${isCurrent() ? "bg-primary/10" : "hover:bg-hover"}`}
+      class={`flex-row items-center gap-3 rounded-(--radius-lg) px-2 py-1 transition-colors duration-100 hover:bg-hover ${isCurrent() ? "bg-primary/10" : ""}`}
       style={{ minHeight: isPhone ? 62 : 52 }}
     >
       <StationArt station={props.station} size={thumb} />

@@ -46,9 +46,9 @@ export function NavCapsule<T extends string>(props: { items: NavItem<T>[]; value
                   offsets.set(item().value, bounds.origin.y);
                   if (on()) place(true);
                 }}
-                class={`items-center justify-center rounded-full transition-transform duration-150 active:scale-[0.95] motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-ring ${
-                  on() ? "" : "hover:bg-hover active:bg-press"
-                } ${item().apart ? "mt-4" : ""}`}
+                class={`group items-center justify-center rounded-full transition-transform duration-150 active:scale-[0.95] motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-ring ${
+                  item().apart ? "mt-4" : ""
+                }`}
                 style={{ width: ITEM, height: ITEM }}
                 tooltip={
                   <Tooltip
@@ -63,6 +63,11 @@ export function NavCapsule<T extends string>(props: { items: NavItem<T>[]; value
                   </Tooltip>
                 }
               >
+                {/* The wash is a view of its own, there only while the item is not chosen: a button whose hover classes
+                    came and went with the choice kept a stale wash after it was left. */}
+                <If when={!on()}>
+                  <View class="absolute inset-0 rounded-full group-hover:bg-hover group-active:bg-press" />
+                </If>
                 <Icon name={item().icon} size="md" tone={on() ? "onPrimary" : "muted"} />
               </BaseButton>
             );

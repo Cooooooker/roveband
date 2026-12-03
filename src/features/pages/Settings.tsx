@@ -258,7 +258,7 @@ export function Settings() {
   if (isPhone) {
     return (
       <PhonePage eyebrow={eyebrow()} title={t("nav.settings")}>
-        <Scroll class="flex-1" scrollbar={false} contentClass="gap-3 px-3" testID="settings">
+        <Scroll class="flex-1" scrollbar={false} contentClass="gap-3 px-4" testID="settings">
           {appearance}
           {preferences}
           {updates}

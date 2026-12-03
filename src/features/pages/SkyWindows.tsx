@@ -79,8 +79,8 @@ function SkyWindow(props: { station: Station; now: number; width: number }) {
     <BaseButton
       onPress={() => openStation(s())}
       accessibilityLabel={t("station.detailsOf", { name: nameOf(s()) })}
-      class={`group overflow-hidden rounded-(--radius-xl) border transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-ring ${
-        current() ? "border-primary" : "border-glass-edge hover:border-muted-foreground"
+      class={`group overflow-hidden rounded-(--radius-xl) border transition-transform duration-150 hover:border-muted-foreground active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-ring ${
+        current() ? "border-primary" : "border-glass-edge"
       }`}
       style={glassStyle(true)}
     >

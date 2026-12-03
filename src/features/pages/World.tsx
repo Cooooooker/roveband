@@ -51,7 +51,7 @@ function WorldBand(props: { span?: number }) {
     pager?.scrollTo({ x: i * width(), animated: !reduceMotion() });
   };
   return (
-    <View class={`flex-1 ${isPhone ? "gap-3 px-3" : "gap-4"}`}>
+    <View class={`flex-1 ${isPhone ? "gap-3 px-4" : "gap-4"}`}>
       <TimeBand codes={CODES} all={ALL} value={PAGES[index()]} onChange={select} span={props.span} home={currentStation().lon} />
       <View class="flex-1" onLayout={({ bounds }) => width.set(bounds.size.width)}>
         <Scroll
@@ -69,7 +69,7 @@ function WorldBand(props: { span?: number }) {
               <View class="self-stretch" style={{ width: width() }}>
                 {/* The page in view and its neighbors are made; the rest wait, so a swipe never starts twenty requests. */}
                 <If when={Math.abs(i() - index()) <= 1}>
-                  <CountryPage code={code()} />
+                  <CountryPage code={code()} onAll={() => select(ALL)} />
                 </If>
               </View>
             )}
@@ -80,7 +80,8 @@ function WorldBand(props: { span?: number }) {
   );
 }
 
-function CountryPage(props: { code: string }) {
+/** `onAll`: back to every country's stations, the visible way besides pressing the country's mark again. */
+function CountryPage(props: { code: string; onAll: () => void }) {
   const remote = resource(
     () => (props.code === ALL ? null : props.code),
     (code, { signal: abort }) => stationsOfCountry(code, abort),
@@ -103,7 +104,14 @@ function CountryPage(props: { code: string }) {
       testID={props.code === ALL ? "world" : `world-${props.code}`}
       header={
         <>
-          <SectionLine title={title()} note={note()} />
+          <View class="flex-row items-center gap-2">
+            <View class="flex-1">
+              <SectionLine title={title()} note={note()} />
+            </View>
+            <If when={props.code !== ALL}>
+              <Button label={t("world.all")} size="sm" variant="ghost" onPress={props.onAll} testID="world-all" />
+            </If>
+          </View>
           <If when={remote.error()}>
             <View class="flex-row items-center gap-2">
               <Text class="flex-1 text-xs text-destructive">{t("rb.unavailable")}</Text>

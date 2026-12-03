@@ -1,5 +1,5 @@
-// World's time band (desktop): the world's longitudes unrolled west to east, shaded by where it is day, dusk and night
-// now, each country a mark at its longitude. Choosing a mark opens its stations; "All" sits before the band.
+// World's time band: the world's longitudes unrolled west to east, shaded by where it is day, dusk and night now, each
+// country a mark at its longitude. Choosing a mark opens its stations; choosing it again goes back to all of them.
 import { createAnimatedValue, effect, reduceMotion, Scroll, type ScrollRef, signal, Text, token, untracked, View } from "nsh";
 import { useMinute } from "../../store/weather";
 import { Toggle, ToggleGroup } from "nsh/base";
@@ -56,13 +56,14 @@ function lanesOf(marks: { code: string; x: number; width: number }[]) {
   const order = [2, 1, 3, 0];
   return marks.map((m) => {
     const start = m.x - m.width / 2;
-    const lane = order.find((l) => ends[l] + 6 <= start) ?? order.reduce((best, l) => (ends[l] < ends[best] ? l : best), order[0]);
+    const lane = order.find((l) => ends[l] + 10 <= start) ?? order.reduce((best, l) => (ends[l] < ends[best] ? l : best), order[0]);
     ends[lane] = m.x + m.width / 2;
     return lane;
   });
 }
 
-const widthOf = (text: string) => [...text].reduce((w, c) => w + (c.charCodeAt(0) > 0x2e80 ? 12 : 6.5), 8);
+/** A label's width at `text-xs`, generously: an estimate too small lets neighbors overlap ("SpainGermany"). */
+const widthOf = (text: string) => [...text].reduce((w, c) => w + (c.charCodeAt(0) > 0x2e80 ? 12.5 : c === " " ? 3.5 : 7.4), 6);
 
 /** `span`: the band's width in points, wider than the screen on phones, where it scrolls sideways under the finger and
  * centers the chosen country. */
@@ -145,7 +146,7 @@ export function TimeBand(props: {
                 <Toggle
                   pressed={on()}
                   accessibilityLabel={m().name}
-                  onChange={() => props.onChange(m().code)}
+                  onChange={() => props.onChange(on() ? props.all : m().code)}
                   class="group absolute items-center rounded-(--radius-sm) focus-visible:ring-2 focus-visible:ring-ring"
                   style={{ left: m().x - m().width / 2, width: m().width, top: top(), height: LANE }}
                 >
@@ -167,18 +168,8 @@ export function TimeBand(props: {
         </View>
   );
   return (
-    <Glass class={`flex-row items-center gap-3 py-3 pl-3 ${props.span ? "pr-0" : "pr-4"}`} testID="time-band">
-      <ToggleGroup class="flex-1 flex-row items-center gap-3">
-        <Toggle
-          pressed={props.value === props.all}
-          accessibilityLabel={t("world.all")}
-          onChange={() => props.onChange(props.all)}
-          class={`h-8 items-center justify-center rounded-full px-3.5 transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring ${
-            props.value === props.all ? "bg-primary" : "bg-raised-2 hover:bg-hover active:bg-press"
-          }`}
-        >
-          <Text class={`text-sm ${props.value === props.all ? "font-semibold text-primary-foreground" : "font-medium text-foreground"}`}>{t("world.all")}</Text>
-        </Toggle>
+    <Glass class={`py-3 ${props.span ? "" : "px-4"}`} testID="time-band">
+      <ToggleGroup class="flex-row">
         <If when={props.span} else={strip}>
           <Scroll
             ref={(ref) => (scroller = ref)}
@@ -192,6 +183,7 @@ export function TimeBand(props: {
               if (first && props.value === props.all) scroller?.scrollTo({ x: untracked(start), animated: false });
             }}
             contentOffset={{ x: untracked(start) }}
+            contentClass="px-4"
           >
             {strip}
           </Scroll>

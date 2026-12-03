@@ -1,5 +1,5 @@
 // The station beside the tuner: what is tuned, play, volume and the neighboring channels.
-import { LayoutAnimation, reduceMotion, signal, Text, View } from "nsh";
+import { createMotion, reduceMotion, signal, Text, View } from "nsh";
 import { Button as BaseButton, Toggle } from "nsh/base";
 import type { Station } from "../../data/stations";
 import { tuningBand } from "../../store/band";
@@ -7,7 +7,7 @@ import { go, setPlayerSheetOpen } from "../../store/nav";
 import { currentStation, isPlaying, togglePlay, tune } from "../../store/player";
 import { PlayButton } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
-import { duration, isPhone, touch } from "../../ui/motion";
+import { distance, duration, easing, isPhone, reach, touch } from "../../ui/motion";
 import { StationArt } from "../stations/StationArt";
 import { neighbor } from "../tuner/TuningRail";
 import { FavoriteButton, isConnecting, PlaybackError, StatusMark } from "./parts";
@@ -106,14 +106,24 @@ export function Receiver() {
 export function CompactReceiver() {
   const s = () => currentStation();
   const open = signal(false);
+  // The card is anchored at its foot, so it grows upward at once; only the neighbors move, rising in. A frame
+  // animation of the whole card stretched it downward first.
+  const reveal = createMotion();
   const toggle = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.create(reduceMotion() ? 0 : duration.slow, "easeInEaseOut"));
-    open.set(!open());
+    const next = !open();
+    open.set(next);
+    if (!next || reduceMotion()) return;
+    reveal.opacity.set(0);
+    reveal.translateY.set(distance.popup);
+    reveal.opacity.timing(1, { duration: duration.base, easing: easing.enter });
+    reveal.translateY.timing(0, { duration: duration.base, easing: easing.enter });
   };
   return (
-    <Glass class="gap-2 px-3 pb-1 pt-3" testID="receiver">
+    <Glass class="gap-2 px-3 pt-3" testID="receiver">
       <If when={open()}>
-        <Neighbors />
+        <View style={reveal.style}>
+          <Neighbors />
+        </View>
       </If>
       <View class="flex-row items-center gap-3">
         <StationArt station={s()} size={52} radius="lg" />
@@ -126,13 +136,15 @@ export function CompactReceiver() {
         <PlayButton playing={isPlaying()} connecting={isConnecting()} onPress={togglePlay} extent={52} testID="play" />
       </View>
       <PlaybackError />
-      {/* A toggle, so screen readers say whether the neighbors are shown. */}
+      {/* A toggle, so screen readers say whether the neighbors are shown. Drawn 28 tall, it takes presses at the
+          touch target's height. */}
       <Toggle
         pressed={open()}
         onChange={toggle}
         accessibilityLabel={t("tuner.neighbors")}
         class="items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring"
-        style={{ minHeight: touch }}
+        style={{ height: 28 }}
+        hitSlop={{ top: reach(28), bottom: reach(28) }}
         testID="neighbors-toggle"
       >
         <View class="transition-transform duration-200 motion-reduce:transition-none" style={{ transform: [{ rotate: open() ? "180deg" : "0deg" }] }}>

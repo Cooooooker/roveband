@@ -4,9 +4,9 @@ import { currentSection } from "../../store/nav";
 import { isPhone } from "../../ui/motion";
 
 /** Height of the phone's floating tab bar. */
-/** iOS 26's floating tab bar, measured from the system's (Files on iOS 26.5): 62 points tall, 21 above the screen's
- * edge; the sides keep the same 21. */
-export const TAB_BAR = { height: 62, side: 21 } as const;
+/** The floating tab bar: 62 points tall as iOS 26's (Files on iOS 26.5); its sides keep the pages' 16-point margin so
+ * it lines up with the panels and cards above it. */
+export const TAB_BAR = { height: 62, side: 16 } as const;
 /** Height of the phone's player capsule. */
 export const DOCK_HEIGHT = 56;
 
