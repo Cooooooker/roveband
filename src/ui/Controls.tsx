@@ -1,6 +1,7 @@
 // Value controls: slider, select, segmented choice, filter chips and the search field.
-import { effect, type InputRef, reduceMotion, Scroll, type ScrollRef, Text, untracked, View } from "nsh";
+import { effect, type InputRef, type JSX, reduceMotion, Scroll, type ScrollRef, Text, untracked, View } from "nsh";
 import { Input, Radio, RadioGroup, Select as BaseSelect, Slider as BaseSlider, Switch as BaseSwitch, Toggle, ToggleGroup } from "nsh/base";
+import { glassStyle } from "./Glass";
 import { Icon, type IconName } from "./Icon";
 import { isPhone, reach, touch } from "./motion";
 import { t } from "nsh/i18n";
@@ -164,6 +165,34 @@ export function Segmented(props: { value: string; items: Choice[]; onChange: (va
   );
 }
 
+/** One choice of a few shown as pictures (the appearance's previews): the chosen one ringed in the accent. */
+export function ChoiceCards(props: { value: string; items: (Choice & { preview: JSX.Element })[]; onChange: (value: string) => void; label: string }) {
+  return (
+    <ToggleGroup class="flex-row gap-3">
+      <Each of={props.items} key={(i) => i.value}>
+        {(item) => {
+          const on = () => props.value === item().value;
+          return (
+            <Toggle
+              pressed={on()}
+              accessibilityLabel={item().title}
+              onChange={({ pressed }) => pressed && props.onChange(item().value)}
+              class={`group flex-1 items-center gap-2 rounded-(--radius-lg) transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100 ${FOCUS}`}
+            >
+              <View
+                class={`w-full rounded-(--radius-lg) border-2 p-0.5 transition-colors duration-150 ${on() ? "border-primary" : "border-transparent group-hover:border-border"}`}
+              >
+                {item().preview}
+              </View>
+              <Text class={`text-xs ${on() ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{item().title}</Text>
+            </Toggle>
+          );
+        }}
+      </Each>
+    </ToggleGroup>
+  );
+}
+
 /** A row of filter chips that scrolls sideways; one is chosen. */
 /**
  * Filter pills in a row that scrolls past the page's margins to the screen's edges, so the next pill shows it can
@@ -223,13 +252,22 @@ export function Chips(props: { value: string; items: Choice[]; onChange: (value:
   );
 }
 
-/** The search field: a native input with the search glyph and a clear button. */
-export function SearchField(props: { value: string; onChange: (value: string) => void; placeholder: string; autoFocus?: boolean; testID?: string }) {
+/** The search field: a native input with the search glyph and a clear button. `glass`: a capsule floating over the
+ * desktop's page. */
+export function SearchField(props: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  autoFocus?: boolean;
+  variant?: "field" | "glass";
+  testID?: string;
+}) {
   let input: InputRef | undefined;
+  const glass = () => props.variant === "glass";
   return (
     <View
-      class="flex-row items-center gap-2 rounded-(--radius) border border-border bg-sidebar px-2.5 focus-within:border-ring"
-      style={{ height: isPhone ? touch : 34 }}
+      class={`flex-row items-center gap-2 border focus-within:border-ring ${glass() ? "rounded-full border-glass-edge px-3" : "rounded-(--radius) border-border bg-sidebar px-2.5"}`}
+      style={{ height: isPhone ? touch : glass() ? 32 : 34, ...(glass() ? glassStyle() : {}) }}
     >
       <Icon name="search" size="sm" tone="muted" />
       <Input

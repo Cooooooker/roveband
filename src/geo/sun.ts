@@ -58,3 +58,11 @@ export function capRing(lon: number, lat: number, radius: number, steps = 120): 
   }
   return ring;
 }
+
+/** The sun's height above the horizon at (`lon`, `lat`) at `ms` (UTC milliseconds), in degrees. */
+export function sunElevation(ms: number, lon: number, lat: number): number {
+  const sun = subsolarPoint(ms);
+  const r = Math.PI / 180;
+  const sin = Math.sin(lat * r) * Math.sin(sun.lat * r) + Math.cos(lat * r) * Math.cos(sun.lat * r) * Math.cos((lon - sun.lon) * r);
+  return Math.asin(Math.max(-1, Math.min(1, sin))) / r;
+}

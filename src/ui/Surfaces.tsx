@@ -9,6 +9,27 @@ export function Caption(props: { children: string }) {
   return <Text class="text-xs font-medium uppercase tracking-wide text-muted-foreground">{props.children}</Text>;
 }
 
+/** The mono line over a desktop page's title: coordinates, counts. */
+export function Eyebrow(props: { children: string; testID?: string }) {
+  return (
+    <Text class="line-clamp-1 font-mono text-xs tracking-wide text-primary" testID={props.testID}>
+      {props.children}
+    </Text>
+  );
+}
+
+/** A desktop page's title; `display` is Discover's city. */
+export function PageTitle(props: { children: string; size?: "page" | "display" }) {
+  return (
+    <Text
+      role="header"
+      class={`line-clamp-1 shrink font-bold leading-tight text-foreground ${props.size === "display" ? "text-6xl tracking-tighter" : "text-4xl tracking-tight"}`}
+    >
+      {props.children}
+    </Text>
+  );
+}
+
 /** A section's title with an optional count or note at its end. */
 export function SectionLine(props: { title: string; note?: string }) {
   return (

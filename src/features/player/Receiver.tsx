@@ -3,11 +3,9 @@ import { Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import type { Station } from "../../data/stations";
 import { tuningBand } from "../../store/band";
-import { currentVolume, setVolume } from "../../store/library";
 import { go, setPlayerSheetOpen } from "../../store/nav";
 import { currentStation, isPlaying, togglePlay, tune } from "../../store/player";
 import { PlayButton } from "../../ui/Button";
-import { Slider } from "../../ui/Controls";
 import { Icon } from "../../ui/Icon";
 import { isPhone, touch } from "../../ui/motion";
 import { StationArt } from "../stations/StationArt";
@@ -16,6 +14,8 @@ import { FavoriteButton, isConnecting, PlaybackError, StatusMark } from "./parts
 import { nowPlaying } from "../../store/tap";
 import { t } from "nsh/i18n";
 import { nameOf, placeOf } from "../../data/station-text";
+import { distanceKm } from "../../geo/projection";
+import { Glass } from "../../ui/Glass";
 
 const openPlayer = () => (isPhone ? setPlayerSheetOpen(true) : go("player"));
 
@@ -30,7 +30,7 @@ function Neighbors() {
             onPress={() => tune(s())}
             accessibilityLabel={t("tuner.tuneTo", { name: nameOf(s()) })}
             class="flex-row items-center gap-2 border-b border-border py-2 hover:bg-hover active:bg-press focus-visible:ring-2 focus-visible:ring-ring"
-            style={{ minHeight: isPhone ? touch + 4 : 48 }}
+            style={{ minHeight: touch + 4 }}
           >
             <StationArt station={s()} size={34} />
             <View class="flex-1">
@@ -45,27 +45,59 @@ function Neighbors() {
   );
 }
 
-/** The desktop column next to the tuner. */
+const km = (a: Station, b: Station) => {
+  const d = distanceKm(a, b);
+  return Number.isFinite(d) ? `${Math.round(d).toLocaleString("en-US")} km` : "";
+};
+
+/** The desktop's glass card beside the globe: the station tuned, its state, what it plays now and the channels next
+ * to it on the band with how far away they are. Playing is the player capsule's. */
 export function Receiver() {
   const s = () => currentStation();
+  const near = () => [-1, 1, 2].map((n) => neighbor(tuningBand(), s(), n));
   return (
-    <View class="gap-4 py-1" testID="receiver">
-      <StationArt station={s()} size={150} radius="md" />
-      <View class="flex-row items-start gap-2">
-        <BaseButton onPress={openPlayer} accessibilityLabel={t("player.open", { name: nameOf(s()) })} class="flex-1 gap-1 rounded-(--radius-sm) focus-visible:ring-2 focus-visible:ring-ring">
-          <Text class="line-clamp-2 text-2xl font-semibold tracking-tight text-foreground hover:text-primary">{nameOf(s())}</Text>
-          <Text class="line-clamp-1 text-xs text-muted-foreground">{nowPlaying() ?? `${placeOf(s())} · ${s().genre}`}</Text>
-        </BaseButton>
-        <FavoriteButton station={s()} variant="tinted" extent={isPhone ? 44 : 36} />
-      </View>
+    <Glass class="gap-4 p-4" testID="receiver">
       <View class="flex-row items-center gap-3">
-        <PlayButton playing={isPlaying()} connecting={isConnecting()} onPress={togglePlay} testID="play" />
-        <StatusMark />
+        <StationArt station={s()} size={64} radius="lg" />
+        <BaseButton
+          onPress={openPlayer}
+          accessibilityLabel={t("player.open", { name: nameOf(s()) })}
+          class="group flex-1 gap-1 rounded-(--radius-sm) focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Text class="line-clamp-2 text-lg font-semibold leading-tight text-foreground group-hover:text-primary">{nameOf(s())}</Text>
+          <Text class="line-clamp-1 text-xs text-muted-foreground">{`${s().genre} · ${placeOf(s())}`}</Text>
+          <StatusMark />
+        </BaseButton>
       </View>
       <PlaybackError />
-      <Slider value={currentVolume()} onChange={setVolume} label={t("common.volume")} icon="volume" testID="volume" />
-      <Neighbors />
-    </View>
+      <If when={nowPlaying()}>
+        {(title) => (
+          <View class="gap-1 border-t border-glass-edge pt-3">
+            <Text class="text-xs font-semibold text-muted-foreground">{t("player.nowPlaying")}</Text>
+            <Text class="line-clamp-2 text-sm font-medium text-foreground">{title()}</Text>
+          </View>
+        )}
+      </If>
+      <View class="gap-1 border-t border-glass-edge pt-3">
+        <Text role="header" class="pb-1 text-xs font-semibold text-muted-foreground">{t("tuner.neighbors")}</Text>
+        <Each of={near()} key={(n: Station) => n.id}>
+          {(n) => (
+            <BaseButton
+              onPress={() => tune(n())}
+              accessibilityLabel={t("tuner.tuneTo", { name: nameOf(n()) })}
+              class="-mx-2 flex-row items-center gap-3 rounded-(--radius) px-2 py-1.5 hover:bg-hover active:bg-press focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <StationArt station={n()} size={28} />
+              <View class="flex-1">
+                <Text class="line-clamp-1 text-sm font-medium text-foreground">{nameOf(n())}</Text>
+                <Text class="line-clamp-1 text-xs text-muted-foreground">{placeOf(n())}</Text>
+              </View>
+              <Text class="font-mono text-xs tabular-nums text-muted-foreground">{km(s(), n())}</Text>
+            </BaseButton>
+          )}
+        </Each>
+      </View>
+    </Glass>
   );
 }
 

@@ -1,6 +1,8 @@
 // Settings: appearance and language, updates, and the app, the code and the runtime it runs.
 import { setTuningSounds, tuningSoundsOn } from "../../store/tuning-sound";
-import { appInfo, type JSX, platform, Scroll, signal, Text, View } from "nsh";
+import { appInfo, type JSX, platform, Scroll, signal, Text, token, View } from "nsh";
+import { Glass } from "../../ui/Glass";
+import { DeskPage } from "../shell/DeskPage";
 import RELEASE_NOTES from "../../../release-notes.json";
 import { type Appearance, currentAppearance, setAppearance } from "../../store/library";
 import {
@@ -14,7 +16,7 @@ import {
   updateState,
 } from "../../store/updates";
 import { Button } from "../../ui/Button";
-import { Segmented, Select, Switch } from "../../ui/Controls";
+import { ChoiceCards, Segmented, Select, Switch } from "../../ui/Controls";
 import { isPhone } from "../../ui/motion";
 import { Caption, Group, Mono, NavRow, ProgressBar, Row } from "../../ui/Surfaces";
 import { LanguageSheet } from "./LanguageSheet";
@@ -40,7 +42,8 @@ function notesOf(version: string, signed?: string | null): string | undefined {
 
 const PLATFORM_NAMES: Record<string, string> = { ios: "iOS", android: "Android", macos: "macOS", windows: "Windows", linux: "Linux", web: "Web" };
 
-function UpdateCard() {
+/** `bare`: inside a desktop card, which draws the surface. */
+function UpdateCard(props: { bare?: boolean }) {
   const minute = useMinute();
   /** How long ago the feed last answered, in the coarsest unit that fits. */
   const checkedAgo = () => {
@@ -115,7 +118,7 @@ function UpdateCard() {
     );
   };
   return (
-    <View class="gap-1.5 rounded-(--radius-lg) border border-border bg-raised p-4" testID="update-card">
+    <View class={props.bare ? "gap-1.5" : "gap-1.5 rounded-(--radius-lg) border border-border bg-raised p-4"} testID="update-card">
       <Text class="text-base font-semibold text-foreground">{copy().title}</Text>
       <Text class={`text-sm leading-relaxed ${updateState().kind === "error" ? "text-destructive" : "text-muted-foreground"}`}>{copy().body}</Text>
       <If when={checkedAgo()}>
@@ -149,6 +152,90 @@ function Notes(props: { title: string; text: string }) {
   );
 }
 
+/** A miniature of the desktop window in one appearance: its ground, the globe, the navigation and the player. */
+function Preview(props: { appearance: Appearance }) {
+  const ground = () =>
+    props.appearance === "dark"
+      ? { backgroundColor: String(token("preview-dark")) }
+      : props.appearance === "light"
+        ? { backgroundColor: String(token("preview-light")) }
+        : { backgroundImage: `linear-gradient(105deg, ${token("preview-light")} 50%, ${token("preview-dark")} 50%)` };
+  return (
+    <View class="overflow-hidden rounded-(--radius) border border-border" style={{ height: 76, ...ground() }} accessibilityElementsHidden>
+      <View class="absolute rounded-full bg-preview-chrome" style={{ left: 8, top: 18, width: 8, height: 40 }} />
+      <View
+        class="absolute rounded-full"
+        style={{
+          left: "50%",
+          top: 10,
+          width: 44,
+          height: 44,
+          marginLeft: -22,
+          backgroundImage: `radial-gradient(circle at 38% 32%, ${token("preview-globe-lit")} 0%, ${token("preview-globe")} 70%)`,
+        }}
+      />
+      <View class="absolute rounded-full bg-preview-chrome" style={{ left: 22, right: 8, bottom: 6, height: 8 }} />
+    </View>
+  );
+}
+
+/** A captioned glass card of the desktop's settings; its rows sit on the caption's edge. */
+function Card(props: { title: string; children: JSX.Element }) {
+  return (
+    <Glass class="gap-1 pb-1 pt-3">
+      <View class="px-3.5 pb-1">
+        <Caption>{props.title}</Caption>
+      </View>
+      {props.children}
+    </Glass>
+  );
+}
+
+function DeskSettings(props: { shellLabel: string; codeLabel: string; runtimeLabel: string }) {
+  return (
+    <DeskPage eyebrow={`${t("app.name")} ${appInfo().version ?? ""}`} title={t("nav.settings")}>
+      <Scroll class="flex-1" scrollbar={false} contentClass="flex-row items-start gap-4 pb-4" testID="settings">
+        <View class="flex-1 gap-4">
+          <Card title={t("settings.appearance")}>
+            <View class="px-3.5 pb-3 pt-1">
+              <ChoiceCards
+                value={currentAppearance()}
+                items={appearances().map((a) => ({ ...a, preview: <Preview appearance={a.value as Appearance} /> }))}
+                onChange={(v) => setAppearance(v as Appearance)}
+                label={t("settings.appearance")}
+              />
+            </View>
+          </Card>
+          <Card title={t("settings.preferences")}>
+            <Row
+              title={t("settings.language")}
+              trailing={<Select value={currentLanguage()} items={languageChoices()} onChange={(v) => setLanguage(v as Language)} label={t("settings.language")} testID="language" />}
+            />
+            <Row
+              title={t("settings.tuningSounds")}
+              trailing={<Switch checked={tuningSoundsOn()} onChange={setTuningSounds} label={t("settings.tuningSounds")} testID="tuning-sounds" />}
+              last
+            />
+          </Card>
+        </View>
+        <View class="flex-1 gap-4">
+          <Card title={t("settings.updates")}>
+            <View class="px-3.5 pb-3 pt-1">
+              <UpdateCard bare />
+            </View>
+          </Card>
+          <Card title={t("settings.about")}>
+            <Row title={t("settings.shellVersion")} trailing={<Mono>{props.shellLabel}</Mono>} />
+            <Row title={t("settings.code")} trailing={<Mono>{props.codeLabel}</Mono>} testID="running-code" />
+            <Row title={t("settings.runtime")} trailing={<Mono>{props.runtimeLabel}</Mono>} />
+            <Text class="px-3.5 pb-3 pt-2 text-xs leading-relaxed text-muted-foreground">{t("settings.credits")}</Text>
+          </Card>
+        </View>
+      </Scroll>
+    </DeskPage>
+  );
+}
+
 export function Settings() {
   const insets = useInsets();
   const code = () => runningCode();
@@ -159,6 +246,7 @@ export function Settings() {
     return c ? `${c.version} (${c.build}) · OTA` : `${appInfo().version ?? "—"} (${appInfo().build ?? "—"}) · ${t("settings.builtIn")}`;
   };
   const runtimeLabel = () => `NSH ${shell?.nshVersion ?? "—"} · ${PLATFORM_NAMES[platform.os] ?? platform.os}`;
+  if (!isPhone) return <DeskSettings shellLabel={shellLabel()} codeLabel={codeLabel()} runtimeLabel={runtimeLabel()} />;
   return (
     <>
       <Scroll class="flex-1" contentClass={insets.contentClass} scrollbar={false} onScroll={noteScroll} testID="settings">

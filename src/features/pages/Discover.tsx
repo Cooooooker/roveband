@@ -1,5 +1,19 @@
 // Discover: the world tuner with the station beside it; typing in search swaps it for results from Radio Browser.
 import { cleanup, effect, resource, Scroll, signal, Text, View } from "nsh";
+import { tuningBand } from "../../store/band";
+import { nearestStation } from "../../store/location";
+import { currentStation, tune } from "../../store/player";
+import { useWeather } from "../../store/weather";
+import { IconButton } from "../../ui/Button";
+import { Icon } from "../../ui/Icon";
+import { DeskPage } from "../shell/DeskPage";
+import { DESK } from "../shell/insets";
+import { LocalSky } from "../stations/LocalSky";
+import { Globe } from "../tuner/Globe";
+import { pickRandom } from "../tuner/RandomTune";
+import { TuningRail } from "../tuner/TuningRail";
+import { WeatherSky } from "../tuner/WeatherSky";
+import { latLon, useRisingTitle } from "../tuner/TunerPanel";
 import { type Station, STATIONS } from "../../data/stations";
 import { favoriteStations } from "../../store/library";
 import { searchText } from "../../store/nav";
@@ -13,7 +27,7 @@ import { UpdateBar } from "../shell/UpdateReady";
 import { StationList } from "../stations/StationList";
 import { TunerPanel } from "../tuner/TunerPanel";
 import { t } from "nsh/i18n";
-import { searchTextOf } from "../../data/station-text";
+import { placeOf, searchTextOf } from "../../data/station-text";
 
 /** Local stations that match, then Radio Browser's, without repeats. */
 function SearchResults() {
@@ -65,33 +79,90 @@ function SearchResults() {
   );
 }
 
+/** The desktop's Discover: the tuned city over its sky, the globe as large as the window allows, the rail under it and
+ * the station's card beside it. */
+/** Where the desktop globe's region starts: under the eyebrow and the display title. */
+const GLOBE_TOP = DESK.header + 84;
+/** The station card's width beside the globe. */
+const CARD = 280;
+
+function DeskDiscover() {
+  const station = () => currentStation();
+  const weather = useWeather(station);
+  const temperature = () => {
+    const w = weather();
+    return w ? `${Math.round(w.temperature)}°` : null;
+  };
+  const title = useRisingTitle(() => station().city);
+  const region = signal({ width: 0, height: 0 });
+  // The sphere fills the region's shorter side, past its halo (Globe adds 16 on each side).
+  const globeSize = () => Math.max(240, Math.floor(Math.min(region().width, region().height)) - 32);
+  return (
+    <View class="flex-1" testID="discover">
+      <WeatherSky station={station()} />
+      <DeskPage
+        eyebrow={`${t("tuner.title")} · ${latLon(station())}`}
+        title={station().city}
+        titleSize="display"
+        titleStyle={title.style}
+        lead={
+          <If when={nearestStation()?.id === station().id}>
+            <View accessibilityLabel={t("tuner.nearest")} testID="nearest-mark">
+              <Icon name="locate" size={36} tone="primary" />
+            </View>
+          </If>
+        }
+        below={
+          <View class="flex-row flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <Text class="text-xs text-muted-foreground">{placeOf(station())}</Text>
+            <LocalSky station={station()} separated testID="local-sky" />
+          </View>
+        }
+        actions={<IconButton icon="shuffle" label={t("shuffle.button")} variant="glass" size="sm" extent={32} onPress={pickRandom} testID="random-play" />}
+        search
+        headerOver
+        headerClear={CARD + 16}
+      >
+        <View class="flex-1 flex-row gap-4">
+          {/* The globe starts under the city's title so its rim never runs through the place line. */}
+          <View class="flex-1" style={{ paddingTop: GLOBE_TOP }}>
+            <View class="flex-1 items-center justify-center" onLayout={({ bounds }) => region.set({ width: bounds.size.width, height: bounds.size.height })}>
+              <If when={region().height > 0}>
+                <Globe band={tuningBand()} current={station()} onTune={tune} maxSize={globeSize()} palette="atlas" note={temperature()} testID="globe" />
+              </If>
+            </View>
+            <TuningRail band={tuningBand()} current={station()} onTune={tune} tone="app" />
+          </View>
+          <View class="gap-3" style={{ width: CARD, paddingTop: DESK.header }}>
+            <Receiver />
+            <UpdateBar />
+          </View>
+        </View>
+      </DeskPage>
+    </View>
+  );
+}
+
 export function Discover() {
   const insets = useInsets();
+  if (!isPhone) {
+    return (
+      <If when={!searchText().trim()} else={<DeskPage title={t("discover.results")} search><SearchResults /></DeskPage>}>
+        <DeskDiscover />
+      </If>
+    );
+  }
   return (
     <If when={!searchText().trim()} else={<SearchResults />}>
       <Scroll class="flex-1" contentClass={insets.contentClass} scrollbar={false} testID="discover">
         <UpdateBar />
-        <If
-          when={isPhone}
-          else={
-            <View class="flex-row items-start gap-6">
-              <View class="flex-1">
-                <TunerPanel globeSize={400} />
-              </View>
-              <View style={{ width: 250 }}>
-                <Receiver />
-              </View>
-            </View>
-          }
-        >
-          <View class="gap-3">
-            {/* The globe waits for the screen's height: its shaders draw blank after a resize, so it is made at its size. */}
-            <If when={screenHeight() > 0}>
-              <TunerPanel globeSize={phoneGlobeSize()} />
-            </If>
-            <CompactReceiver />
-          </View>
-        </If>
+        <View class="gap-3">
+          {/* The globe waits for the screen's height: its shaders draw blank after a resize, so it is made at its size. */}
+          <If when={screenHeight() > 0}>
+            <TunerPanel globeSize={phoneGlobeSize()} />
+          </If>
+          <CompactReceiver />
+        </View>
         <View style={{ height: insets.bottom() }} />
       </Scroll>
     </If>

@@ -138,3 +138,9 @@ export const lonDelta = (from: number, to: number) => wrapLon(to - from);
 
 /** Ease-out cubic, the globe's settle. */
 export const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+
+/** Great-circle distance in kilometres (haversine, on a 6371 km sphere). */
+export function distanceKm(a: { lon: number; lat: number }, b: { lon: number; lat: number }): number {
+  const h = Math.sin(((b.lat - a.lat) * RAD) / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin(((b.lon - a.lon) * RAD) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+}

@@ -30,8 +30,18 @@ export const phoneGlobeSize = () =>
 /** The player sheet's height: up to a little under the status bar, whatever it holds; its content scrolls. */
 export const sheetMaxHeight = () => (screen() ? screen() - safeArea().top - 8 : undefined);
 
-/** Whether the mini player shows: everywhere but the tuner and the player itself. */
-export const dockShown = () => currentSection() !== "discover" && currentSection() !== "player";
+/** The desktop's grid (DESIGN.md, Desktop layout): the window edge, the navigation capsule's width, the drag band, the
+ * header's top, the player capsule's height. */
+export const DESK = { edge: 16, nav: 52, band: 46, header: 52, player: 64 } as const;
+/** Where desktop page content starts and ends: past the navigation capsule, above the player capsule. */
+export const deskContent = {
+  start: DESK.edge * 2 + DESK.nav,
+  end: DESK.edge,
+  bottom: DESK.edge * 2 + DESK.player,
+} as const;
+
+/** Whether the mini player shows: on phones everywhere but the tuner and the player; on the desktop but the player. */
+export const dockShown = () => currentSection() !== "player" && (!isPhone || currentSection() !== "discover");
 
 export function useInsets() {
   return {

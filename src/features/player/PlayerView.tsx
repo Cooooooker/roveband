@@ -30,6 +30,12 @@ import { screenHeight } from "../shell/insets";
 import { neighbor } from "../tuner/TuningRail";
 import { FavoriteButton, isConnecting, PlaybackError, StatusMark } from "./parts";
 import { Spectrum } from "./Spectrum";
+import { Record } from "./Record";
+import { Scroll } from "nsh";
+import { Button } from "../../ui/Button";
+import { go } from "../../store/nav";
+import { DeskPage } from "../shell/DeskPage";
+import { latLon } from "../tuner/TunerPanel";
 
 const TIMER_MINUTES = [15, 30, 45, 60, 90] as const;
 
@@ -147,7 +153,48 @@ function quality(s: Station): string {
   return parts.join(" · ");
 }
 
+/** The desktop's Player: the record beside everything about what plays, the live spectrum under the name. */
+function DeskPlayer() {
+  const s = () => currentStation();
+  return (
+    <DeskPage
+      eyebrow={[latLon(s()), quality(s())].filter(Boolean).join(" · ")}
+      title={nameOf(s())}
+      actions={<Button label={t("shell.backToDiscover")} icon="chevron-left" size="sm" variant="glass" onPress={() => go("discover")} />}
+    >
+      <View class="flex-1 flex-row items-center gap-12 px-6" testID="player">
+        <Record station={s()} size={300} />
+        <Scroll class="flex-1" scrollbar={false} contentClass="gap-5 py-4">
+          <View class="gap-1">
+            <Text class="line-clamp-2 text-lg font-medium text-foreground">{nowPlaying() ?? `${placeOf(s())} · ${s().genre}`}</Text>
+            <LocalSky station={s()} />
+          </View>
+          <Spectrum height={88} testID="spectrum" />
+          <View class="flex-row items-center gap-3">
+            <StatusMark />
+            <PlaybackError />
+          </View>
+          <View class="flex-row items-center gap-4">
+            <IconButton icon="prev" label={t("player.prevStation")} size="lg" onPress={() => tune(neighbor(tuningBand(), s(), -1))} />
+            <PlayButton playing={isPlaying()} connecting={isConnecting()} onPress={togglePlay} extent={56} testID="player-play" />
+            <IconButton icon="next" label={t("player.nextStation")} size="lg" onPress={() => tune(neighbor(tuningBand(), s(), 1))} />
+            <View class="ml-4 flex-1" style={{ maxWidth: 200 }}>
+              <Slider value={currentVolume()} onChange={setVolume} label={t("common.volume")} icon="volume" testID="volume" />
+            </View>
+            <SleepTimerControl />
+            <FavoriteButton station={s()} variant="tinted" extent={36} />
+          </View>
+          <View class="border-t border-glass-edge pt-5">
+            <AboutStation station={s()} />
+          </View>
+        </Scroll>
+      </View>
+    </DeskPage>
+  );
+}
+
 export function PlayerView() {
+  if (!isPhone) return <DeskPlayer />;
   const s = () => currentStation();
   // On a shorter phone the cover gives way first, so the controls stay in the sheet's first view.
   const art = () => (isPhone ? Math.round(Math.max(180, Math.min(264, (screenHeight() || 932) * 0.27))) : 200);

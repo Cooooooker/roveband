@@ -88,7 +88,8 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 export type IconSize = "xs" | "sm" | "md" | "lg" | "xl";
-export type IconTone = "default" | "muted" | "primary" | "onPrimary" | "instrument" | "instrumentMuted" | "danger" | "onAir";
+/** `onNight` / `onDay`: over a city's sky (the favorites' windows), whatever the appearance. */
+export type IconTone = "default" | "muted" | "primary" | "onPrimary" | "instrument" | "instrumentMuted" | "danger" | "onAir" | "onNight" | "onDay";
 
 const SIZES: Record<IconSize, number> = { xs: 12, sm: 16, md: 18, lg: 21, xl: 24 };
 const TONES: Record<IconTone, Parameters<typeof token>[0]> = {
@@ -100,6 +101,8 @@ const TONES: Record<IconTone, Parameters<typeof token>[0]> = {
   instrumentMuted: "instrument-muted",
   danger: "destructive",
   onAir: "on-air",
+  onNight: "window-ink-on-night",
+  onDay: "window-ink-on-day",
 };
 
 /** `size` is a step of the scale, or points where an icon sits beside display type (a title's cap height). */

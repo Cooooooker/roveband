@@ -43,7 +43,24 @@
       "earth-ice": "#d6e8df",
       "earth-night": "#010709",
       "earth-dusk": "#f2a25c",
-      "earth-cloud": "#e3eee8"
+      "earth-cloud": "#e3eee8",
+      "window-night-top": "#07131a",
+      "window-night-bottom": "#1d3a40",
+      "window-twilight-top": "#0e1d2a",
+      "window-twilight-mid": "#3a4a55",
+      "window-twilight-glow": "#c58553",
+      "window-day-top": "#6f9db0",
+      "window-day-bottom": "#e7dcc4",
+      "window-overcast-top": "#7f8f94",
+      "window-overcast-bottom": "#cfcfc4",
+      "window-ink-on-night": "#eef3ea",
+      "window-ink-on-day": "#1d2a2a",
+      "window-star": "#ffffff",
+      "preview-dark": "#111b1d",
+      "preview-light": "#f5f1e7",
+      "preview-globe": "#4f7a6c",
+      "preview-globe-lit": "#8fb4a2",
+      "preview-chrome": "#8c999966"
     },
     "light": {
       "background": "#f5f1e7",
@@ -103,7 +120,15 @@
       "atlas-dusk": "#e88a45",
       "atlas-city": "#c96a1f",
       "earth-air": "#9fd8bd",
-      "segment-thumb": "#fffaf0"
+      "segment-thumb": "#fffaf0",
+      "sky-top": "#e9e6da",
+      "sky-glow": "#ffffff",
+      "star": "#e9eee500",
+      "band-day": "#cfe0dc",
+      "band-dusk": "#e3a56c",
+      "band-twilight": "#8b8f97",
+      "band-night": "#43525a",
+      "band-sun": "#a4502b"
     },
     "dark": {
       "background": "#111b1d",
@@ -163,7 +188,15 @@
       "atlas-dusk": "#f2a25c",
       "atlas-city": "#ffd28c",
       "earth-air": "#9fd8bd",
-      "segment-thumb": "#3a4a4c"
+      "segment-thumb": "#3a4a4c",
+      "sky-top": "#0b1517",
+      "sky-glow": "#1a3238",
+      "star": "#e9eee5",
+      "band-day": "#2f6a73",
+      "band-dusk": "#c98a4e",
+      "band-twilight": "#3a3d4a",
+      "band-night": "#0b1517",
+      "band-sun": "#ffe0a1"
     }
   }
 }

@@ -12,7 +12,7 @@ import { Slider } from "../../ui/Controls";
 import { duration, easing, isPhone, loopRate, motionBeat, recordTurn, touch, unseen } from "../../ui/motion";
 import { StationArt } from "../stations/StationArt";
 import { neighbor } from "../tuner/TuningRail";
-import { isConnecting, StatusMark, statusLabel } from "./parts";
+import { FavoriteButton, isConnecting, StatusMark, statusLabel } from "./parts";
 import { nowPlaying } from "../../store/tap";
 import { t } from "nsh/i18n";
 import { countryOf, nameOf } from "../../data/station-text";
@@ -33,7 +33,7 @@ export function Dock(props: { folded?: boolean; onExpand?: () => void }) {
   return (
     <View class="flex-1 justify-center" testID="dock">
       <View class="flex-row items-center gap-3" style={{ opacity: fold.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0] }), pointerEvents: props.folded ? "none" : "auto" }}>
-      <StationArt station={s()} size={isPhone ? 42 : 40} />
+      <StationArt station={s()} size={isPhone ? 42 : 40} radius={isPhone ? "sm" : "full"} />
       <BaseButton
         onPress={open}
         accessibilityLabel={t("player.open", { name: nameOf(s()) })}
@@ -51,17 +51,18 @@ export function Dock(props: { folded?: boolean; onExpand?: () => void }) {
         </If>
       </BaseButton>
       <If when={!isPhone}>
-        <IconButton icon="prev" label={t("player.prevStation")} size="sm" onPress={() => tune(neighbor(tuningBand(), s(), -1))} />
-      </If>
-      <PlayButton playing={isPlaying()} connecting={isConnecting()} onPress={togglePlay} extent={isPhone ? touch : 37} testID="dock-play" />
-      <If when={!isPhone}>
-        <IconButton icon="next" label={t("player.nextStation")} size="sm" onPress={() => tune(neighbor(tuningBand(), s(), 1))} />
-        <View class="w-24">
+        <View class="w-28">
           <StatusMark />
         </View>
-        <View style={{ width: 150 }}>
-          <Slider value={currentVolume()} onChange={setVolume} label={t("common.volume")} icon="volume" />
+        <IconButton icon="prev" label={t("player.prevStation")} size="sm" extent={32} onPress={() => tune(neighbor(tuningBand(), s(), -1))} />
+      </If>
+      <PlayButton playing={isPlaying()} connecting={isConnecting()} onPress={togglePlay} extent={isPhone ? touch : 44} testID={isPhone ? "dock-play" : "play"} />
+      <If when={!isPhone}>
+        <IconButton icon="next" label={t("player.nextStation")} size="sm" extent={32} onPress={() => tune(neighbor(tuningBand(), s(), 1))} />
+        <View class="ml-4" style={{ width: 140 }}>
+          <Slider value={currentVolume()} onChange={setVolume} label={t("common.volume")} icon="volume" testID="volume" />
         </View>
+        <FavoriteButton station={s()} extent={32} />
       </If>
       </View>
       <If when={props.folded}>

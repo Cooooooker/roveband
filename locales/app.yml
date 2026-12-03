@@ -479,6 +479,21 @@ time.daysAgo:
   zh: "%{count} 天前"
   zh-Hant: "%{count} 天前"
   ja: "%{count} 日前"
+time.today:
+  en: Today
+  zh: 今天
+  zh-Hant: 今天
+  ja: 今日
+time.yesterday:
+  en: Yesterday
+  zh: 昨天
+  zh-Hant: 昨天
+  ja: 昨日
+time.date:
+  en: "%{month}/%{day}"
+  zh: "%{month}月%{day}日"
+  zh-Hant: "%{month}月%{day}日"
+  ja: "%{month}月%{day}日"
 
 timer.label:
   en: Sleep timer

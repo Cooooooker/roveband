@@ -2,10 +2,12 @@
 import { Animated, cleanup, createAnimatedValue, createMotion, Easing, effect, reduceMotion, Text, View } from "nsh";
 import { Button as BaseButton, Tooltip } from "nsh/base";
 import { Icon, type IconName, type IconSize, type IconTone } from "./Icon";
+import { glassStyle } from "./Glass";
 import { duration, easing, isPhone, loopRate, motionBeat, reach, touch, unseen } from "./motion";
 import { t } from "nsh/i18n";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "outline" | "instrument";
+/** `glass`: a pill floating over the desktop's page, beside search. */
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "outline" | "instrument" | "glass";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const SURFACE: Record<ButtonVariant, string> = {
@@ -14,6 +16,7 @@ const SURFACE: Record<ButtonVariant, string> = {
   ghost: "hover:bg-hover active:bg-press",
   outline: "border border-border hover:bg-hover active:bg-press",
   instrument: "border border-instrument-edge hover:bg-instrument-line active:bg-instrument-line",
+  glass: "border border-glass-edge hover:bg-hover active:bg-press",
 };
 const LABEL: Record<ButtonVariant, string> = {
   primary: "text-primary-foreground font-semibold",
@@ -21,6 +24,7 @@ const LABEL: Record<ButtonVariant, string> = {
   ghost: "text-foreground font-medium",
   outline: "text-foreground font-medium",
   instrument: "text-instrument-foreground font-medium",
+  glass: "text-foreground font-medium",
 };
 const TONE: Record<ButtonVariant, IconTone> = {
   primary: "onPrimary",
@@ -28,6 +32,7 @@ const TONE: Record<ButtonVariant, IconTone> = {
   ghost: "default",
   outline: "default",
   instrument: "instrument",
+  glass: "default",
 };
 const PRESS = "transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100";
 const PRESS_ICON = "transition-transform duration-150 active:scale-[0.95] motion-reduce:active:scale-100";
@@ -53,8 +58,8 @@ export function Button(props: {
       busy={props.busy}
       accessibilityLabel={props.label}
       testID={props.testID}
-      class={`flex-row items-center justify-center gap-2 px-3.5 disabled:opacity-45 ${props.size === "lg" ? "rounded-full" : "rounded-(--radius-sm)"} ${SURFACE[variant()]} ${PRESS} ${FOCUS}`}
-      style={{ minHeight: height() }}
+      class={`flex-row items-center justify-center gap-2 px-3.5 disabled:opacity-45 ${props.size === "lg" || variant() === "glass" ? "rounded-full" : "rounded-(--radius-sm)"} ${SURFACE[variant()]} ${PRESS} ${FOCUS}`}
+      style={{ minHeight: variant() === "glass" ? 32 : height(), ...(variant() === "glass" ? glassStyle() : {}) }}
     >
       <If when={props.busy} else={<If when={props.icon}>{(name) => <Icon name={name()} size="sm" tone={TONE[variant()]} />}</If>}>
         <Spinner tone={TONE[variant()]} />
@@ -89,8 +94,9 @@ export function IconButton(props: {
   /** On / selected look: a favorite that is set, a toggle that is on. */
   active?: boolean;
   disabled?: boolean;
-  /** `tinted`: a round button on a quiet tint, for actions that sit beside a title. */
-  variant?: "ghost" | "instrument" | "tinted";
+  /** `tinted`: a round button on a quiet tint, for actions that sit beside a title; `glass`: a round one floating over
+   * the desktop's page. */
+  variant?: "ghost" | "instrument" | "tinted" | "glass";
   /** The control's side in points; defaults to the platform's touch target. */
   extent?: number;
   testID?: string;
@@ -101,7 +107,9 @@ export function IconButton(props: {
       ? "rounded-(--radius-sm) hover:bg-instrument-line active:bg-instrument-line"
       : props.variant === "tinted"
         ? "rounded-full bg-raised-2 hover:bg-hover active:bg-press"
-        : "rounded-(--radius-sm) hover:bg-hover active:bg-press";
+        : props.variant === "glass"
+          ? "rounded-full border border-glass-edge hover:bg-hover active:bg-press"
+          : "rounded-(--radius-sm) hover:bg-hover active:bg-press";
   return (
     <BaseButton
       onPress={props.onPress}
@@ -110,7 +118,7 @@ export function IconButton(props: {
       selected={props.active}
       testID={props.testID}
       class={`items-center justify-center disabled:opacity-45 ${surface()} ${PRESS_ICON} ${FOCUS}`}
-      style={{ width: side(), height: side() }}
+      style={{ width: side(), height: side(), ...(props.variant === "glass" ? glassStyle() : {}) }}
       hitSlop={reach(side())}
       tooltip={
         isPhone ? undefined : (

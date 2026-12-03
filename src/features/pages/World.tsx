@@ -2,7 +2,10 @@
 // Each page lists the band's own stations first, then the country's most listened from Radio Browser.
 import { reduceMotion, resource, Scroll, type ScrollRef, signal, Text, View } from "nsh";
 import { STATIONS } from "../../data/stations";
-import { searchText } from "../../store/nav";
+import { searchText, sectionTitle } from "../../store/nav";
+import { isPhone } from "../../ui/motion";
+import { DeskPage } from "../shell/DeskPage";
+import { TimeBand } from "./TimeBand";
 import { stationsOfCountry } from "../../store/radio-browser";
 import { Button } from "../../ui/Button";
 import { Chips } from "../../ui/Controls";
@@ -21,6 +24,7 @@ const countries = () => [{ value: ALL, title: t("world.all") }, ...CODES.map((co
 
 export function World() {
   const insets = useInsets();
+  if (!isPhone) return <DeskWorld />;
   const index = signal(0);
   const width = signal(0);
   let pager: ScrollRef | undefined;
@@ -57,6 +61,48 @@ export function World() {
         </Each>
       </Scroll>
     </View>
+  );
+}
+
+/** The desktop's World: the time band to choose a country, its stations in a glass list under it; a sideways swipe on
+ * the list still pages between countries. */
+function DeskWorld() {
+  const index = signal(0);
+  const width = signal(0);
+  let pager: ScrollRef | undefined;
+  const select = (code: string) => {
+    const i = Math.max(0, PAGES.indexOf(code));
+    index.set(i);
+    pager?.scrollTo({ x: i * width(), animated: !reduceMotion() });
+  };
+  return (
+    <DeskPage eyebrow={t("world.browse")} title={sectionTitle("world")} search>
+      <View class="flex-1 gap-4">
+        <TimeBand codes={CODES} all={ALL} value={PAGES[index()]} onChange={select} />
+        <View class="flex-1" onLayout={({ bounds }) => width.set(bounds.size.width)}>
+          <Scroll
+            ref={(ref) => (pager = ref)}
+            horizontal
+            pagingEnabled
+            scrollbar={false}
+            class="flex-1"
+            onScrollEnd={({ offset }) => {
+              if (width() > 0) index.set(Math.min(PAGES.length - 1, Math.max(0, Math.round(offset.x / width()))));
+            }}
+          >
+            <Each of={PAGES} key={(code) => code}>
+              {(code, i) => (
+                <View class="self-stretch" style={{ width: width() }}>
+                  <If when={Math.abs(i() - index()) <= 1}>
+                    <CountryPage code={code()} />
+                  </If>
+                </View>
+              )}
+            </Each>
+          </Scroll>
+        </View>
+      </View>
+    </DeskPage>
   );
 }
 

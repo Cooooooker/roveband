@@ -4,8 +4,6 @@ import {
   createAnimatedValue,
   createMotion,
   effect,
-  Image,
-  appInfo,
   LayoutAnimation,
   platform,
   reduceMotion,
@@ -18,10 +16,7 @@ import {
   View,
 } from "nsh";
 import { Button as BaseButton, Sheet } from "nsh/base";
-import { titleBar } from "nsh/desktop";
 import { BackHandler } from "nsh/mobile";
-import iconImage from "../../../assets/icon/icon.png";
-import { isSidebarExpanded, toggleSidebar } from "../../store/library";
 import {
   closeStation,
   currentSection,
@@ -39,7 +34,6 @@ import { isScrolling } from "../../store/scrolling";
 
 /** The folded mini player's side. */
 const DISC = 56;
-import { runningCode } from "../../store/updates";
 import { Button, IconButton } from "../../ui/Button";
 import { SearchField } from "../../ui/Controls";
 import { Icon, type IconName } from "../../ui/Icon";
@@ -51,7 +45,10 @@ import { Discover } from "../pages/Discover";
 import { Favorites, History } from "../pages/Library";
 import { Settings } from "../pages/Settings";
 import { World } from "../pages/World";
-import { DOCK_HEIGHT, dockShown, setScreenHeight, sheetMaxHeight, TAB_BAR, tabBarBottom } from "./insets";
+import { DESK, deskContent, DOCK_HEIGHT, dockShown, setScreenHeight, sheetMaxHeight, TAB_BAR, tabBarBottom } from "./insets";
+import { NightSky } from "./NightSky";
+import { Glass } from "../../ui/Glass";
+import { NavCapsule, type NavItem } from "../../ui/NavCapsule";
 import { t } from "nsh/i18n";
 
 const NAV: { section: Section; icon: IconName }[] = [
@@ -95,11 +92,7 @@ function Pages() {
           case "settings":
             return <Settings />;
           case "player":
-            return (
-              <Scroll class="flex-1" contentClass="px-7" scrollbar={false}>
-                <PlayerView />
-              </Scroll>
-            );
+            return <PlayerView />;
         }
       })()}
     </View>
@@ -152,133 +145,34 @@ function PhoneHeader() {
   );
 }
 
-/** The page's title and, where it applies, the search field. */
+/** The page's title and, on phones, search; desktop pages draw their own header (`DeskPage`). */
 function Header() {
-  if (isPhone) return <PhoneHeader />;
-  return (
-    <View class="flex-row items-center justify-between gap-3 px-7 pb-3 pt-3">
-      <View class="flex-row items-center gap-1">
-        <If when={currentSection() === "player"}>
-          <IconButton icon="chevron-left" label={t("shell.backToDiscover")} size="sm" extent={30} onPress={() => go("discover")} />
-        </If>
-        <Text role="header" class="text-xl font-semibold tracking-tight text-foreground">
-          {sectionTitle(currentSection())}
-        </Text>
-      </View>
-      <If when={searchable()}>
-        <View style={{ width: 220 }}>
-          <SearchField value={searchText()} onChange={setSearchText} placeholder={t("search.placeholderShort")} testID="search" />
-        </View>
-      </If>
-    </View>
-  );
+  return isPhone ? <PhoneHeader /> : null;
 }
 
-const versionLabel = () => {
-  const code = runningCode();
-  return code ? `v${code.version} · OTA` : t("shell.builtIn", { version: appInfo().version ?? "1.0.0" });
-};
+const NAV_ITEMS = (): NavItem<Section>[] =>
+  NAV.map((n) => ({ value: n.section, icon: n.icon, label: sectionTitle(n.section), apart: n.section === "settings" }));
 
-/** The desktop sidebar: 68pt of icons, or 155pt with names; one selection slides to the current section. */
-function Sidebar() {
-  const expanded = () => isSidebarExpanded();
-  const offsets: Partial<Record<Section, number>> = {};
-  const highlight = createAnimatedValue(0);
-  const place = (instant: boolean) => {
-    const y = offsets[currentSection()];
-    if (y === undefined) return;
-    if (instant || reduceMotion()) highlight.set(y);
-    else highlight.timing(y, { duration: duration.base, easing: easing.move });
-  };
-  effect(() => {
-    currentSection();
-    untracked(() => place(false));
-  });
-  const item = (entry: { section: Section; icon: IconName }) => (
-    <BaseButton
-      onPress={() => go(entry.section)}
-      accessibilityLabel={sectionTitle(entry.section)}
-      selected={currentSection() === entry.section}
-      onLayout={({ bounds }) => {
-        offsets[entry.section] = bounds.origin.y;
-        if (entry.section === currentSection()) place(true);
-      }}
-      class={`h-[46px] flex-row items-center gap-2.5 rounded-(--radius-sm) hover:bg-hover active:scale-[0.97] transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-ring ${expanded() ? "px-3" : "justify-center"}`}
-    >
-      <Icon name={entry.icon} size="lg" tone={currentSection() === entry.section ? "primary" : "muted"} />
-      <If when={expanded()}>
-        <Text class={`text-sm ${currentSection() === entry.section ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{sectionTitle(entry.section)}</Text>
-      </If>
-    </BaseButton>
-  );
-  return (
-    <View
-      class="border-r border-sidebar-border bg-sidebar px-2.5 pb-3"
-      style={{ width: expanded() ? 155 : 68, paddingTop: 8 }}
-      role="navigation"
-    >
-      <View class={`mb-4 flex-row items-center gap-2 ${expanded() ? "px-1.5" : "justify-center"}`}>
-        <Image src={iconImage} style={{ width: 30, height: 30, borderRadius: 7 }} accessibilityElementsHidden />
-        <If when={expanded()}>
-          <Text class="text-base font-bold tracking-tight text-foreground">Roveband</Text>
-        </If>
-      </View>
-      <View class="flex-1">
-        <View class="absolute inset-x-0 h-[46px] rounded-(--radius-sm) bg-raised-2" style={{ transform: [{ translateY: highlight }] }} />
-        <View class="flex-1 gap-1">
-          {item(NAV[0])}
-          {item(NAV[1])}
-          <View class="mx-auto my-3 h-px w-7 bg-border" />
-          {item(NAV[2])}
-          {item(NAV[3])}
-          <View class="flex-1" />
-          {item(NAV[4])}
-        </View>
-      </View>
-      <If when={expanded()}>
-        <Text class="px-2 pt-2 font-mono text-[11px] text-muted-foreground">{versionLabel()}</Text>
-      </If>
-    </View>
-  );
-}
-
+/** The desktop window: a night sky under the page, the navigation capsule at its leading edge and the player capsule
+ * along its foot, both floating as glass. */
 export function DesktopShell() {
-  const bar = () => titleBar();
   return (
     <View class="flex-1 bg-background">
-      <View
-        desktop={{ windowDrag: true }}
-        class="flex-row items-center gap-3 border-b border-border bg-sidebar pr-4"
-        style={{ height: bar().height || 46, paddingLeft: (bar().left || 0) + 12 }}
-      >
-        <IconButton
-          icon="sidebar"
-          label={isSidebarExpanded() ? t("shell.collapseSidebar") : t("shell.expandSidebar")}
-          size="sm"
-          extent={30}
-          tone="muted"
-          onPress={() => {
-            LayoutAnimation.configureNext(LayoutAnimation.create(reduceMotion() ? 0 : duration.base, "easeInEaseOut"));
-            toggleSidebar();
-          }}
-          testID="sidebar-toggle"
-        />
-        <Text class="text-[13px] font-semibold text-foreground">Roveband</Text>
-        <View class="flex-1" />
-        <Text class="font-mono text-xs text-muted-foreground">{`NSH · ${platform.os === "macos" ? "macOS" : platform.os}`}</Text>
+      <NightSky />
+      <View desktop={{ windowDrag: true }} class="absolute inset-x-0 top-0" style={{ height: DESK.band }} />
+      <Pages />
+      <View class="absolute justify-center" style={{ left: DESK.edge, top: DESK.band, bottom: DESK.band, pointerEvents: "box-none" }}>
+        <NavCapsule items={NAV_ITEMS()} value={currentSection() === "player" ? "discover" : currentSection()} onChange={go} />
       </View>
-      <View class="flex-1 flex-row">
-        <Sidebar />
-        <View class="flex-1">
-          <Header />
-          <Pages />
-          <If when={dockShown()}>
-            <View class="border-t border-border bg-sidebar px-5 py-2.5">
-              <Dock />
-            </View>
-          </If>
-        </View>
-      </View>
+      <If when={dockShown()}>
+        <Glass
+          shape="capsule"
+          class="absolute justify-center pl-3 pr-4"
+          style={{ left: deskContent.start, right: deskContent.end, bottom: DESK.edge, height: DESK.player }}
+        >
+          <Dock />
+        </Glass>
+      </If>
       <Sheet
         open={detailStation() !== null}
         onOpenChange={(e) => e.open || closeStation()}
@@ -291,7 +185,7 @@ export function DesktopShell() {
           <If when={detailStation()}>{(station) => <StationDetail station={station()} />}</If>
         </Scroll>
       </Sheet>
-      <Toaster bottomInset={dockShown() ? 84 : 20} />
+      <Toaster bottomInset={dockShown() ? deskContent.bottom : DESK.edge * 2} />
     </View>
   );
 }

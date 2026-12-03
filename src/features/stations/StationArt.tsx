@@ -145,11 +145,14 @@ export function coverPng(s: Station): Promise<Uint8Array | null> {
 }
 
 /** Square cover art. */
-export function StationArt(props: { station: Station; size: number; radius?: "sm" | "md" | "lg" }) {
+const RADIUS = { sm: "rounded-(--radius-sm)", md: "rounded-(--radius)", lg: "rounded-(--radius-lg)", xl: "rounded-(--radius-xl)", full: "rounded-full" } as const;
+
+/** `full`: a disc, as a record or inside a capsule's round end. */
+export function StationArt(props: { station: Station; size: number; radius?: "sm" | "md" | "lg" | "xl" | "full" }) {
   const draw = (cx: CanvasRenderingContext2D, size: { width: number; height: number }) => drawArt(cx, props.station, size.width);
   return (
     <View
-      class={`overflow-hidden ${props.radius === "lg" ? "rounded-(--radius-lg)" : props.radius === "md" ? "rounded-(--radius)" : "rounded-(--radius-sm)"}`}
+      class={`overflow-hidden ${RADIUS[props.radius ?? "sm"]}`}
       style={{ width: props.size, height: props.size }}
       accessibilityElementsHidden
     >

@@ -7,10 +7,34 @@ amber for what is tuned, fine ticks and mono coordinates. This file records how 
 
 | Family | Platforms | Shell |
 | --- | --- | --- |
-| Desktop | macOS (AppKit) | Hidden title bar (46pt) with the sidebar toggle; icon sidebar 68pt, expanded 155pt; header with title and search; pages; dock (mini player) on every page but Discover and Player |
+| Desktop | macOS (AppKit) | "Night sail": no drawn title bar; the window is a night sky (stars in dark, paper in light) and every control floats over it as glass. A vertical navigation capsule at the leading edge, search and page actions top-trailing, the page's eyebrow and display title top-leading, and the player as a glass capsule along the foot of every page but Player |
 | Mobile | iOS 26 (Liquid Glass), Android API 31+ (backdrop blur) | Page header (title + search glyph that opens a full-row field); floating glass tab bar sitting in the home-indicator area; above it the mini player resting as a turning glass disc at the right edge, opening into the full row on a tap; player and station details as bottom sheets with a grabber |
 
 GPUI is out of scope for 1.0 (no standalone audio/OTA host there yet).
+
+## Desktop layout ("night sail")
+
+One grid for every desktop page, in points: the window edge inset is 16; the navigation capsule (52 wide) sits 16 from
+the leading edge, so page content starts at 84; the top 46 is the window's drag band (the traffic lights, search and
+page actions on its center line); a page's header (a mono eyebrow, `text-xs` tracked, in `primary`, and its title,
+`text-4xl` bold; Discover's city `text-6xl`) starts at 52; content starts 16 under the header; the player capsule is 64
+tall, 16 from the foot, so content ends 96 from the foot. Glass panels take `radius-xl` (18), the capsules are full
+pills, rows inside a panel `radius-lg` (12) washes inset 8 from the panel.
+
+Glass is Apple's Liquid Glass where the system draws it (macOS 26 / iOS 26, `glassEffect`), and a blurred `glass` fill
+with a `glass-edge` hairline elsewhere (`ui/Glass`).
+
+| Page | Main visual | Content |
+| --- | --- | --- |
+| Discover | The globe, as large as the space between the header and the rail allows, over the tuned city's weather sky | City and coordinates top-leading; a glass card trailing: the station, its state, what it plays now, the neighboring channels with their distance; the rail under the globe |
+| World | The time band: the world's longitudes unrolled, shaded by where it is day, dusk and night now, each country a mark at its longitude | The country's stations in a glass list under it |
+| Favorites | A window per favorite, showing its city's sky now: the local time, day / twilight / night from the sun's height there, the weather | Ordered by local time, earliest first |
+| History | A polar star chart: each city listened to is a star, consecutive listens joined by arcs, the latest one dashed | The listens by day in a glass list beside it |
+| Settings | Appearance as three preview windows | Two columns of glass cards |
+| Player | The cover as a record, turning while sound plays | Name, now playing, the live spectrum, transport, volume, sleep timer, the station's facts |
+
+The live spectrum stays on Player only: the second stream decodes spectra only while a spectrum is on screen, and the
+capsule is on screen all the time.
 
 ## Tokens (`theme.json`)
 
@@ -47,10 +71,10 @@ No raw colors in presentation code; the globe and covers compute alpha variants 
 
 ## The `ui` layer (`src/ui`)
 
-`Icon`, `Button` (primary / secondary / ghost / outline / instrument; sm / md; phones get 44pt / 48dp),
-`IconButton` (presses reach the touch target past a smaller look, desktop tooltip), `PlayButton` (glyph swap + connecting ring), `Slider`, `Select`,
-`Segmented`, `Chips`, `SearchField`, `Caption`, `SectionLine`, `Group` / `Row`, `Mono`, `Badge`, `Empty`,
-`ProgressBar`, `LiveMark`, `ChoiceSheet` (phone sheet of choices), `toast()` / `Toaster`. `Select` has an `icon`
+`Icon`, `Button` (primary / secondary / ghost / outline / instrument / glass; sm / md; phones get 44pt / 48dp),
+`IconButton` (ghost / instrument / tinted / glass; presses reach the touch target past a smaller look, desktop tooltip), `PlayButton` (glyph swap + connecting ring), `Slider`, `Select`,
+`Segmented`, `ChoiceCards` (a choice shown as pictures: the appearance's previews), `Chips`, `SearchField` (field / glass), `Caption`, `Eyebrow` and `PageTitle` (a desktop page's mono line and its title, `page` or `display`), `SectionLine`, `Group` / `Row`, `Mono`, `Badge`, `Empty`,
+`ProgressBar`, `LiveMark`, `Glass` (panel / capsule: native Liquid Glass on macOS 26 and iOS 26, a blurred `glass` fill elsewhere), `NavCapsule` (the desktop's navigation), `ChoiceSheet` (phone sheet of choices), `toast()` / `Toaster`. `Select` has an `icon`
 variant (the desktop's sleep-timer alarm). Each wraps its `nsh/base` counterpart; features never style controls.
 
 ## Motion tokens (`src/ui/motion.ts`)
@@ -105,8 +129,15 @@ record, 15 Hz for the city lights.
 | Player | Sleep timer set | The alarm beside the favorite tints primary with its countdown beside it, each second (tabular numbers); choices in a sheet on phones, a popup on desktop | iOS |
 | Player | Now playing changes | The track card (below volume, so it opens downward) appears or its title changes in place; no motion (it changes every few minutes). The sheet keeps one height; its content scrolls | iOS |
 | Player (phone) | Player opens / closes | Native bottom sheet with a visible grabber and swipe to close | iOS |
-| Desktop sidebar | Current section | One highlight slides to the item, `base`, ease-in-out | macOS |
-| Desktop sidebar | Collapse / expand | `LayoutAnimation` for that update, `base` | macOS |
+| Desktop navigation capsule | Current section | One amber highlight slides to the item, `base`, ease-in-out; hover wash `instant`; press 0.95; tooltip after 600 ms | macOS (placement; the slide not filmed) |
+| Desktop player capsule | Play ↔ pause, connecting | The play control's glyph swap and breathing ring; the state mark breathes on air | — |
+| World (desktop) | Country chosen on the time band | The country's mark fills amber and its label turns primary, `fast`; the list pages to it (animated `scrollTo`) | — |
+| World (desktop) | Sun on the band | Moves with the clock, redrawn on the minute; no tween (a quarter degree a minute) | macOS |
+| Favorites (desktop) | Hover / press on a window | Its edge brightens and a wash comes in, `instant`; press 0.97 on the soft settle; no lift | — |
+| Favorites (desktop) | Local time and sky change | Redrawn on the minute; no motion | macOS |
+| History (desktop) | A listen arrives | The chart redraws with the new star and arc; no motion (it changes when tuning, not while looking) | macOS |
+| Settings (desktop) | Appearance chosen | The chosen preview's ring and label take the primary color, `fast` | macOS |
+| Player (desktop) | Sound plays | The record turns (12 s a lap, 30 Hz) only on air and stops where it is on a pause; still under reduced motion | — |
 | Phone tab bar | Current tab | One glass pill slides to the tab, `base` | iOS, Android |
 | Phone header | Search opens | Field slides in 16pt and fades, `base`; Cancel closes at once | iOS |
 | Settings | Update progress | Progress bar width transition 200ms | iOS, Android (OTA) |
@@ -166,5 +197,6 @@ list rhythm carry the position instead.
 - Hover / pressed: every control (see inventory). Passed on macOS.
 - States: idle, connecting, playing, buffering, error + retry, empty favorites / history / search. Passed headless and on screen.
 - Motion: inventory above, verified lines marked.
+- Desktop (night sail), dark and light at 1180 × 760 on macOS 26.4: every page shot and read; the minimum window (860 × 600) is not yet checked, and the phone layouts were not changed by it.
 - Known gaps: iOS 26 Liquid Glass refracts list content under the tab bar strongly (system material); Radio Browser
   country names come in English for API stations.
