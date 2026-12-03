@@ -1,13 +1,13 @@
 // The station beside the tuner: what is tuned, play, volume and the neighboring channels.
-import { Text, View } from "nsh";
-import { Button as BaseButton } from "nsh/base";
+import { LayoutAnimation, reduceMotion, signal, Text, View } from "nsh";
+import { Button as BaseButton, Toggle } from "nsh/base";
 import type { Station } from "../../data/stations";
 import { tuningBand } from "../../store/band";
 import { go, setPlayerSheetOpen } from "../../store/nav";
 import { currentStation, isPlaying, togglePlay, tune } from "../../store/player";
 import { PlayButton } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
-import { isPhone, touch } from "../../ui/motion";
+import { duration, isPhone, touch } from "../../ui/motion";
 import { StationArt } from "../stations/StationArt";
 import { neighbor } from "../tuner/TuningRail";
 import { FavoriteButton, isConnecting, PlaybackError, StatusMark } from "./parts";
@@ -101,23 +101,44 @@ export function Receiver() {
   );
 }
 
-/** The phone's row under the globe: cover, status and name, favorite and play; the neighbors below. */
+/** The phone's station card at the foot of Discover: cover, state and name, favorite and play; it opens upward into
+ * the neighboring channels. */
 export function CompactReceiver() {
   const s = () => currentStation();
+  const open = signal(false);
+  const toggle = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.create(reduceMotion() ? 0 : duration.slow, "easeInEaseOut"));
+    open.set(!open());
+  };
   return (
-    <View class="gap-3" testID="receiver">
+    <Glass class="gap-2 px-3 pb-1 pt-3" testID="receiver">
+      <If when={open()}>
+        <Neighbors />
+      </If>
       <View class="flex-row items-center gap-3">
-        <StationArt station={s()} size={56} />
+        <StationArt station={s()} size={52} radius="lg" />
         <BaseButton onPress={openPlayer} accessibilityLabel={t("player.open", { name: nameOf(s()) })} class="flex-1 justify-center gap-0.5" style={{ minHeight: touch }}>
           <StatusMark />
           <Text class="line-clamp-1 text-lg font-semibold text-foreground">{nameOf(s())}</Text>
           <Text class="line-clamp-1 text-xs text-muted-foreground">{nowPlaying() ?? `${placeOf(s())} · ${s().genre}`}</Text>
         </BaseButton>
-        <FavoriteButton station={s()} variant="tinted" extent={isPhone ? 44 : 36} />
+        <FavoriteButton station={s()} variant="tinted" extent={44} />
         <PlayButton playing={isPlaying()} connecting={isConnecting()} onPress={togglePlay} extent={52} testID="play" />
       </View>
       <PlaybackError />
-      <Neighbors />
-    </View>
+      {/* A toggle, so screen readers say whether the neighbors are shown. */}
+      <Toggle
+        pressed={open()}
+        onChange={toggle}
+        accessibilityLabel={t("tuner.neighbors")}
+        class="items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+        style={{ minHeight: touch }}
+        testID="neighbors-toggle"
+      >
+        <View class="transition-transform duration-200 motion-reduce:transition-none" style={{ transform: [{ rotate: open() ? "180deg" : "0deg" }] }}>
+          <Icon name="chevron-down" size="sm" tone="muted" />
+        </View>
+      </Toggle>
+    </Glass>
   );
 }

@@ -7,8 +7,8 @@ import { isPhone } from "../../ui/motion";
 /** iOS 26's floating tab bar, measured from the system's (Files on iOS 26.5): 62 points tall, 21 above the screen's
  * edge; the sides keep the same 21. */
 export const TAB_BAR = { height: 62, side: 21 } as const;
-/** Height of the phone's floating mini player. */
-export const DOCK_HEIGHT = 60;
+/** Height of the phone's player capsule. */
+export const DOCK_HEIGHT = 56;
 
 /** The tab bar's distance from the screen edge: it sits down in the home-indicator area as iOS 26's floating bar does,
  * and a little above the edge where there is no bottom inset. */
@@ -19,13 +19,21 @@ const screen = signal(0);
 export const screenHeight = () => screen();
 export const setScreenHeight = (height: number) => screen.set(height);
 
-/** What the phone's Discover stacks around its globe, in points: the header, the tuner's title and place, the rail,
- * the receiver and their gaps (measured on an iPhone 17 Pro Max). */
-const TUNER_CHROME = 330;
-/** The phone tuner's globe: 360 points while the receiver under it stays clear of the tab bar; short screens (an iPhone
- * Duo is 678 points tall) take a smaller one, never under 200, so Play stays in reach. */
+/** What the phone's Discover stacks around its globe, in points: the city's header, the rail, the station's card and
+ * their gaps (an iPhone 17 Pro). */
+const TUNER_CHROME = 380;
+/** The phone tuner's globe: as wide as the screen allows while the station's card under it stays clear of the tab bar;
+ * short screens (an iPhone Duo is 678 points tall) take a smaller one, never under 200, so Play stays in reach. */
 export const phoneGlobeSize = () =>
-  Math.round(Math.max(200, Math.min(360, screen() - safeArea().top - tabBarBottom() - TAB_BAR.height - TUNER_CHROME)));
+  Math.round(Math.max(200, Math.min(370, screen() - safeArea().top - tabBarBottom() - TAB_BAR.height - TUNER_CHROME)));
+
+const card = signal(0);
+/** The phone Discover's station card as it laid out (0 elsewhere): content scrolls clear of it, toasts rise above it. */
+export const phoneCardHeight = () => (currentSection() === "discover" ? card() : 0);
+export const setPhoneCardHeight = (height: number) => card.set(height);
+
+/** Where a phone page's content ends: above the tab bar and, where it shows, the player capsule. */
+export const phoneBottom = () => tabBarBottom() + TAB_BAR.height + 8 + (dockShown() ? DOCK_HEIGHT + 8 : 0);
 
 /** The player sheet's height: up to a little under the status bar, whatever it holds; its content scrolls. */
 export const sheetMaxHeight = () => (screen() ? screen() - safeArea().top - 8 : undefined);
@@ -42,10 +50,3 @@ export const deskContent = {
 
 /** Whether the mini player shows: on phones everywhere but the tuner and the player; on the desktop but the player. */
 export const dockShown = () => currentSection() !== "player" && (!isPhone || currentSection() !== "discover");
-
-export function useInsets() {
-  return {
-    contentClass: isPhone ? "px-4" : "px-7",
-    bottom: () => (isPhone ? tabBarBottom() + TAB_BAR.height + 20 + (dockShown() ? DOCK_HEIGHT + 8 : 0) : 24),
-  };
-}

@@ -16,14 +16,14 @@ import {
   updateState,
 } from "../../store/updates";
 import { Button } from "../../ui/Button";
-import { ChoiceCards, Segmented, Select, Switch } from "../../ui/Controls";
+import { ChoiceCards, Select, Switch } from "../../ui/Controls";
 import { isPhone } from "../../ui/motion";
-import { Caption, Group, Mono, NavRow, ProgressBar, Row } from "../../ui/Surfaces";
+import { Caption, Mono, NavRow, ProgressBar, Row } from "../../ui/Surfaces";
 import { LanguageSheet } from "./LanguageSheet";
-import { useInsets } from "../shell/insets";
+import { phoneBottom } from "../shell/insets";
+import { PhonePage } from "../shell/PhonePage";
 import { applyAction, applyHint } from "../shell/UpdateReady";
 import { useMinute } from "../../store/weather";
-import { noteScroll } from "../../store/scrolling";
 import { t } from "nsh/i18n";
 import { currentLanguage, type Language, languageChoices, languageLabel, setLanguage } from "../../store/language";
 
@@ -179,11 +179,14 @@ function Preview(props: { appearance: Appearance }) {
   );
 }
 
-/** A captioned glass card of the desktop's settings; its rows sit on the caption's edge. */
+/** The rows' text edge, which captions and card content share. */
+const PAD = isPhone ? "px-4" : "px-3.5";
+
+/** A captioned glass card of settings; its rows sit on the caption's edge. */
 function Card(props: { title: string; children: JSX.Element }) {
   return (
     <Glass class="gap-1 pb-1 pt-3">
-      <View class="px-3.5 pb-1">
+      <View class={`${PAD} pb-1`}>
         <Caption>{props.title}</Caption>
       </View>
       {props.children}
@@ -191,119 +194,93 @@ function Card(props: { title: string; children: JSX.Element }) {
   );
 }
 
-function DeskSettings(props: { shellLabel: string; codeLabel: string; runtimeLabel: string }) {
+const PLATFORM_LABELS = () => ({
+  shell: `${shell?.version ?? appInfo().version ?? "—"} (${shell?.build ?? appInfo().build ?? "—"})`,
+  code: (() => {
+    const c = runningCode();
+    return c ? `${c.version} (${c.build}) · OTA` : `${appInfo().version ?? "—"} (${appInfo().build ?? "—"}) · ${t("settings.builtIn")}`;
+  })(),
+  runtime: `NSH ${shell?.nshVersion ?? "—"} · ${PLATFORM_NAMES[platform.os] ?? platform.os}`,
+});
+
+/** Settings as glass cards: two columns on the desktop, one on a phone, whose language opens a sheet of choices. */
+export function Settings() {
+  const languageSheet = signal(false);
+  const labels = () => PLATFORM_LABELS();
+  const appearance = (
+    <Card title={t("settings.appearance")}>
+      <View class={`${PAD} pb-3 pt-1`}>
+        <ChoiceCards
+          value={currentAppearance()}
+          items={appearances().map((a) => ({ ...a, preview: <Preview appearance={a.value as Appearance} /> }))}
+          onChange={(v) => setAppearance(v as Appearance)}
+          label={t("settings.appearance")}
+        />
+      </View>
+    </Card>
+  );
+  const preferences = (
+    <Card title={t("settings.preferences")}>
+      <If
+        when={isPhone}
+        else={
+          <Row
+            title={t("settings.language")}
+            trailing={<Select value={currentLanguage()} items={languageChoices()} onChange={(v) => setLanguage(v as Language)} label={t("settings.language")} testID="language" />}
+          />
+        }
+      >
+        <NavRow title={t("settings.language")} value={languageLabel()} onPress={() => languageSheet.set(true)} testID="language" />
+      </If>
+      <Row
+        title={t("settings.tuningSounds")}
+        trailing={<Switch checked={tuningSoundsOn()} onChange={setTuningSounds} label={t("settings.tuningSounds")} testID="tuning-sounds" />}
+        last
+      />
+    </Card>
+  );
+  const updates = (
+    <Card title={t("settings.updates")}>
+      <View class={`${PAD} pb-3 pt-1`}>
+        <UpdateCard bare />
+      </View>
+    </Card>
+  );
+  const about = (
+    <Card title={t("settings.about")}>
+      <Row title={t("settings.shellVersion")} trailing={<Mono>{labels().shell}</Mono>} />
+      <Row title={t("settings.code")} trailing={<Mono>{labels().code}</Mono>} testID="running-code" />
+      <Row title={t("settings.runtime")} trailing={<Mono>{labels().runtime}</Mono>} />
+      <Text class={`${PAD} pb-3 pt-2 text-xs leading-relaxed text-muted-foreground`}>{t("settings.credits")}</Text>
+    </Card>
+  );
+  const eyebrow = () => `${t("app.name")} ${appInfo().version ?? ""}`;
+  if (isPhone) {
+    return (
+      <PhonePage eyebrow={eyebrow()} title={t("nav.settings")}>
+        <Scroll class="flex-1" scrollbar={false} contentClass="gap-3 px-3" testID="settings">
+          {appearance}
+          {preferences}
+          {updates}
+          {about}
+          <View style={{ height: phoneBottom() }} />
+        </Scroll>
+        <LanguageSheet open={languageSheet()} onOpenChange={(open) => languageSheet.set(open)} />
+      </PhonePage>
+    );
+  }
   return (
-    <DeskPage eyebrow={`${t("app.name")} ${appInfo().version ?? ""}`} title={t("nav.settings")}>
+    <DeskPage eyebrow={eyebrow()} title={t("nav.settings")}>
       <Scroll class="flex-1" scrollbar={false} contentClass="flex-row items-start gap-4 pb-4" testID="settings">
         <View class="flex-1 gap-4">
-          <Card title={t("settings.appearance")}>
-            <View class="px-3.5 pb-3 pt-1">
-              <ChoiceCards
-                value={currentAppearance()}
-                items={appearances().map((a) => ({ ...a, preview: <Preview appearance={a.value as Appearance} /> }))}
-                onChange={(v) => setAppearance(v as Appearance)}
-                label={t("settings.appearance")}
-              />
-            </View>
-          </Card>
-          <Card title={t("settings.preferences")}>
-            <Row
-              title={t("settings.language")}
-              trailing={<Select value={currentLanguage()} items={languageChoices()} onChange={(v) => setLanguage(v as Language)} label={t("settings.language")} testID="language" />}
-            />
-            <Row
-              title={t("settings.tuningSounds")}
-              trailing={<Switch checked={tuningSoundsOn()} onChange={setTuningSounds} label={t("settings.tuningSounds")} testID="tuning-sounds" />}
-              last
-            />
-          </Card>
+          {appearance}
+          {preferences}
         </View>
         <View class="flex-1 gap-4">
-          <Card title={t("settings.updates")}>
-            <View class="px-3.5 pb-3 pt-1">
-              <UpdateCard bare />
-            </View>
-          </Card>
-          <Card title={t("settings.about")}>
-            <Row title={t("settings.shellVersion")} trailing={<Mono>{props.shellLabel}</Mono>} />
-            <Row title={t("settings.code")} trailing={<Mono>{props.codeLabel}</Mono>} testID="running-code" />
-            <Row title={t("settings.runtime")} trailing={<Mono>{props.runtimeLabel}</Mono>} />
-            <Text class="px-3.5 pb-3 pt-2 text-xs leading-relaxed text-muted-foreground">{t("settings.credits")}</Text>
-          </Card>
+          {updates}
+          {about}
         </View>
       </Scroll>
     </DeskPage>
-  );
-}
-
-export function Settings() {
-  const insets = useInsets();
-  const code = () => runningCode();
-  const languageSheet = signal(false);
-  const shellLabel = () => `${shell?.version ?? appInfo().version ?? "—"} (${shell?.build ?? appInfo().build ?? "—"})`;
-  const codeLabel = () => {
-    const c = code();
-    return c ? `${c.version} (${c.build}) · OTA` : `${appInfo().version ?? "—"} (${appInfo().build ?? "—"}) · ${t("settings.builtIn")}`;
-  };
-  const runtimeLabel = () => `NSH ${shell?.nshVersion ?? "—"} · ${PLATFORM_NAMES[platform.os] ?? platform.os}`;
-  if (!isPhone) return <DeskSettings shellLabel={shellLabel()} codeLabel={codeLabel()} runtimeLabel={runtimeLabel()} />;
-  return (
-    <>
-      <Scroll class="flex-1" contentClass={insets.contentClass} scrollbar={false} onScroll={noteScroll} testID="settings">
-        <View class="gap-6" style={{ maxWidth: 620 }}>
-          <Section title={t("settings.preferences")}>
-            <Group>
-              <Row
-                title={t("settings.appearance")}
-                trailing={<Segmented value={currentAppearance()} items={appearances()} onChange={(v) => setAppearance(v as Appearance)} label={t("settings.appearance")} />}
-              />
-              <If
-                when={isPhone}
-                else={
-                  <Row
-                    title={t("settings.language")}
-                    trailing={<Select value={currentLanguage()} items={languageChoices()} onChange={(v) => setLanguage(v as Language)} label={t("settings.language")} testID="language" />}
-                  />
-                }
-              >
-                <NavRow title={t("settings.language")} value={languageLabel()} onPress={() => languageSheet.set(true)} testID="language" />
-              </If>
-              <Row
-                title={t("settings.tuningSounds")}
-                trailing={<Switch checked={tuningSoundsOn()} onChange={setTuningSounds} label={t("settings.tuningSounds")} testID="tuning-sounds" />}
-                last
-              />
-            </Group>
-          </Section>
-
-          <Section title={t("settings.updates")}>
-            <UpdateCard />
-          </Section>
-
-          <Section title={t("settings.about")}>
-            <Group>
-              <Row title={t("settings.shellVersion")} trailing={<Mono>{shellLabel()}</Mono>} />
-              <Row title={t("settings.code")} trailing={<Mono>{codeLabel()}</Mono>} testID="running-code" />
-              <Row title={t("settings.runtime")} trailing={<Mono>{runtimeLabel()}</Mono>} last />
-            </Group>
-            <Text class={`text-xs leading-relaxed text-muted-foreground ${isPhone ? "px-4" : "px-3.5"}`}>{t("settings.credits")}</Text>
-          </Section>
-        </View>
-        <View style={{ height: insets.bottom() }} />
-      </Scroll>
-      <LanguageSheet open={languageSheet()} onOpenChange={(open) => languageSheet.set(open)} />
-    </>
-  );
-}
-
-/** A captioned block of the page: the caption sits on the rows' text edge. */
-function Section(props: { title: string; children: JSX.Element }) {
-  return (
-    <View class="gap-2">
-      <View class={isPhone ? "px-4" : "px-3.5"}>
-        <Caption>{props.title}</Caption>
-      </View>
-      {props.children}
-    </View>
   );
 }

@@ -31,12 +31,16 @@ function drawGrooves(cx: CanvasRenderingContext2D, size: { width: number }) {
   cx.globalAlpha = 1;
 }
 
-export function Record(props: { station: Station; size: number }) {
+/**
+ * A record's angle in laps: it turns (one lap in `recordTurn`, at `loopRate.turn`) only while sound plays and stops
+ * where it is; it rests in the background and, for `resting`, while something covers it.
+ */
+export function useRecordTurn(resting?: () => boolean) {
   const turn = createAnimatedValue(0);
   const rest = createAnimatedValue(0);
   let rested = 0;
   effect(() => {
-    if (!isOnAir() || reduceMotion() || unseen()) return;
+    if (!isOnAir() || reduceMotion() || unseen() || resting?.()) return;
     const loop = Animated.loop(Animated.timing(turn, { toValue: 1, duration: recordTurn, easing: Easing.linear, frameRate: loopRate.turn }));
     loop.start();
     cleanup(() => {
@@ -48,11 +52,16 @@ export function Record(props: { station: Station; size: number }) {
       });
     });
   });
+  return turn.add(rest).mul(360);
+}
+
+export function Record(props: { station: Station; size: number }) {
+  const angle = useRecordTurn();
   const label = Math.round(props.size * 0.4);
   return (
     <View
       class="items-center justify-center rounded-full shadow-xl"
-      style={{ width: props.size, height: props.size, transform: [{ rotate: turn.add(rest).mul(360) }] }}
+      style={{ width: props.size, height: props.size, transform: [{ rotate: angle }] }}
       accessibilityElementsHidden
     >
       <Canvas style={{ position: "absolute", width: props.size, height: props.size }} draw={drawGrooves} />

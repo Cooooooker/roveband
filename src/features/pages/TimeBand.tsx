@@ -1,6 +1,7 @@
 // World's time band (desktop): the world's longitudes unrolled west to east, shaded by where it is day, dusk and night
 // now, each country a mark at its longitude. Choosing a mark opens its stations; "All" sits before the band.
-import { cleanup, createAnimatedValue, effect, reduceMotion, signal, Text, token, untracked, View } from "nsh";
+import { createAnimatedValue, effect, reduceMotion, Scroll, type ScrollRef, signal, Text, token, untracked, View } from "nsh";
+import { useMinute } from "../../store/weather";
 import { Toggle, ToggleGroup } from "nsh/base";
 import { t } from "nsh/i18n";
 import { STATIONS } from "../../data/stations";
@@ -63,13 +64,22 @@ function lanesOf(marks: { code: string; x: number; width: number }[]) {
 
 const widthOf = (text: string) => [...text].reduce((w, c) => w + (c.charCodeAt(0) > 0x2e80 ? 12 : 6.5), 8);
 
-export function TimeBand(props: { codes: string[]; all: string; value: string; onChange: (code: string) => void }) {
-  const width = signal(0);
-  const now = signal(Date.now());
-  effect(() => {
-    const id = setInterval(() => now.set(Date.now()), 60_000);
-    cleanup(() => clearInterval(id));
-  });
+/** `span`: the band's width in points, wider than the screen on phones, where it scrolls sideways under the finger and
+ * centers the chosen country. */
+export function TimeBand(props: {
+  codes: string[];
+  all: string;
+  value: string;
+  onChange: (code: string) => void;
+  span?: number;
+  /** Where a scrolling band starts centered while "All" is chosen: the tuned station's longitude. */
+  home?: number;
+}) {
+  const width = signal(props.span ?? 0);
+  const viewport = signal(0);
+  let scroller: ScrollRef | undefined;
+  // The shared minute clock: it rests while the app is in the background.
+  const now = useMinute();
   const sun = () => subsolarPoint(now()).lon;
   const xOf = (lon: number) => ((lon + 180) / 360) * width();
   const gradient = () => {
@@ -85,6 +95,13 @@ export function TimeBand(props: { codes: string[]; all: string; value: string; o
     const lanes = lanesOf(placed);
     return placed.map((m, i) => ({ ...m, lane: lanes[i] }));
   };
+  /** Where a scrolling band starts: centered on `home` (the tuned station), the viewport guessed before it is measured. */
+  const start = () => {
+    if (!props.span) return 0;
+    const x = Number.isFinite(props.home) ? (((props.home as number) + 180) / 360) * props.span : props.span / 2;
+    const seen = viewport() || 260;
+    return Math.max(0, Math.min(props.span - seen, x - seen / 2));
+  };
   const chosen = createAnimatedValue(0);
   effect(() => {
     const m = marks().find((k) => k.code === props.value);
@@ -93,22 +110,11 @@ export function TimeBand(props: { codes: string[]; all: string; value: string; o
       if (!m || !w) return;
       if (reduceMotion()) chosen.set(m.x);
       else chosen.timing(m.x, { duration: duration.base, easing: easing.move });
+      if (props.span && viewport()) scroller?.scrollTo({ x: Math.max(0, Math.min(props.span - viewport(), m.x - viewport() / 2)), animated: !reduceMotion() });
     });
   });
-  return (
-    <Glass class="flex-row items-center gap-3 py-3 pl-3 pr-4" testID="time-band">
-      <ToggleGroup class="flex-1 flex-row items-center gap-3">
-        <Toggle
-          pressed={props.value === props.all}
-          accessibilityLabel={t("world.all")}
-          onChange={() => props.onChange(props.all)}
-          class={`h-8 items-center justify-center rounded-full px-3.5 transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring ${
-            props.value === props.all ? "bg-primary" : "bg-raised-2 hover:bg-hover active:bg-press"
-          }`}
-        >
-          <Text class={`text-sm ${props.value === props.all ? "font-semibold text-primary-foreground" : "font-medium text-foreground"}`}>{t("world.all")}</Text>
-        </Toggle>
-        <View class="flex-1" style={{ height: HEIGHT }} onLayout={({ bounds }) => width.set(bounds.size.width)}>
+  const strip = (
+        <View class={props.span ? "" : "flex-1"} style={{ height: HEIGHT, width: props.span }} onLayout={({ bounds }) => props.span || width.set(bounds.size.width)}>
           <View
             class="absolute inset-x-0 overflow-hidden rounded-full"
             style={{ top: STRIP_TOP, height: STRIP, backgroundImage: gradient() }}
@@ -159,6 +165,37 @@ export function TimeBand(props: { codes: string[]; all: string; value: string; o
             }}
           </Each>
         </View>
+  );
+  return (
+    <Glass class={`flex-row items-center gap-3 py-3 pl-3 ${props.span ? "pr-0" : "pr-4"}`} testID="time-band">
+      <ToggleGroup class="flex-1 flex-row items-center gap-3">
+        <Toggle
+          pressed={props.value === props.all}
+          accessibilityLabel={t("world.all")}
+          onChange={() => props.onChange(props.all)}
+          class={`h-8 items-center justify-center rounded-full px-3.5 transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring ${
+            props.value === props.all ? "bg-primary" : "bg-raised-2 hover:bg-hover active:bg-press"
+          }`}
+        >
+          <Text class={`text-sm ${props.value === props.all ? "font-semibold text-primary-foreground" : "font-medium text-foreground"}`}>{t("world.all")}</Text>
+        </Toggle>
+        <If when={props.span} else={strip}>
+          <Scroll
+            ref={(ref) => (scroller = ref)}
+            horizontal
+            scrollbar={false}
+            class="flex-1"
+            onLayout={({ bounds }) => {
+              const first = !viewport();
+              viewport.set(bounds.size.width);
+              // Once the width is known, center on home; later tunings leave where the listener scrolled alone.
+              if (first && props.value === props.all) scroller?.scrollTo({ x: untracked(start), animated: false });
+            }}
+            contentOffset={{ x: untracked(start) }}
+          >
+            {strip}
+          </Scroll>
+        </If>
       </ToggleGroup>
     </Glass>
   );

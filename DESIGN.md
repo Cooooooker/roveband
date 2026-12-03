@@ -8,7 +8,7 @@ amber for what is tuned, fine ticks and mono coordinates. This file records how 
 | Family | Platforms | Shell |
 | --- | --- | --- |
 | Desktop | macOS (AppKit) | "Night sail": no drawn title bar; the window is a night sky (stars in dark, paper in light) and every control floats over it as glass. A vertical navigation capsule at the leading edge, search and page actions top-trailing, the page's eyebrow and display title top-leading, and the player as a glass capsule along the foot of every page but Player |
-| Mobile | iOS 26 (Liquid Glass), Android API 31+ (backdrop blur) | Page header (title + search glyph that opens a full-row field); floating glass tab bar sitting in the home-indicator area; above it the mini player resting as a turning glass disc at the right edge, opening into the full row on a tap; player and station details as bottom sheets with a grabber |
+| Mobile | iOS 26 (Liquid Glass), Android API 31+ (backdrop blur) | "Night sail" as on the desktop: the night sky (paper in light) under every page; each page draws its own header (a mono eyebrow and a 34pt title, Discover's city at 48pt) with its search and actions as glass buttons top-trailing; the floating glass tab bar in the home-indicator area; above it the player as a full-width glass capsule on every page but Discover, where the station's card takes its place; player and station details as bottom sheets with a grabber |
 
 GPUI is out of scope for 1.0 (no standalone audio/OTA host there yet).
 
@@ -35,6 +35,22 @@ with a `glass-edge` hairline elsewhere (`ui/Glass`).
 
 The live spectrum stays on Player only: the second stream decodes spectra only while a spectrum is on screen, and the
 capsule is on screen all the time.
+
+## Phone layout ("night sail")
+
+Page margins 16; panels inset 12 from the screen's edges, `radius-xl` (iOS 24 on screen: 18 + the capsule language),
+rows 60 tall with 44pt / 48dp targets. The header starts under the status bar: eyebrow (`text-xs` mono, `primary`),
+title (`text-3xl` bold; Discover's city `text-5xl`), glass buttons (40) on its trailing edge. Content ends above the
+player capsule (56 tall, 8 above the tab bar), so nothing scrolls out from under it unseen.
+
+| Page | Phone |
+| --- | --- |
+| Discover | The city is the page's title; the globe takes the width; the rail under it; the station's glass card at the foot (state, name, what plays, favorite, play) opens upward into the neighboring channels |
+| World | The time band, three screens wide, scrolls sideways under the finger and centers the chosen country; its stations in a glass list |
+| Favorites | The sky windows in two columns |
+| History | The star chart, then the listens by day, in one scroll |
+| Settings | Glass cards; appearance as three previews |
+| Player | The bottom sheet: the record turning while sound plays, the spectrum, the controls |
 
 ## Tokens (`theme.json`)
 
@@ -110,9 +126,8 @@ record, 15 Hz for the city lights.
 | Discover | Zoom | Pinch scales the view natively and redraws at the new zoom on release; double-tap toggles 1× / 2.2× (`base`, ease-out); Control-scroll and touchpad pinch zoom live; the globe is clipped to its circle | iOS (double-tap screenshot) |
 | Discover | Tuning sounds | A soft generated click as the cursor passes a city and a clunk on lock; off in Settings | — |
 | Discover | Tap a city, or the cursor's name | Tunes it; the globe snaps onto it; the signal line's end turns home; a double-tap elsewhere zooms | headless |
-| World | Swipe between countries | Native paging scroll, a page per country (only the page in view and its neighbors are made); the pills follow and scroll the selected one to the middle (animated `scrollTo`, still under reduced motion) | iOS |
+| World | Swipe between countries | Native paging scroll, a page per country (only the page in view and its neighbors are made); the time band follows: its mark moves to the country, and on phones the band scrolls it to the middle (animated `scrollTo`, still under reduced motion) | iOS |
 | Lists | A station row opens its details | Bottom sheet on phones, right-side sheet on the desktop, sliding with the platform's sheet motion; the row's play button plays at once | iOS |
-| Pages (phone) | The mini player rests as a disc; a tap opens the row, which folds again when a page scrolls or the section changes | `LayoutAnimation` (slow, ease-in-out) between the row and a 56-point disc at its right edge; the row and the disc cross-fade on one native value (base); the cover turns like a record only while sound plays (12 s linear loop, 30 Hz) and stops where it is on a pause, inside a ring that pulses amber while it waits for sound, rests sage on air and shows red on a failure; instant under reduced motion | iOS |
 | Settings | Check for updates | The button's icon turns into a spinning arc (native loop, 900 ms linear; still under reduced motion) for at least 0.7 s | iOS |
 | Discover | City lights | Night-side cities breathe on one native loop (`AnimatedValue`, 9 s linear, 15 Hz) read through six phases; large cities steadier, small towns quicker and deeper. Over the shaders each size flickers in two phases, six Canvas layers drawn at full strength whose opacity the loop moves, so the flicker redraws nothing (close to the per-light alpha, not identical where halos overlap); the loop stops while no light in the round view faces the viewer, and rests in the background or under the player sheet; the Canvas-only globe keeps six phases drawn light by light; still under reduced motion | iOS, macOS |
 | Discover | Clouds and daylight | The light shader turns the clouds with the globe and drifts them east (a uniform stepped once a second: under half a point a step, so the shader draws once a second); night and the twilights follow the real sun per pixel; clouds hold still under reduced motion | iOS, macOS |
@@ -139,6 +154,9 @@ record, 15 Hz for the city lights.
 | Settings (desktop) | Appearance chosen | The chosen preview's ring and label take the primary color, `fast` | macOS |
 | Player (desktop) | Sound plays | The record turns (12 s a lap, 30 Hz) only on air and stops where it is on a pause; still under reduced motion | — |
 | Phone tab bar | Current tab | One glass pill slides to the tab, `base` | iOS, Android |
+| Phone player capsule | Sound plays | The cover in it turns as a record (12 s a lap, 30 Hz) only on air and stops where it is; still under reduced motion | — |
+| Discover (phone) | The station card opens / closes | `LayoutAnimation` (`slow`, ease-in-out) as the neighbors come in under it; its chevron turns 180°, `base` | — |
+| World (phone) | A country chosen | The band scrolls to center it (animated `scrollTo`, still under reduced motion); its mark fills amber, `fast`; it opens centered on the tuned station | iOS (positions) |
 | Phone header | Search opens | Field slides in 16pt and fades, `base`; Cancel closes at once | iOS |
 | Settings | Update progress | Progress bar width transition 200ms | iOS, Android (OTA) |
 | Discover | Shuffle knob turned (phone) | Knob dial turns 2.5 laps (`timing`, ease-out, 1500 ms) while the globe makes one extra lap and decelerates (ease-out quartic, 1500 ms) onto a random city; light haptic on the turn, selection haptic on landing | iOS (screen recording frames) |
@@ -197,6 +215,7 @@ list rhythm carry the position instead.
 - Hover / pressed: every control (see inventory). Passed on macOS.
 - States: idle, connecting, playing, buffering, error + retry, empty favorites / history / search. Passed headless and on screen.
 - Motion: inventory above, verified lines marked.
-- Desktop (night sail), dark and light at 1180 × 760 on macOS 26.4: every page shot and read; the minimum window (860 × 600) is not yet checked, and the phone layouts were not changed by it.
+- Desktop (night sail), dark and light at 1180 × 760 on macOS 26.4: every page shot and read; the minimum window (860 × 600) is not yet checked.
+- Phone (night sail), dark and light on an iPhone 17 Pro simulator (iOS 26.5) and an API 35 emulator: every page shot and read. Content panels take the blurred fill on phones: Liquid Glass's lens refracted the page's title into their edges.
 - Known gaps: iOS 26 Liquid Glass refracts list content under the tab bar strongly (system material); Radio Browser
   country names come in English for API stations.

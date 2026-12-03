@@ -25,7 +25,6 @@ import { isPhone } from "../../ui/motion";
 import { Group, Row } from "../../ui/Surfaces";
 import { toast } from "../../ui/Toast";
 import { LocalSky } from "../stations/LocalSky";
-import { StationArt } from "../stations/StationArt";
 import { screenHeight } from "../shell/insets";
 import { neighbor } from "../tuner/TuningRail";
 import { FavoriteButton, isConnecting, PlaybackError, StatusMark } from "./parts";
@@ -201,9 +200,7 @@ export function PlayerView() {
   return (
     <View class={isPhone ? "gap-5 px-4 pb-6 pt-1" : "w-full max-w-sm gap-5 self-center py-2"} testID="player">
       <View class="items-center">
-        <View class="rounded-(--radius-lg) shadow-xl">
-          <StationArt station={s()} size={art()} radius="lg" />
-        </View>
+        <Record station={s()} size={art()} />
       </View>
 
       <View class="flex-row items-start gap-2">

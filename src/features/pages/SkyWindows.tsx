@@ -1,7 +1,7 @@
 // Favorites on the desktop: a window per station onto its city's sky now. The sky's light comes from the sun's height
 // there (day, twilight, night), its clock and weather from the city's forecast; the windows run from early morning to
 // late at night.
-import { Canvas, type CanvasRenderingContext2D, cleanup, effect, type JSX, Scroll, signal, Text, token, View } from "nsh";
+import { Canvas, type CanvasRenderingContext2D, type JSX, Scroll, signal, Text, token, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { t } from "nsh/i18n";
 import { nameOf } from "../../data/station-text";
@@ -9,7 +9,7 @@ import type { Station } from "../../data/stations";
 import { sunElevation } from "../../geo/sun";
 import { openStation } from "../../store/nav";
 import { currentStation, isPlaying, playStation } from "../../store/player";
-import { skyIcon, useLocalTime, useWeather } from "../../store/weather";
+import { skyIcon, useLocalTime, useMinute, useWeather } from "../../store/weather";
 import { IconButton } from "../../ui/Button";
 import { glassStyle } from "../../ui/Glass";
 import { Icon } from "../../ui/Icon";
@@ -82,7 +82,7 @@ function SkyWindow(props: { station: Station; now: number; width: number }) {
       class={`group overflow-hidden rounded-(--radius-xl) border transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-ring ${
         current() ? "border-primary" : "border-glass-edge hover:border-muted-foreground"
       }`}
-      style={glassStyle()}
+      style={glassStyle(true)}
     >
       <View style={{ height: Math.round(props.width * 0.62), backgroundImage: SKIES[light()]() }}>
         <If when={dark()}>
@@ -124,13 +124,11 @@ function SkyWindow(props: { station: Station; now: number; width: number }) {
   );
 }
 
-/** The windows in as many columns as fit, each at least 220 wide. */
-export function SkyWindows(props: { stations: readonly Station[]; empty: JSX.Element; testID?: string }) {
-  const now = signal(Date.now());
-  effect(() => {
-    const id = setInterval(() => now.set(Date.now()), 60_000);
-    cleanup(() => clearInterval(id));
-  });
+/** The windows in as many columns as fit, at least 220 wide and never fewer than two (a phone's). `bottom`: room left
+ * under the last row for the phone's tab bar and player capsule. */
+export function SkyWindows(props: { stations: readonly Station[]; empty: JSX.Element; bottom?: number; testID?: string }) {
+  // The shared minute clock: it rests while the app is in the background.
+  const now = useMinute();
   const width = signal(0);
   const GAP = 16;
   const columns = () => Math.max(2, Math.floor((width() + GAP) / (220 + GAP)));
@@ -140,7 +138,7 @@ export function SkyWindows(props: { stations: readonly Station[]; empty: JSX.Ele
     <View class="flex-1" onLayout={({ bounds }) => width.set(bounds.size.width)} testID={props.testID}>
       <If when={props.stations.length} else={props.empty}>
         <Scroll class="flex-1" scrollbar={false}>
-          <View class="flex-row flex-wrap gap-4 pb-4">
+          <View class="flex-row flex-wrap gap-4" style={{ paddingBottom: (props.bottom ?? 0) + 16 }}>
             <Each of={ordered()} key={(s) => s.id}>
               {(s) => <SkyWindow station={s()} now={now()} width={side()} />}
             </Each>

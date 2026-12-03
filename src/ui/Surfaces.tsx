@@ -18,13 +18,15 @@ export function Eyebrow(props: { children: string; testID?: string }) {
   );
 }
 
-/** A desktop page's title; `display` is Discover's city. */
+const TITLE = {
+  page: isPhone ? "text-3xl tracking-tight" : "text-4xl tracking-tight",
+  display: isPhone ? "text-5xl tracking-tighter" : "text-6xl tracking-tighter",
+} as const;
+
+/** A page's title; `display` is Discover's city. */
 export function PageTitle(props: { children: string; size?: "page" | "display" }) {
   return (
-    <Text
-      role="header"
-      class={`line-clamp-1 shrink font-bold leading-tight text-foreground ${props.size === "display" ? "text-6xl tracking-tighter" : "text-4xl tracking-tight"}`}
-    >
+    <Text role="header" class={`line-clamp-1 shrink font-bold leading-tight text-foreground ${TITLE[props.size ?? "page"]}`}>
       {props.children}
     </Text>
   );

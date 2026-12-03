@@ -4,7 +4,6 @@ import {
   createAnimatedValue,
   createMotion,
   effect,
-  LayoutAnimation,
   platform,
   reduceMotion,
   safeArea,
@@ -25,19 +24,12 @@ import {
   isPlayerSheetOpen,
   sectionTitle,
   type Section,
-  searchText,
   setPlayerSheetOpen,
-  setSearchText,
 } from "../../store/nav";
 import { StationDetail } from "../stations/StationDetail";
-import { isScrolling } from "../../store/scrolling";
 
-/** The folded mini player's side. */
-const DISC = 56;
-import { Button, IconButton } from "../../ui/Button";
-import { SearchField } from "../../ui/Controls";
 import { Icon, type IconName } from "../../ui/Icon";
-import { duration, easing, isPhone, touch } from "../../ui/motion";
+import { duration, easing } from "../../ui/motion";
 import { Toaster } from "../../ui/Toast";
 import { Dock } from "../player/Dock";
 import { PlayerView } from "../player/PlayerView";
@@ -45,7 +37,7 @@ import { Discover } from "../pages/Discover";
 import { Favorites, History } from "../pages/Library";
 import { Settings } from "../pages/Settings";
 import { World } from "../pages/World";
-import { DESK, deskContent, DOCK_HEIGHT, dockShown, setScreenHeight, sheetMaxHeight, TAB_BAR, tabBarBottom } from "./insets";
+import { DESK, deskContent, DOCK_HEIGHT, dockShown, phoneCardHeight, setScreenHeight, sheetMaxHeight, TAB_BAR, tabBarBottom } from "./insets";
 import { NightSky } from "./NightSky";
 import { Glass } from "../../ui/Glass";
 import { NavCapsule, type NavItem } from "../../ui/NavCapsule";
@@ -59,7 +51,6 @@ const NAV: { section: Section; icon: IconName }[] = [
   { section: "settings", icon: "settings" },
 ];
 
-const searchable = () => ["discover", "world", "favorites", "history"].includes(currentSection());
 
 /** The section's page. Sections cross-fade in when they change. */
 function Pages() {
@@ -97,57 +88,6 @@ function Pages() {
       })()}
     </View>
   );
-}
-
-/** Phone header: the title with a search glyph; the search field opens across the whole row. */
-function PhoneHeader() {
-  const open = signal(false);
-  const reveal = createMotion();
-  const show = () => {
-    open.set(true);
-    if (reduceMotion()) return;
-    reveal.opacity.set(0);
-    reveal.translateX.set(16);
-    reveal.opacity.timing(1, { duration: duration.base, easing: easing.enter });
-    reveal.translateX.timing(0, { duration: duration.base, easing: easing.enter });
-  };
-  const close = () => {
-    setSearchText("");
-    open.set(false);
-  };
-  effect(() => {
-    currentSection();
-    untracked(() => open.set(false));
-  });
-  return (
-    <View class="flex-row items-center gap-2 px-4 pb-2 pt-1" style={{ minHeight: touch + 8 }}>
-      <If
-        when={searchable() && (open() || !!searchText())}
-        else={
-          <>
-            <Text role="header" class="flex-1 text-[22px] font-semibold tracking-tight text-foreground">
-              {sectionTitle(currentSection())}
-            </Text>
-            <If when={searchable()}>
-              <IconButton icon="search" label={t("search.open")} tone="muted" onPress={show} testID="search-open" />
-            </If>
-          </>
-        }
-      >
-        <View class="flex-1 flex-row items-center gap-2" style={reveal.style}>
-          <View class="flex-1">
-            <SearchField value={searchText()} onChange={setSearchText} placeholder={t("search.placeholder")} autoFocus testID="search" />
-          </View>
-          <Button label={t("common.cancel")} variant="ghost" size="sm" onPress={close} />
-        </View>
-      </If>
-    </View>
-  );
-}
-
-/** The page's title and, on phones, search; desktop pages draw their own header (`DeskPage`). */
-function Header() {
-  return isPhone ? <PhoneHeader /> : null;
 }
 
 const NAV_ITEMS = (): NavItem<Section>[] =>
@@ -255,44 +195,19 @@ export function MobileShell() {
   BackHandler.on("press", () => {
     if (currentSection() !== "discover") go("discover");
   });
-  // The mini player rests as a disc out of the way; a tap on it opens the full row, which folds again as soon as a
-  // page scrolls or the section changes.
-  const folded = signal(true);
-  const setFolded = (fold: boolean) => {
-    if (fold === folded()) return;
-    LayoutAnimation.configureNext(LayoutAnimation.create(reduceMotion() ? 0 : duration.slow, "easeInEaseOut"));
-    folded.set(fold);
-  };
-  effect(() => {
-    if (isScrolling()) untracked(() => setFolded(true));
-  });
-  effect(() => {
-    currentSection();
-    untracked(() => setFolded(true));
-  });
   return (
     <View class="flex-1 bg-background" style={{ paddingTop: safeArea().top }} onLayout={({ bounds }) => setScreenHeight(bounds.size.height)}>
-      <Header />
+      <NightSky />
       <Pages />
       <If when={dockShown()}>
-        <View
-          class={`absolute justify-center overflow-hidden border border-glass-edge ${folded() ? "" : "px-2.5"}`}
-          style={{
-            // Folded it keeps its right edge and shrinks to a disc; the frame's change is animated natively.
-            left: folded() ? undefined : TAB_BAR.side,
-            right: TAB_BAR.side,
-            width: folded() ? DISC : undefined,
-            bottom: tabBarBottom() + TAB_BAR.height + 8,
-            height: folded() ? DISC : DOCK_HEIGHT,
-            borderRadius: folded() ? DISC / 2 : 18,
-            borderCurve: "continuous",
-            glassEffect: "regular",
-            backdropFilter: "blur(22px)",
-            backgroundColor: platform.os === "ios" ? undefined : String(token("glass")),
-          }}
+        <Glass
+          shape="capsule"
+          class="absolute justify-center pl-2 pr-1.5"
+          // Android's bars are rounded rectangles: the capsule takes the tab bar's corners there.
+          style={{ left: TAB_BAR.side, right: TAB_BAR.side, bottom: tabBarBottom() + TAB_BAR.height + 8, height: DOCK_HEIGHT, ...(platform.os === "android" ? { borderRadius: 22 } : {}) }}
         >
-          <Dock folded={folded()} onExpand={() => setFolded(false)} />
-        </View>
+          <Dock />
+        </Glass>
       </If>
       <TabBar />
       <Sheet
@@ -329,7 +244,7 @@ export function MobileShell() {
           <View style={{ height: safeArea().bottom + 12 }} />
         </Scroll>
       </Sheet>
-      <Toaster bottomInset={tabBarBottom() - safeArea().bottom + TAB_BAR.height + (dockShown() ? DOCK_HEIGHT + 16 : 12)} />
+      <Toaster bottomInset={tabBarBottom() - safeArea().bottom + TAB_BAR.height + (dockShown() ? DOCK_HEIGHT + 16 : 12) + phoneCardHeight()} />
     </View>
   );
 }

@@ -1,16 +1,16 @@
-// World: stations by country, a page each. Swipe between countries or pick one above; the pills follow the pages.
+// World: stations by country, a page each. Choose a country on the time band or swipe between them; the band follows.
 // Each page lists the band's own stations first, then the country's most listened from Radio Browser.
 import { reduceMotion, resource, Scroll, type ScrollRef, signal, Text, View } from "nsh";
 import { STATIONS } from "../../data/stations";
 import { searchText, sectionTitle } from "../../store/nav";
+import { currentStation } from "../../store/player";
 import { isPhone } from "../../ui/motion";
 import { DeskPage } from "../shell/DeskPage";
+import { PhonePage } from "../shell/PhonePage";
 import { TimeBand } from "./TimeBand";
 import { stationsOfCountry } from "../../store/radio-browser";
 import { Button } from "../../ui/Button";
-import { Chips } from "../../ui/Controls";
-import { Caption, Empty, SectionLine } from "../../ui/Surfaces";
-import { useInsets } from "../shell/insets";
+import { Empty, SectionLine } from "../../ui/Surfaces";
 import { StationList } from "../stations/StationList";
 import { t } from "nsh/i18n";
 import { searchTextOf } from "../../data/station-text";
@@ -20,53 +20,28 @@ const ALL = "ALL";
 // China first, then the rest of the band west to east, then a few more to explore.
 const CODES = [...new Set(["CN", "HK", ...[...STATIONS].sort((a, b) => a.lon - b.lon).map((s) => s.countryCode), "KR", "BR", "CA", "ES", "IT"])];
 const PAGES = [ALL, ...CODES];
-const countries = () => [{ value: ALL, title: t("world.all") }, ...CODES.map((code) => ({ value: code, title: t(`country.${code}`) }))];
 
 export function World() {
-  const insets = useInsets();
-  if (!isPhone) return <DeskWorld />;
-  const index = signal(0);
-  const width = signal(0);
-  let pager: ScrollRef | undefined;
-  const select = (code: string) => {
-    const i = Math.max(0, PAGES.indexOf(code));
-    index.set(i);
-    pager?.scrollTo({ x: i * width(), animated: !reduceMotion() });
-  };
+  if (isPhone) {
+    return (
+      <PhonePage eyebrow={t("world.browse")} title={sectionTitle("world")} search>
+        <WorldBand span={PHONE_BAND} />
+      </PhonePage>
+    );
+  }
   return (
-    <View class="flex-1" onLayout={({ bounds }) => width.set(bounds.size.width)}>
-      <View class={`gap-3 pb-2 ${insets.contentClass}`}>
-        <Caption>{t("world.browse")}</Caption>
-        <Chips value={PAGES[index()]} items={countries()} onChange={select} label={t("world.countryLabel")} />
-      </View>
-      <Scroll
-        ref={(ref) => (pager = ref)}
-        horizontal
-        pagingEnabled
-        scrollbar={false}
-        class="flex-1"
-        onScrollEnd={({ offset }) => {
-          if (width() > 0) index.set(Math.min(PAGES.length - 1, Math.max(0, Math.round(offset.x / width()))));
-        }}
-      >
-        <Each of={PAGES} key={(code) => code}>
-          {(code, i) => (
-            <View class="self-stretch" style={{ width: width() }}>
-              {/* The page in view and its neighbors are made; the rest wait, so a swipe never starts twenty requests. */}
-              <If when={Math.abs(i() - index()) <= 1}>
-                <CountryPage code={code()} />
-              </If>
-            </View>
-          )}
-        </Each>
-      </Scroll>
-    </View>
+    <DeskPage eyebrow={t("world.browse")} title={sectionTitle("world")} search>
+      <WorldBand />
+    </DeskPage>
   );
 }
 
-/** The desktop's World: the time band to choose a country, its stations in a glass list under it; a sideways swipe on
- * the list still pages between countries. */
-function DeskWorld() {
+/** The phone's band: about three screens of longitudes, so countries a few degrees apart keep their own marks. */
+const PHONE_BAND = 1080;
+
+/** The time band to choose a country and its stations under it; a sideways swipe on the list pages between countries.
+ * `span`: the band scrolls (phones). */
+function WorldBand(props: { span?: number }) {
   const index = signal(0);
   const width = signal(0);
   let pager: ScrollRef | undefined;
@@ -76,33 +51,32 @@ function DeskWorld() {
     pager?.scrollTo({ x: i * width(), animated: !reduceMotion() });
   };
   return (
-    <DeskPage eyebrow={t("world.browse")} title={sectionTitle("world")} search>
-      <View class="flex-1 gap-4">
-        <TimeBand codes={CODES} all={ALL} value={PAGES[index()]} onChange={select} />
-        <View class="flex-1" onLayout={({ bounds }) => width.set(bounds.size.width)}>
-          <Scroll
-            ref={(ref) => (pager = ref)}
-            horizontal
-            pagingEnabled
-            scrollbar={false}
-            class="flex-1"
-            onScrollEnd={({ offset }) => {
-              if (width() > 0) index.set(Math.min(PAGES.length - 1, Math.max(0, Math.round(offset.x / width()))));
-            }}
-          >
-            <Each of={PAGES} key={(code) => code}>
-              {(code, i) => (
-                <View class="self-stretch" style={{ width: width() }}>
-                  <If when={Math.abs(i() - index()) <= 1}>
-                    <CountryPage code={code()} />
-                  </If>
-                </View>
-              )}
-            </Each>
-          </Scroll>
-        </View>
+    <View class={`flex-1 ${isPhone ? "gap-3 px-3" : "gap-4"}`}>
+      <TimeBand codes={CODES} all={ALL} value={PAGES[index()]} onChange={select} span={props.span} home={currentStation().lon} />
+      <View class="flex-1" onLayout={({ bounds }) => width.set(bounds.size.width)}>
+        <Scroll
+          ref={(ref) => (pager = ref)}
+          horizontal
+          pagingEnabled
+          scrollbar={false}
+          class="flex-1"
+          onScrollEnd={({ offset }) => {
+            if (width() > 0) index.set(Math.min(PAGES.length - 1, Math.max(0, Math.round(offset.x / width()))));
+          }}
+        >
+          <Each of={PAGES} key={(code) => code}>
+            {(code, i) => (
+              <View class="self-stretch" style={{ width: width() }}>
+                {/* The page in view and its neighbors are made; the rest wait, so a swipe never starts twenty requests. */}
+                <If when={Math.abs(i() - index()) <= 1}>
+                  <CountryPage code={code()} />
+                </If>
+              </View>
+            )}
+          </Each>
+        </Scroll>
       </View>
-    </DeskPage>
+    </View>
   );
 }
 

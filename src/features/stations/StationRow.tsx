@@ -18,18 +18,14 @@ export function favoriteWithToast(station: Station) {
   toast(toggleFavorite(station) ? t("station.added") : t("station.removed"));
 }
 
-export function StationRow(props: { station: Station; note?: string; last?: boolean }) {
+export function StationRow(props: { station: Station; note?: string }) {
   const isCurrent = () => currentStation().id === props.station.id;
   const playingHere = () => isCurrent() && isPlaying();
   const saved = () => isFavorite(props.station.id);
   const thumb = isPhone ? 44 : 36;
   return (
     <View
-      class={
-        isPhone
-          ? `flex-row items-center gap-2.5 py-2 ${props.last ? "" : "border-b border-border"}`
-          : `flex-row items-center gap-3 rounded-(--radius-lg) px-2 py-1 transition-colors duration-100 ${isCurrent() ? "bg-primary/10" : "hover:bg-hover"}`
-      }
+      class={`flex-row items-center gap-3 rounded-(--radius-lg) px-2 py-1 transition-colors duration-100 ${isCurrent() ? "bg-primary/10" : "hover:bg-hover"}`}
       style={{ minHeight: isPhone ? 62 : 52 }}
     >
       <StationArt station={props.station} size={thumb} />

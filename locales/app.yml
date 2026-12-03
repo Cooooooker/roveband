@@ -76,11 +76,6 @@ player.pause:
   zh: 暂停
   zh-Hant: 暫停
   ja: 一時停止
-player.expandDock:
-  en: "Show %{name}'s controls"
-  zh: "展开 %{name} 的控制"
-  zh-Hant: "展開 %{name} 的控制"
-  ja: "%{name} の操作を表示"
 player.open:
   en: "Open player: %{name}"
   zh: "打开播放器：%{name}"
@@ -391,11 +386,6 @@ world.browse:
   zh: 按国家 / 地区浏览
   zh-Hant: 按國家 / 地區瀏覽
   ja: 国・地域から探す
-world.countryLabel:
-  en: Country or region
-  zh: 国家或地区
-  zh-Hant: 國家或地區
-  ja: 国または地域
 world.emptyTitle:
   en: No stations here yet
   zh: 这里还没有电台

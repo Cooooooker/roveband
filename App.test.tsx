@@ -6,6 +6,11 @@ type App = Awaited<ReturnType<typeof open>>;
 const ZH = { locale: "zh-CN" };
 /** Opens a section from the phone's tab bar or the desktop sidebar, whichever the run shows. */
 const section = (app: App, name: string) => app.press(app.count(`role:tab[${name}]`) ? `role:tab[${name}]` : `role:button[${name}]`);
+/** Tunes a neighboring channel from the station's card; on a phone the card opens to show them first. */
+const tuneNeighbor = async (app: App, name: string) => {
+  if (app.count("id:neighbors-toggle") && !app.count(`id:receiver >> role:button[调到 ${name}]`)) await app.press("id:neighbors-toggle");
+  await app.press(`id:receiver >> role:button[调到 ${name}]`);
+};
 
 test("the tuner starts on FIP and the rail steps through the band in longitude order", async () => {
   const app = await open("./App.tsx", ZH);
@@ -39,7 +44,7 @@ test("turning the globe only looks around; holding still on the city under the m
 test("tuning while paused only selects; playing opens the stream and keeps playing across tuning", async () => {
   const app = await open("./App.tsx", ZH);
   await app.waitFor("id:globe");
-  await app.press("id:receiver >> role:button[调到 Deutschlandfunk]");
+  await tuneNeighbor(app, "Deutschlandfunk");
   await app.waitFor("Berlin");
   expect(app.audio().filter((c) => c.command === "open").length).toBe(0);
   await app.press("id:play");
@@ -58,6 +63,8 @@ test("a station in a list opens its details; nothing plays until Play, which han
   const app = await open("./App.tsx", ZH);
   await app.waitFor("id:globe");
   await section(app, "世界");
+  // The list renders what is near the screen; Radio Paradise follows the band's Chinese stations.
+  if (!app.count("label:Radio Paradise：详情")) await app.scroll("id:world", 600);
   await app.press("label:Radio Paradise：详情");
   await app.waitFor("id:station-detail");
   expect(app.audio().filter((c) => c.command === "open").length).toBe(0);
@@ -83,7 +90,7 @@ test("listening goes to history, newest first", async () => {
   await app.waitFor("id:globe");
   await app.press("id:play");
   await app.waitFor("id:live >> text:正在收听");
-  await app.press("id:receiver >> role:button[调到 Deutschlandfunk]");
+  await tuneNeighbor(app, "Deutschlandfunk");
   await app.waitFor("id:live >> text:正在收听");
   await section(app, "历史");
   await app.waitFor("id:history >> text:Deutschlandfunk");
@@ -132,11 +139,12 @@ test("shuffle on the tuner plays another station of the band", async () => {
 
 test("the app follows the system language, Traditional Chinese included when Android names it by region", async () => {
   const en = await open("./App.tsx");
-  await en.waitFor("World tuner");
+  // The tuner's name leads Discover's eyebrow, before the coordinates.
+  await en.waitUntil(() => en.texts().some((text) => text.startsWith("World tuner")));
   const ja = await open("./App.tsx", { locale: "ja-JP" });
-  await ja.waitFor("ワールドチューナー");
+  await ja.waitUntil(() => ja.texts().some((text) => text.startsWith("ワールドチューナー")));
   const hant = await open("./App.tsx", { locale: "zh-TW" });
-  await hant.waitFor("環球調諧");
+  await hant.waitUntil(() => hant.texts().some((text) => text.startsWith("環球調諧")));
 });
 
 test("stations named in Chinese show their English name in English, and either name finds them", async () => {
@@ -184,5 +192,5 @@ test("a language chosen in Settings applies at once and is kept", async () => {
   await app.waitFor("言語");
   await app.waitUntil(() => app.storage()["roveband.language"] === "ja");
   const again = await open("./App.tsx", { storage: { "roveband.language": "zh-Hant" } });
-  await again.waitFor("環球調諧");
+  await again.waitUntil(() => again.texts().some((text) => text.startsWith("環球調諧")));
 });
