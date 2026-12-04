@@ -17,14 +17,14 @@ English | [简体中文](README.zh-CN.md)
 
 </div>
 
-<p align="center">
-  <img src="docs/screenshots/macos-discover.png" width="880" alt="Roveband on macOS: Chengdu tuned on the globe, the station's card and its nearby channels beside it, the player along the foot">
-</p>
-
 Roveband is a world radio receiver built as an instrument. An orthographic Natural Earth globe is the tuner: drag it
 by longitude, tap a city, or turn the shuffle knob and let the world spin. It plays live stations from the
 [Radio Browser](https://www.radio-browser.info/) directory, keeps favorites and history on the device, and needs no
 account.
+
+<p align="center">
+  <img src="docs/screenshots/macos-discover.png" width="880" alt="Roveband on macOS: Chengdu tuned on the globe, the station's card and its nearby channels beside it, the player along the foot">
+</p>
 
 It is a standalone [NSH](https://nsh.dev) app: one TypeScript codebase rendered with each platform's native views,
 installed once per platform and updated over the air with signed code packages from a static update feed.
