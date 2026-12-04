@@ -22,16 +22,16 @@ by longitude, tap a city, or turn the shuffle knob and let the world spin. It pl
 [Radio Browser](https://www.radio-browser.info/) directory, keeps favorites and history on the device, and needs no
 account.
 
-<p align="center">
-  <img src="docs/screenshots/macos-discover.png" width="880" alt="Roveband on macOS: Chengdu tuned on the globe, the station's card and its nearby channels beside it, the player along the foot">
-</p>
-
 It is a standalone [NSH](https://nsh.dev) app: one TypeScript codebase rendered with each platform's native views,
 installed once per platform and updated over the air with signed code packages from a static update feed.
 
 **Download:** macOS and Android installers are on the [Releases](https://github.com/Cooooooker/roveband/releases/latest)
 page; iOS installs through [TestFlight](https://testflight.apple.com/join/fUEkuXrv). The released installers take their
 updates from [roveband-updates](https://github.com/Cooooooker/roveband-updates), a public repository of signed files.
+
+<p align="center">
+  <img src="docs/screenshots/macos-discover.png" width="880" alt="Roveband on macOS: Chengdu tuned on the globe, the station's card and its nearby channels beside it, the player along the foot">
+</p>
 
 ## Contents
 
