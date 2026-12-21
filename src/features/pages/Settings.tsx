@@ -24,7 +24,7 @@ import { phoneBottom } from "../shell/insets";
 import { PhonePage } from "../shell/PhonePage";
 import { applyAction, applyHint } from "../shell/UpdateReady";
 import { useMinute } from "../../store/weather";
-import { t } from "nsh/i18n";
+import { t, type TranslationKey } from "nsh/i18n";
 import { currentLanguage, type Language, languageChoices, languageLabel, setLanguage } from "../../store/language";
 
 const appearances = () => [
@@ -35,7 +35,7 @@ const appearances = () => [
 
 /** The translated notes of a version, else the line release-notes.json signed into its manifest. */
 function notesOf(version: string, signed?: string | null): string | undefined {
-  const key = `notes.${version}`;
+  const key = `notes.${version}` as TranslationKey;
   const text = t(key);
   return text.endsWith(key) ? (signed ?? (RELEASE_NOTES as Record<string, string>)[version]) : text;
 }

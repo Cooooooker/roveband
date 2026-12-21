@@ -8,7 +8,7 @@ description = "Roveband's platform side: background audio, Now Playing and remot
 [workspace]
 
 [dependencies]
-nsh-core = "0.7.2"
+nsh-core = "0.10.1"
 log = "0.4"
 tokio = { version = "1", default-features = false, features = ["sync"] }
 
@@ -18,7 +18,7 @@ block2 = "0.6"
 objc2-foundation = { version = "0.3", features = ["NSDictionary", "NSNotification", "NSOperation", "NSString", "NSValue", "block2"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
-nsh-platform-android = { version = "0.7.2", default-features = false }
+nsh-platform-android = { version = "0.10.1", default-features = false }
 ndk-context = "0.1"
 
 # iOS keeps playing with the screen locked or the app in the background only with the audio background mode.

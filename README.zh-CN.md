@@ -9,7 +9,7 @@
 [English](README.md) | 简体中文
 
 [![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android%20%7C%20macOS-1a2425?style=flat-square)](#快速开始)
-[![NSH](https://img.shields.io/badge/NSH-0.7.2-ffb86d?style=flat-square)](https://nsh.dev)
+[![NSH](https://img.shields.io/badge/NSH-0.10.1-ffb86d?style=flat-square)](https://nsh.dev)
 [![OTA](https://img.shields.io/badge/updates-signed%20OTA-4f7a6c?style=flat-square)](#ota-更新)
 [![CI](https://github.com/Cooooooker/roveband/actions/workflows/ci.yml/badge.svg)](https://github.com/Cooooooker/roveband/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-1a2425?style=flat-square)](LICENSE)
@@ -79,7 +79,7 @@
 
 | 工具 | 版本 | 用途 |
 | --- | --- | --- |
-| [nsh](https://nsh.dev/docs/installation.md) | **0.7.2**（锁定） | 全部 |
+| [nsh](https://nsh.dev/docs/installation.md) | **0.10.1**（锁定） | 全部 |
 | Rust（rustup） | stable，加上 `aarch64-apple-ios`、`aarch64-apple-ios-sim` 和 Android 目标 | `ext/roveband-media` |
 | JDK | 11+ | 重新编译 Android 服务的 jar |
 | Xcode | 26，带 iOS 模拟器 | iOS |
@@ -87,14 +87,14 @@
 | macOS | 14+ | macOS |
 | Python | 3.9+ | 发布脚本 |
 
-所有脚本默认 nsh 在 `~/.nsh-releases/v0.7.2/nsh/bin/nsh`；装在别处时用 `NSH` 指定同一版本的路径。
+所有脚本默认 nsh 在 `~/.nsh-releases/v0.10.1/nsh/bin/nsh`；装在别处时用 `NSH` 指定同一版本的路径。
 
 ### 运行
 
 ```sh
 git clone https://github.com/Cooooooker/roveband.git
 cd roveband
-NSH=~/.nsh-releases/v0.7.2/nsh/bin/nsh
+NSH=~/.nsh-releases/v0.10.1/nsh/bin/nsh
 
 $NSH check                               # 类型检查
 $NSH test                                # 无头 UI 测试
@@ -305,7 +305,7 @@ Google Play 或你自己的网站分发。
 
 | 变量 | 默认值 | 含义 |
 | --- | --- | --- |
-| `NSH` | `~/.nsh-releases/v0.7.2/nsh/bin/nsh` | nsh 可执行文件（必须是 0.7.2） |
+| `NSH` | `~/.nsh-releases/v0.10.1/nsh/bin/nsh` | nsh 可执行文件（必须是 0.10.1） |
 | `ROVEBAND_KEYS` | `~/.config/roveband/keys` | 签名密钥和 Android keystore |
 | `ROVEBAND_FEED_URL` | （`--updater` 和发布时必填） | 已安装的 App 轮询的 `latest.json` 地址 |
 | `ROVEBAND_PACKAGE_BASE_URL` | （发布时必填） | 代码包目录所在的根地址 |
@@ -323,7 +323,7 @@ Google Play 或你自己的网站分发。
 
 ## 原生模块
 
-NSH 0.7.2 的 `AudioPlayer` 负责播放音频流，但不管它周边的平台能力（它的设计文档把后台播放和 Now Playing 列为暂不支持），
+NSH 0.10.1 的 `AudioPlayer` 负责播放音频流，但不管它周边的平台能力（它的设计文档把后台播放和 Now Playing 列为暂不支持），
 所以 App 自带了 `ext/roveband-media`，一个从 `roveband-media` 导入的 Rust nshm：
 
 - **iOS / macOS**（`src/apple.rs`）：`playback` 音频会话和 `UIBackgroundModes = audio`（在这个 crate 的 `Cargo.toml` 里

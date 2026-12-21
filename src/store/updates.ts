@@ -1,6 +1,7 @@
 // OTA: signed code packages through nsh/updater. The installed app (shell) and the code it runs are versioned apart.
 import { effect, lifecycle, platform, signal, Storage } from "nsh";
 import { isAvailable as canRestart } from "nsh/desktop";
+import type { TranslationKey } from "nsh/i18n";
 import { BackHandler } from "nsh/mobile";
 import { canQuit, quitApp } from "./media";
 import { isPlaying } from "./player";
@@ -20,7 +21,7 @@ export type UpdateState =
   | { kind: "available"; update: PackageUpdate }
   | { kind: "downloading"; update: PackageUpdate; progress: number }
   | { kind: "ready"; update: PackageUpdate }
-  | { kind: "error"; reason: string };
+  | { kind: "error"; reason: TranslationKey };
 
 const state = signal<UpdateState>({ kind: "idle" });
 const CHECKED_KEY = "roveband.updateCheckedAt";
@@ -80,7 +81,7 @@ export const restartsInPlace = () => canRestart && platform.desktop;
 const NETWORK = /fetch|network|timed out|timeout|connect|TLS|SSL|socket|offline|网络|網路|连接|連線|超时|逾時/i;
 const isNetwork = (error: unknown) => NETWORK.test(String((error as Error)?.message ?? error));
 
-function reason(error: unknown): string {
+function reason(error: unknown): TranslationKey {
   const text = String((error as Error)?.message ?? error);
   if (isNetwork(error)) return "update.networkFailed";
   if (text.includes("package refused")) return "update.refused";

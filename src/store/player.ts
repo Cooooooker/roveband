@@ -2,7 +2,7 @@
 import { AudioPlayer, batch, effect, lifecycle, platform, signal } from "nsh";
 import { FIRST_STATION_ID, type Station, STATIONS } from "../data/stations";
 import { currentVolume, recordListen, rememberStation, savedStation } from "./library";
-import { t } from "nsh/i18n";
+import { t, type TranslationKey } from "nsh/i18n";
 
 export type PlaybackStatus = "idle" | "connecting" | "reconnecting" | "playing" | "buffering" | "error";
 /** What every player surface shows: waiting (connecting, reconnecting, buffering) is amber, on air sage. */
@@ -22,7 +22,7 @@ const WATCH_MS = 2000;
 const current = signal<Station>(STATIONS.find((s) => s.id === FIRST_STATION_ID) ?? STATIONS[0]);
 const wantsPlay = signal(false);
 const status = signal<PlaybackStatus>("idle");
-const errorText = signal<string | null>(null);
+const errorText = signal<TranslationKey | null>(null);
 const sleepMinutes = signal<SleepTimer>(0);
 const sleepEndsAt = signal<number | null>(null);
 
@@ -75,7 +75,7 @@ export function heardSeconds(): number {
 }
 
 // Keys, not text: the message follows the language when it changes while shown.
-const messages: Record<string, string> = {
+const messages: Record<string, TranslationKey> = {
   network: "error.network",
   decode: "error.format",
   "not-supported": "error.format",
@@ -83,8 +83,8 @@ const messages: Record<string, string> = {
   unavailable: "error.unavailable",
 };
 
-function describe(code: string | undefined): string {
-  return (code && messages[code]) ?? "error.generic";
+function describe(code: string | undefined): TranslationKey {
+  return (code ? messages[code] : undefined) ?? "error.generic";
 }
 
 function stopPlayer() {

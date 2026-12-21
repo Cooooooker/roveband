@@ -3,7 +3,7 @@
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # The NSH release every build, package and OTA uses: shells and packages must share one runtime.
-NSH_VERSION="${NSH_VERSION:-0.7.2}"
+NSH_VERSION="${NSH_VERSION:-0.10.1}"
 NSH="${NSH:-$HOME/.nsh-releases/v$NSH_VERSION/nsh/bin/nsh}"
 # Signing keys live outside the repository. Never commit or print a .secret.
 KEYS="${ROVEBAND_KEYS:-$HOME/.config/roveband/keys}"

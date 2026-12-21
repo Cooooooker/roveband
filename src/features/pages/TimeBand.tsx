@@ -3,7 +3,7 @@
 import { createAnimatedValue, effect, reduceMotion, Scroll, type ScrollRef, signal, Text, token, untracked, View } from "nsh";
 import { useMinute } from "../../store/weather";
 import { Toggle, ToggleGroup } from "nsh/base";
-import { t } from "nsh/i18n";
+import { t, type TranslationKey } from "nsh/i18n";
 import { STATIONS } from "../../data/stations";
 import { lonDelta } from "../../geo/projection";
 import { subsolarPoint } from "../../geo/sun";
@@ -90,7 +90,7 @@ export function TimeBand(props: {
   };
   const marks = () => {
     const placed = props.codes
-      .map((code) => ({ code, name: t(`country.${code}`), x: xOf(lonOf(code)) }))
+      .map((code) => ({ code, name: t(`country.${code}` as TranslationKey), x: xOf(lonOf(code)) }))
       .sort((a, b) => a.x - b.x)
       .map((m) => ({ ...m, width: widthOf(m.name) }));
     const lanes = lanesOf(placed);

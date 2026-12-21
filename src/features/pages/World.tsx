@@ -12,7 +12,7 @@ import { stationsOfCountry } from "../../store/radio-browser";
 import { Button } from "../../ui/Button";
 import { Empty, SectionLine } from "../../ui/Surfaces";
 import { StationList } from "../stations/StationList";
-import { t } from "nsh/i18n";
+import { t, type TranslationKey } from "nsh/i18n";
 import { searchTextOf } from "../../data/station-text";
 
 const ALL = "ALL";
@@ -96,7 +96,7 @@ function CountryPage(props: { code: string; onAll: () => void }) {
     const ids = new Set(local.map((s) => s.id));
     return [...local, ...(remote() ?? []).filter((s) => !ids.has(s.id) && matches(searchTextOf(s)))];
   };
-  const title = () => (props.code === ALL ? t("world.titleAll") : t("world.titleCountry", { country: t(`country.${props.code}`) }));
+  const title = () => (props.code === ALL ? t("world.titleAll") : t("world.titleCountry", { country: t(`country.${props.code}` as TranslationKey) }));
   const note = () => (remote.state() === "pending" ? t("world.loading") : t("common.stations", { count: stations().length }));
   return (
     <StationList

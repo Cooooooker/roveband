@@ -27,6 +27,8 @@ fi
 
 # The Live Activity's widget extension is built apart and carried by the iOS packages (nsh.json `ios.extensions`).
 case "$target" in ios|ios-simulator) "$ROOT/scripts/build-activity.sh" "$stage" ;; esac
+# Since NSH 0.10 an unsigned macOS package gets no signature and no update archive: keep the ad hoc one by default.
+if [ "$target" = macos ] && [[ " $* " != *" --sign "* ]]; then set -- "$@" --sign -; fi
 
 version="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$stage/nsh.json")"
 out="$DIST/$version/$target"

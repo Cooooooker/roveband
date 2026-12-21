@@ -52,6 +52,8 @@ test("tuning while paused only selects; playing opens the stream and keeps playi
   const opened = app.audio().filter((c) => c.command === "open");
   expect(opened.length).toBe(1);
   expect(opened[0].src).toContain("sslstream.dlf.de");
+  // On a phone the opened card covers the rail; a press must reach what is on top.
+  if (app.count(`id:receiver >> role:button[调到 FIP]`) && app.count("id:neighbors-toggle")) await app.press("id:neighbors-toggle");
   await app.press("role:button[下一个频道] >> nth=0");
   await app.waitFor("id:live >> text:正在收听");
   expect(app.audio().filter((c) => c.command === "open").length).toBe(2);

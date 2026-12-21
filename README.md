@@ -9,7 +9,7 @@
 English | [简体中文](README.zh-CN.md)
 
 [![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android%20%7C%20macOS-1a2425?style=flat-square)](#getting-started)
-[![NSH](https://img.shields.io/badge/NSH-0.7.2-ffb86d?style=flat-square)](https://nsh.dev)
+[![NSH](https://img.shields.io/badge/NSH-0.10.1-ffb86d?style=flat-square)](https://nsh.dev)
 [![OTA](https://img.shields.io/badge/updates-signed%20OTA-4f7a6c?style=flat-square)](#over-the-air-updates)
 [![CI](https://github.com/Cooooooker/roveband/actions/workflows/ci.yml/badge.svg)](https://github.com/Cooooooker/roveband/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-1a2425?style=flat-square)](LICENSE)
@@ -92,7 +92,7 @@ updates from [roveband-updates](https://github.com/Cooooooker/roveband-updates),
 
 | Tool | Version | For |
 | --- | --- | --- |
-| [nsh](https://nsh.dev/docs/installation.md) | **0.7.2** (pinned) | everything |
+| [nsh](https://nsh.dev/docs/installation.md) | **0.10.1** (pinned) | everything |
 | Rust (rustup) | stable, with `aarch64-apple-ios`, `aarch64-apple-ios-sim`, Android targets | `ext/roveband-media` |
 | JDK | 11+ | rebuilding the Android service jar |
 | Xcode | 26 with an iOS simulator | iOS |
@@ -100,14 +100,14 @@ updates from [roveband-updates](https://github.com/Cooooooker/roveband-updates),
 | macOS | 14+ | macOS |
 | Python | 3.9+ | release scripts |
 
-All scripts expect nsh at `~/.nsh-releases/v0.7.2/nsh/bin/nsh`; set `NSH` to use another path to the same version.
+All scripts expect nsh at `~/.nsh-releases/v0.10.1/nsh/bin/nsh`; set `NSH` to use another path to the same version.
 
 ### Run
 
 ```sh
 git clone https://github.com/Cooooooker/roveband.git
 cd roveband
-NSH=~/.nsh-releases/v0.7.2/nsh/bin/nsh
+NSH=~/.nsh-releases/v0.10.1/nsh/bin/nsh
 
 $NSH check                               # type check
 $NSH test                                # headless UI tests
@@ -325,7 +325,7 @@ own installers. A build without `--updater` (or `nsh run`) checks for nothing, a
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `NSH` | `~/.nsh-releases/v0.7.2/nsh/bin/nsh` | nsh binary (must be 0.7.2) |
+| `NSH` | `~/.nsh-releases/v0.10.1/nsh/bin/nsh` | nsh binary (must be 0.10.1) |
 | `ROVEBAND_KEYS` | `~/.config/roveband/keys` | signing keys and the Android keystore |
 | `ROVEBAND_FEED_URL` | (required for `--updater` and releases) | the `latest.json` URL installed apps poll |
 | `ROVEBAND_PACKAGE_BASE_URL` | (required for releases) | the URL the package directories sit under |
@@ -345,7 +345,7 @@ checklist are in [DESIGN.md](DESIGN.md).
 
 ## Native module
 
-NSH 0.7.2's `AudioPlayer` plays the stream but leaves the platform around it out (its design doc lists background
+NSH 0.10.1's `AudioPlayer` plays the stream but leaves the platform around it out (its design doc lists background
 playback and Now Playing as non-goals), so the app carries `ext/roveband-media`, a Rust nshm imported from
 `roveband-media`:
 

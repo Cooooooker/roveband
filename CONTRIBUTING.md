@@ -6,7 +6,7 @@ a change reaches installed apps.
 ## Development loop
 
 ```sh
-NSH=~/.nsh-releases/v0.7.2/nsh/bin/nsh   # the pinned toolchain; other versions are refused by the scripts
+NSH=~/.nsh-releases/v0.10.1/nsh/bin/nsh   # the pinned toolchain; other versions are refused by the scripts
 $NSH check                               # TypeScript against the NSH types
 $NSH build                               # bundler warnings count as findings
 $NSH test                                # headless flows in App.test.tsx
