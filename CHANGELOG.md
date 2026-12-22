@@ -6,6 +6,21 @@ build counter; OTA releases are signed packages served from a static update feed
 
 The in-app notes for each version live in `release-notes.json`.
 
+## 1.2.2 - 2026-12-22 · OTA build 148 · macOS, Android and iOS installers
+
+### Changed
+- NSH 0.10.1, from 0.7.2: pages draw faster. Its OTA packages need a 0.10.1 runtime, so 1.2.1 and older installers
+  are not offered 1.2.2 and need the new installer.
+- The weather sky renders at half resolution, a quarter of the pixels, and looks the same.
+
+### Fixed
+- On iPhone, swiping Roveband away ends its Live Activity; a paused or failed stream's card leaves on the system's
+  own timer instead of a JS one that stopped while iOS suspended the app.
+- The iOS device package links clang's runtime, which the Live Activity's `#available` checks call.
+
+### Installers
+- macOS (universal, Developer ID, notarized) and Android installers of 1.2.2 on the Releases page; iOS on TestFlight.
+
 ## 1.2.1 - 2026-12-03 · OTA build 147 · macOS and Android installers
 
 ### Changed
