@@ -33,6 +33,10 @@ fn main() {
     let shims = toolchain.parent().unwrap().parent().unwrap().join("lib/swift").join(sdk);
     println!("cargo:rustc-link-search=native={}", shims.display());
     println!("cargo:rustc-link-search=native={sdk_path}/usr/lib/swift");
+    // `#available` calls ___isPlatformVersionAtLeast from clang's runtime, which rustc leaves out (-nodefaultlibs).
+    let clang_rt = run("xcrun", &["--sdk", sdk, "clang", "-print-resource-dir"]);
+    println!("cargo:rustc-link-search=native={clang_rt}/lib/darwin");
+    println!("cargo:rustc-link-lib=static:-bundle=clang_rt.{}", if simulator { "iossim" } else { "ios" });
 }
 
 fn run(program: &str, args: &[&str]) -> String {
