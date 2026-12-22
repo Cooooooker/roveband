@@ -198,3 +198,8 @@ notes.1.2.1:
   zh: 细节打磨：手机上的卡片和底部栏宽度对齐，电台卡片向上平滑展开；世界页去掉「全部」按钮，直接在时区带上选国家，再点一次回到全部。
   zh-Hant: 細節打磨：手機上的卡片和底部列寬度對齊，電台卡片向上平滑展開；世界頁去掉「全部」按鈕，直接在時區帶上選國家，再點一次回到全部。
   ja: 細部を調整しました。スマートフォンのカードと下部のバーの幅をそろえ、局のカードは上へなめらかに開きます。世界の「すべて」ボタンをなくし、時間帯の帯で国を選び、もう一度押すとすべてに戻ります。
+notes.1.2.2:
+  en: "Faster everywhere: a newer engine draws every page more quickly, the weather sky takes less power, and on iPhone the Lock Screen player goes away when you swipe Roveband closed."
+  zh: 整体更流畅：新的引擎绘制更快，天气背景更省电；iPhone 上划掉漫频后，锁屏上的播放卡片随之消失。
+  zh-Hant: 整體更流暢：新的引擎繪製更快，天氣背景更省電；iPhone 上划掉漫頻後，鎖定畫面上的播放卡片隨之消失。
+  ja: 全体がより軽快になりました。新しいエンジンで描画が速くなり、天気の背景は省電力に。iPhone では Roveband をスワイプで閉じると、ロック画面の再生カードも消えます。
